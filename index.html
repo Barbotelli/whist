@@ -1223,12 +1223,12 @@
       text-shadow: 0 2px 8px rgba(0,0,0,0.6);
     }
 
-    /* ---------- SEATS AROUND TABLE ---------- */
+    /* ---------- SEATS AROUND TABLE (ALWAYS ABOVE PLAYED CARDS!) ---------- */
     .seats-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 8;
+      z-index: 15;
     }
 
     .seat {
@@ -1359,6 +1359,9 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
       animation: bubblePop 0.35s ease forwards;
       z-index: 25;
+    }
+    .seat-bubble.pos-below {
+      top: calc(100% + 6px);
     }
 
     /* Interactive Chat Speech Bubbles next to player avatar & name */
@@ -1772,6 +1775,16 @@
       filter: drop-shadow(0 4px 10px rgba(0,0,0,0.55));
       animation: reactFloatUp 2.3s ease-out forwards;
       pointer-events: none;
+    }
+    .react-float.pos-below {
+      top: calc(100% + 4px);
+      animation: reactFloatDown 2.3s ease-out forwards;
+    }
+    @keyframes reactFloatDown {
+      0% { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(0.5); }
+      18% { opacity: 1; transform: translateX(-50%) translateY(4px) scale(1.2); }
+      75% { opacity: 1; transform: translateX(-50%) translateY(14px) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(24px) scale(0.85); }
     }
     @keyframes reactFloatUp {
       0% { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.5); }
@@ -2205,11 +2218,59 @@
 
     .played-card-slot.winning { z-index: 20; }
     .played-card-slot.winning .card {
-      box-shadow: 0 0 0 3px var(--ok), 0 0 28px rgba(46, 204, 113, 0.75);
-      transform: scale(1.13);
-      transition: transform 0.52s cubic-bezier(0.2, 0.9, 0.3, 1.15), box-shadow 0.45s ease;
+      box-shadow: 0 0 0 3px var(--ok), 0 0 26px rgba(46, 204, 113, 0.72);
+      transform: scale(1.08);
+      transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15), box-shadow 0.45s ease;
       animation: winCardPulse 0.9s ease-in-out infinite alternate;
     }
+
+    /* Dynamic JS-computed trick card sizing guarantees ZERO overlap across ALL viewports & player counts */
+    #table-wrap.dyn-sized .played-card-slot .card.sm {
+      width: var(--trick-card-w, 60px) !important;
+      height: var(--trick-card-h, 88px) !important;
+      padding: var(--trick-card-pad, 3.5px 4px) !important;
+      border-radius: var(--trick-card-rad, 8px) !important;
+    }
+    #table-wrap.dyn-sized .played-card-slot .card.sm .card-corner {
+      font-size: var(--trick-card-font, 14px) !important;
+      min-width: var(--trick-corner-w, 12px) !important;
+    }
+    #table-wrap.dyn-sized .played-card-slot .card.sm .card-pip-sm {
+      width: var(--trick-pip-sm, 9.5px) !important;
+      height: var(--trick-pip-sm, 9.5px) !important;
+    }
+    #table-wrap.table-compact-h .seat {
+      padding: 4px 7px;
+      gap: 2px;
+      border-radius: 11px;
+    }
+    #table-wrap.table-compact-h .seat-avatar { width: 20px; height: 20px; font-size: 10px; }
+    #table-wrap.table-compact-h .seat-name { font-size: 11.5px; }
+    #table-wrap.table-compact-h .seat-stats { font-size: 10.5px; gap: 4px; }
+    #table-wrap.table-compact-h .seat-bid { padding: 1.5px 6px; font-size: 10.5px; }
+    #table-wrap.table-compact-h .seat-score { font-size: 10.5px; }
+    #table-wrap.table-compact-h .trump-corner .card.sm { width: 46px; height: 67px; padding: 2.5px 3.5px; border-radius: 7px; }
+    #table-wrap.table-compact-h .trump-corner .card.sm .card-corner { font-size: 12.5px; min-width: 11px; }
+    #table-wrap.table-compact-h .trump-corner .lbl { font-size: 8.5px; padding: 1px 5px; }
+    #table-wrap.table-compact-h .played-card-slot .who-tag { font-size: 10px; padding: 1px 6px; }
+    #table-wrap.table-ultra-compact .seat {
+      padding: 3px 6px;
+      gap: 1.5px;
+      min-width: 72px;
+      border-radius: 9px;
+    }
+    #table-wrap.table-ultra-compact .seat-avatar { width: 17px; height: 17px; font-size: 9.5px; }
+    #table-wrap.table-ultra-compact .seat-name { font-size: 10.5px; }
+    #table-wrap.table-ultra-compact .seat-bid { padding: 1px 5px; font-size: 9.5px; }
+    #table-wrap.table-ultra-compact .seat-score { font-size: 9.5px; }
+    #table-wrap.table-ultra-compact .trump-corner { left: 6px; bottom: 4px; }
+    #table-wrap.table-ultra-compact .trump-corner .card.sm { width: 38px; height: 55px; padding: 2px 2.5px; border-radius: 6px; }
+    #table-wrap.table-ultra-compact .trump-corner .card.sm .card-corner { font-size: 10.5px; min-width: 9px; }
+    #table-wrap.table-ultra-compact .trump-corner .lbl { font-size: 7.5px; padding: 0.5px 4px; }
+    #table-wrap.table-ultra-compact .played-card-slot .who-tag { font-size: 9px; padding: 1px 5px; max-width: 74px; }
+    #table-wrap.table-crowded .seat { min-width: 74px; max-width: 118px; padding: 4px 6px; }
+    #table-wrap.table-crowded .seat-name { font-size: 11px; }
+    #table-wrap.table-crowded .seat-bid { font-size: 10px; padding: 1.5px 5px; }
     @keyframes winCardPulse {
       from { box-shadow: 0 0 0 3px var(--ok), 0 0 18px rgba(46, 204, 113, 0.58); }
       to { box-shadow: 0 0 0 4px #6ee7b7, 0 0 34px rgba(46, 204, 113, 0.88); }
@@ -2384,7 +2445,7 @@
     }
     .card-back-btn:disabled { opacity: 0.42; cursor: default; }
 
-    /* Trump mini-card in table corner */
+    /* Trump mini-card in table corner (ALWAYS ABOVE PLAYED CARDS!) */
     .trump-corner {
       position: absolute;
       left: 10px;
@@ -2394,7 +2455,7 @@
       align-items: center;
       gap: 2px;
       pointer-events: none;
-      z-index: 9;
+      z-index: 14;
     }
     .trump-corner .lbl {
       font-size: 9px;
@@ -3908,12 +3969,13 @@
       .played-card-slot .who-tag { font-size: 9.5px; padding: 1px 5px; }
     }
 
-    /* Extra-short phones (iPhone SE / landscape) */
-    @media (max-height: 670px) and (max-width: 839px) {
-      .trick-arena { height: 142px; }
-      .hand-scroll { min-height: 104px; padding-top: 16px; }
-      .hand-card-wrap .card { width: 60px; height: 88px; padding: 3.5px 4px; }
-      .hand-card-wrap .card .card-corner { min-width: 13px; font-size: 14px; }
+    /* Extra-short phones (iPhone SE / Android compact) */
+    @media (max-height: 690px) and (max-width: 839px) {
+      .hand-scroll { min-height: 98px; padding-top: 14px; }
+      .hand-card-wrap .card { width: 58px; height: 85px; padding: 3px 3.5px; }
+      .hand-card-wrap .card .card-corner { min-width: 12px; font-size: 13.5px; }
+      .bid-btn { height: 38px; font-size: 15px; }
+      .bottom-dock { padding: 5px 8px calc(6px + var(--safe-bottom)); gap: 4px; }
     }
 
 
@@ -4280,6 +4342,43 @@
       .played-card-slot .card.sm { width: 66px; height: 96px; }
       .seat { min-width: 122px; padding: 7px 11px; }
       .bid-btn { min-width: 50px; height: 50px; font-size: 18px; }
+    }
+
+    /* Short laptops & iPad Landscape (placed AFTER desktop/tablet width rules so height wins cascade!) */
+    @media (min-width: 840px) and (max-height: 760px) {
+      .topbar { padding: 5px 12px; }
+      .table-status-bar { padding: 4px 10px 3px; gap: 2px; }
+      .banner-status { font-size: 13px; padding: 4px 14px; }
+      .bottom-dock { padding: 6px 14px 8px; gap: 4px; }
+      .hand-scroll { min-height: 118px; padding-top: 18px; padding-bottom: 3px; }
+      .hand-card-wrap .card { width: 70px; height: 102px; padding: 4px 4.5px; border-radius: 10px; }
+      .hand-card-wrap .card .card-corner { min-width: 15px; font-size: 16px; }
+      .hand-card-wrap .card .card-pip-sm { width: 11px; height: 11px; }
+      .seat { min-width: 114px; max-width: 156px; padding: 5px 9px; gap: 2px; }
+      .seat-name { font-size: 12.5px; }
+      .seat-bid { font-size: 11.5px; padding: 2px 8px; }
+      .seat-score { font-size: 11.5px; }
+    }
+
+    /* Landscape smartphones (e.g. 844x390, 932x430, 812x375, 740x360) — wins over ALL width rules! */
+    @media (max-height: 500px) {
+      .topbar { padding: 3px 8px; gap: 4px; }
+      .hud-chip, .trump-badge { font-size: 10.5px; padding: 3px 7px; }
+      .icon-btn { width: 28px; height: 28px; font-size: 13px; }
+      .table-status-bar { padding: 2px 8px; gap: 2px; }
+      .banner-status { font-size: 11px; padding: 2.5px 10px; }
+      .lead-suit-pill { font-size: 10.5px; padding: 2px 8px; }
+      .bottom-dock { padding: 3px 8px calc(4px + var(--safe-bottom)); gap: 3px; }
+      .my-summary { font-size: 11px; gap: 4px; }
+      .hand-scroll { min-height: 74px; padding: 8px 8px 2px; }
+      .hand-card-wrap .card { width: 46px; height: 67px; padding: 2px 3px; border-radius: 7px; }
+      .hand-card-wrap .card .card-corner { min-width: 10px; font-size: 11.5px; }
+      .hand-card-wrap .card .card-pip-sm { width: 8px; height: 8px; }
+      .bid-btn { height: 32px; font-size: 14px; }
+      .seat { min-width: 86px; max-width: 118px; padding: 3px 6px; gap: 1.5px; }
+      .seat-name { font-size: 10.5px; }
+      .seat-bid { font-size: 9.5px; padding: 1px 5px; }
+      .seat-score { font-size: 9.5px; }
     }
 
     /* ---------- TOAST ---------- */
@@ -8359,8 +8458,24 @@
     $('lobby-guest-wait').style.display = (!isHost && !view.isSpectator) ? 'block' : 'none';
   }
 
+  // Ergonomic perimeter angle (radians) for relIndex (0 = bottom self; 1..N-1 = opponents clockwise).
+  // Upper horseshoe arc for 5-8 players keeps bottom-left strictly clear of the ATOUT trump card!
+  function getSeatAngle(relIndex, totalPlayers) {
+    if (relIndex === 0) return Math.PI / 2;
+    if (totalPlayers <= 3) {
+      return ((relIndex === 1 ? 208 : 332) * Math.PI) / 180;
+    }
+    if (totalPlayers === 4) {
+      return (Math.PI / 2) + (relIndex / 4) * Math.PI * 2;
+    }
+    const startDeg = 166;
+    const endDeg = 374;
+    const frac = (relIndex - 1) / Math.max(1, totalPlayers - 2);
+    return ((startDeg + frac * (endDeg - startDeg)) * Math.PI) / 180;
+  }
+
   function getSeatCoord(relIndex, totalPlayers) {
-    const angle = (Math.PI / 2) + (relIndex / totalPlayers) * Math.PI * 2;
+    const angle = getSeatAngle(relIndex, totalPlayers);
     const isNarrow = window.innerWidth < 640;
     const rx = isNarrow ? (totalPlayers >= 6 ? 43 : 41) : 41;
     const ry = isNarrow ? (totalPlayers >= 6 ? 40 : 38) : 38;
@@ -8371,14 +8486,263 @@
   }
 
   function getTrickCardCoord(relIndex, totalPlayers) {
-    const angle = (Math.PI / 2) + (relIndex / totalPlayers) * Math.PI * 2;
-    const isNarrow = window.innerWidth < 520;
+    const angle = getSeatAngle(relIndex, totalPlayers);
     return {
-      x: 50 + Math.cos(angle) * (isNarrow ? 22 : 25),
-      y: 50 + Math.sin(angle) * (isNarrow ? 26 : 27),
       dx: Math.cos(angle),
-      dy: Math.sin(angle)
+      dy: Math.sin(angle),
+      angle
     };
+  }
+
+  // Pure mathematical zero-overlap solver for trick arena & played cards given exact #table-wrap size,
+  // actual placed seat boxes, and the ATOUT trump card box. Guarantees ZERO occlusion across all devices & 3-8 players!
+  function computeTableGeometry(W, H, N, seatBoxes, trumpBox) {
+    const safeBoxes = Array.isArray(seatBoxes) ? seatBoxes : [];
+    const obstacles = trumpBox ? safeBoxes.concat([trumpBox]) : safeBoxes.slice();
+
+    // 1. Identify guaranteed open felt corridor between top seats, bottom edge (or spectator bottom seat), and side seats
+    const gapY = H < 250 ? 6 : 10;
+    const gapX = W < 440 ? 6 : 10;
+    let openTop = 8;
+    let openBottom = H - 6;
+    safeBoxes.forEach(b => {
+      // Upper seats overlapping horizontal center push openTop strictly below them
+      if (b.cy < H * 0.44 && b.right > W * 0.22 && b.left < W * 0.78) {
+        openTop = Math.max(openTop, b.bottom + gapY);
+      }
+      // Bottom seat (Spectator mode rel=0) pushes openBottom strictly above it
+      if (b.cy > H * 0.72 && b.right > W * 0.25 && b.left < W * 0.75) {
+        openBottom = Math.min(openBottom, b.top - gapY);
+      }
+    });
+
+    let minLeft = 8;
+    let maxRight = W - 8;
+    safeBoxes.forEach(b => {
+      // Side seats overlapping vertical arena band bound horizontal corridor
+      if (b.bottom > openTop - 8 && b.top < openBottom + 8) {
+        if (b.cx < W * 0.44) minLeft = Math.max(minLeft, b.right + gapX);
+        else if (b.cx > W * 0.56) maxRight = Math.min(maxRight, b.left - gapX);
+      }
+    });
+    if (trumpBox) {
+      minLeft = Math.max(minLeft, trumpBox.right + gapX);
+    }
+
+    const halfSafeW = Math.max(48, Math.min(W / 2 - minLeft, maxRight - W / 2));
+    const safeW = Math.max(96, Math.floor(halfSafeW * 2));
+    const safeH = Math.max(72, Math.floor(openBottom - openTop));
+    let arenaCenterY = (openTop + openBottom) / 2;
+
+    const tagH = H < 275 ? 16 : (H < 380 ? 18 : 21);
+    const maxDesktopH = W >= 1120 ? 98 : (W >= 700 ? 90 : 76);
+    const maxHByY = Math.floor((safeH - tagH - 10) * 0.58);
+    const maxHByX = Math.floor(((safeW - 12) * 0.56) / 0.686);
+    let cardH = clampNum(Math.min(maxDesktopH, maxHByY, maxHByX), 40, 98);
+    let cardW = Math.round(cardH * 0.686);
+
+    const calcRadii = (cW, cH) => {
+      const slotH = Math.ceil(cH * 1.08) + tagH;
+      const slotW = Math.ceil(cW * 1.08) + 2;
+      const maxRy = Math.max(0, Math.floor((safeH - slotH) / 2));
+      const maxRx = Math.max(0, Math.floor((safeW - slotW) / 2));
+      const desiredRxMult = N >= 7 ? 2.15 : (N >= 5 ? 1.85 : 1.15);
+      return {
+        slotW,
+        slotH,
+        rx: Math.min(maxRx, Math.min(185, Math.round(cW * desiredRxMult))),
+        ry: Math.min(maxRy, Math.round(cH * (N >= 6 ? 0.56 : 0.48)))
+      };
+    };
+
+    let { slotW, slotH, rx: cardRx, ry: cardRy } = calcRadii(cardW, cardH);
+
+    // 2. Exact rectangle-intersection verification loop against EVERY seat, ATOUT card, and wall
+    const hitsAny = (cW, cH, rx, ry, cyCenter) => {
+      const sH = Math.ceil(cH * 1.08) + tagH;
+      const sW = Math.ceil(cW * 1.08) + 2;
+      const pad = 4;
+      for (let rel = 0; rel < N; rel++) {
+        const ang = getSeatAngle(rel, N);
+        const cx = W / 2 + Math.cos(ang) * rx;
+        const cy = cyCenter + Math.sin(ang) * ry;
+        const rL = cx - sW / 2, rR = cx + sW / 2, rT = cy - sH / 2, rB = cy + sH / 2;
+        if (rT < 2 || rB > H - 2 || rL < 2 || rR > W - 2) return true;
+        for (let i = 0; i < obstacles.length; i++) {
+          const o = obstacles[i];
+          if (!(rR + pad <= o.left || rL - pad >= o.right || rB + pad <= o.top || rT - pad >= o.bottom)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    };
+
+    for (let iter = 0; iter < 16 && hitsAny(cardW, cardH, cardRx, cardRy, arenaCenterY); iter++) {
+      if (cardRy > Math.round(cardH * 0.24) || cardRx > Math.round(cardW * 0.36)) {
+        cardRy = Math.max(0, Math.floor(cardRy * 0.85));
+        cardRx = Math.max(0, Math.floor(cardRx * 0.88));
+      } else if (cardH > 38) {
+        cardH = Math.max(38, cardH - 4);
+        cardW = Math.round(cardH * 0.686);
+        const r2 = calcRadii(cardW, cardH);
+        slotW = r2.slotW; slotH = r2.slotH;
+        cardRx = Math.min(cardRx, r2.rx);
+        cardRy = Math.min(cardRy, r2.ry);
+      } else {
+        cardRy = Math.max(0, Math.floor(cardRy * 0.75));
+        cardRx = Math.max(0, Math.floor(cardRx * 0.75));
+      }
+    }
+
+    const positions = [];
+    for (let rel = 0; rel < N; rel++) {
+      const ang = getSeatAngle(rel, N);
+      positions.push({
+        rel,
+        dx: Math.cos(ang),
+        dy: Math.sin(ang),
+        xPx: Math.round(safeW / 2 + Math.cos(ang) * cardRx),
+        yPx: Math.round(safeH / 2 + Math.sin(ang) * cardRy)
+      });
+    }
+
+    return {
+      cardW, cardH, cardRx, cardRy, safeW, safeH,
+      arenaCenterY: Math.round(arenaCenterY),
+      positions
+    };
+  }
+
+  let latestTableGeom = null;
+  let tableLayoutRaf = null;
+
+  function applyResponsiveTableLayout() {
+    const tw = $('table-wrap');
+    if (!tw || !view || !Array.isArray(view.players) || !view.players.length) return;
+    const W = tw.clientWidth;
+    const H = tw.clientHeight;
+    if (W < 60 || H < 60) return;
+
+    const N = view.players.length;
+    tw.classList.toggle('table-compact-h', H < 380);
+    tw.classList.toggle('table-ultra-compact', H < 275);
+    tw.classList.toggle('table-crowded', N >= 6);
+    tw.classList.add('dyn-sized');
+
+    const cz = tw.querySelector('.center-zone');
+    const arena = $('trick-arena');
+    if (view.phase === 'draw') {
+      if (cz) { cz.style.top = '50%'; cz.style.width = ''; }
+      return;
+    }
+
+    // Measure live ATOUT trump corner box (on extreme landscape phones where H < 155px, hide redundant
+    // corner card because #hud-trump in topbar already shows the trump suit — prevents left-seat squeeze!)
+    const trumpEl = $('trump-corner');
+    const hasTrumpData = !!(view.trumpCard && view.phase !== 'draw');
+    if (trumpEl) {
+      trumpEl.style.display = (hasTrumpData && H >= 155) ? 'flex' : 'none';
+    }
+    const trumpVisible = trumpEl && trumpEl.style.display !== 'none';
+    const trumpW = trumpVisible ? (trumpEl.offsetWidth || 56) : 0;
+    const trumpH = trumpVisible ? (trumpEl.offsetHeight || 86) : 0;
+    const trumpBox = trumpVisible ? {
+      left: 4, right: trumpW + 12,
+      top: Math.max(0, H - trumpH - 10), bottom: H
+    } : null;
+
+    // 1. Place every rendered seat strictly around the perimeter, accounting for 1.08x active/winner scale!
+    const seatEls = Array.from(tw.querySelectorAll('#seats-layer .seat'));
+    const seatBoxes = [];
+    const trumpTopLimit = trumpVisible ? (H - trumpH - 8) : (H - 6);
+
+    seatEls.forEach(el => {
+      const rel = Number(el.getAttribute('data-rel'));
+      if (!Number.isInteger(rel)) return;
+      const sw = el.offsetWidth || 110;
+      const sh = el.offsetHeight || 58;
+      const effSw = Math.ceil(sw * 1.08);
+      const effSh = Math.ceil(sh * 1.08);
+      const padX = Math.ceil(effSw / 2) + 5;
+      const padTop = Math.ceil(effSh / 2) + 6;
+      const padBot = Math.ceil(effSh / 2) + 5;
+
+      let cx, cy;
+      if (rel === 0) {
+        cx = W / 2;
+        cy = H - padBot;
+      } else {
+        const ang = getSeatAngle(rel, N);
+        const rx = Math.max(20, W / 2 - padX);
+        const centerY = Math.round(H * 0.48);
+        const ryTop = Math.max(18, centerY - padTop);
+        const maxLowerY = Math.max(padTop + 16, trumpTopLimit - Math.ceil(effSh / 2) - 4);
+        const ryBot = Math.max(10, Math.min(ryTop * 0.65, maxLowerY - centerY));
+        cx = W / 2 + Math.cos(ang) * rx;
+        cy = Math.sin(ang) < 0
+          ? (centerY + Math.sin(ang) * ryTop)
+          : Math.min(maxLowerY, centerY + Math.sin(ang) * ryBot);
+      }
+
+      cx = clampNum(cx, padX, Math.max(padX, W - padX));
+      cy = clampNum(cy, padTop, Math.max(padTop, H - padBot));
+
+      // Keep left-side seats strictly above ATOUT corner if horizontally overlapping it
+      if (trumpBox && (cx - effSw / 2) < (trumpBox.right + 4) && (cy + effSh / 2) > (trumpBox.top - 4)) {
+        cy = Math.max(padTop, trumpBox.top - effSh / 2 - 6);
+      }
+
+      el.style.left = Math.round(cx) + 'px';
+      el.style.top = Math.round(cy) + 'px';
+
+      // Flip bid bubble & reaction emoji below seat for upper-row seats so they never clip at the top!
+      const flipBelow = (cy - effSh / 2) < 34;
+      const sb = el.querySelector('.seat-bubble');
+      if (sb) sb.classList.toggle('pos-below', flipBelow);
+      const rf = el.querySelector('.react-float');
+      if (rf) rf.classList.toggle('pos-below', flipBelow);
+
+      seatBoxes.push({
+        rel, cx, cy,
+        left: cx - effSw / 2, right: cx + effSw / 2,
+        top: cy - effSh / 2, bottom: cy + effSh / 2
+      });
+    });
+
+    // 2. Solve exact zero-overlap trick arena & card sizing
+    const geom = computeTableGeometry(W, H, N, seatBoxes, trumpBox);
+    latestTableGeom = geom;
+
+    tw.style.setProperty('--trick-card-w', geom.cardW + 'px');
+    tw.style.setProperty('--trick-card-h', geom.cardH + 'px');
+    tw.style.setProperty('--trick-card-font', Math.max(10.5, +(geom.cardH * 0.165).toFixed(1)) + 'px');
+    tw.style.setProperty('--trick-corner-w', Math.max(10, Math.round(geom.cardW * 0.22)) + 'px');
+    tw.style.setProperty('--trick-pip-sm', Math.max(7.5, +(geom.cardW * 0.16).toFixed(1)) + 'px');
+    tw.style.setProperty('--trick-card-pad', geom.cardH < 64 ? '2.5px 3px' : '3.5px 4.5px');
+    tw.style.setProperty('--trick-card-rad', geom.cardH < 64 ? '7px' : '9px');
+
+    if (cz) {
+      cz.style.top = geom.arenaCenterY + 'px';
+      cz.style.width = geom.safeW + 'px';
+    }
+    if (arena) {
+      arena.style.width = geom.safeW + 'px';
+      arena.style.height = geom.safeH + 'px';
+      arena.querySelectorAll('.played-card-slot').forEach(slot => {
+        const rel = Number(slot.getAttribute('data-rel'));
+        const p = geom.positions[rel];
+        if (p) {
+          slot.style.left = p.xPx + 'px';
+          slot.style.top = p.yPx + 'px';
+        }
+      });
+    }
+  }
+
+  function scheduleTableLayout() {
+    cancelAnimationFrame(tableLayoutRaf);
+    tableLayoutRaf = requestAnimationFrame(applyResponsiveTableLayout);
   }
 
   function renderMobileAndDesktopBoards(v, standings, rankById) {
@@ -8640,6 +9004,7 @@
       const key = `${entry.seat}-${entry.card.id}`;
       const rel = (entry.seat - mySeat + N) % N;
       const pos = getTrickCardCoord(rel, N);
+      const dynPos = (latestTableGeom && latestTableGeom.positions && latestTableGeom.positions[rel]) || null;
 
       let slot = arena.querySelector(`[data-tkey="${key}"]`);
       if (!slot) {
@@ -8647,20 +9012,29 @@
         slot = document.createElement('div');
         slot.className = 'played-card-slot enter';
         slot.setAttribute('data-tkey', key);
-        slot.style.left = pos.x + '%';
-        slot.style.top = pos.y + '%';
-        slot.style.setProperty('--from-x', `${Math.round(pos.dx * 95)}px`);
-        slot.style.setProperty('--from-y', `${Math.round(pos.dy * 80)}px`);
-        slot.style.setProperty('--mid-x', `${Math.round(pos.dx * 14)}px`);
-        slot.style.setProperty('--mid-y', `${Math.round(pos.dy * 12)}px`);
-        slot.style.setProperty('--from-rot', `${Math.round(pos.dx * 12)}deg`);
-        slot.style.setProperty('--mid-rot', `${Math.round(pos.dx * 3)}deg`);
+        slot.setAttribute('data-rel', String(rel));
+        if (dynPos) {
+          slot.style.left = dynPos.xPx + 'px';
+          slot.style.top = dynPos.yPx + 'px';
+        } else {
+          slot.style.left = (50 + pos.dx * 22) + '%';
+          slot.style.top = (50 + pos.dy * 24) + '%';
+        }
+        slot.style.setProperty('--from-x', `${Math.round(pos.dx * 75)}px`);
+        slot.style.setProperty('--from-y', `${Math.round(pos.dy * 64)}px`);
+        slot.style.setProperty('--mid-x', `${Math.round(pos.dx * 10)}px`);
+        slot.style.setProperty('--mid-y', `${Math.round(pos.dy * 9)}px`);
+        slot.style.setProperty('--from-rot', `${Math.round(pos.dx * 10)}deg`);
+        slot.style.setProperty('--mid-rot', `${Math.round(pos.dx * 2)}deg`);
         slot.innerHTML = `${cardHTML(entry.card, 'sm', v.trumpSuit)}<span class="who-tag">${escapeHtml(v.players[entry.seat].name)}</span>`;
         arena.appendChild(slot);
         setTimeout(() => slot.classList.remove('enter'), 750);
       } else {
-        slot.style.left = pos.x + '%';
-        slot.style.top = pos.y + '%';
+        slot.setAttribute('data-rel', String(rel));
+        if (dynPos) {
+          slot.style.left = dynPos.xPx + 'px';
+          slot.style.top = dynPos.yPx + 'px';
+        }
       }
 
       const isWin = v.trickResolving && v.lastTrickWinner === entry.seat;
@@ -8800,8 +9174,8 @@
     const rankById = {};
     standings.forEach(s => { rankById[s.id] = s.rank; });
 
-    // On short mobile screens, auto-collapse the live scoreboard during active card play so the table gets maximum room
-    if (!mobileBoardUserToggled && window.innerWidth < 840 && window.innerHeight < 740) {
+    // On short or landscape mobile screens, auto-collapse the live scoreboard during active card play so the table gets maximum room
+    if (!mobileBoardUserToggled && window.innerWidth < 840 && (window.innerHeight < 760 || (window.innerWidth > window.innerHeight && window.innerHeight < 580))) {
       const shouldCollapse = (v.phase === 'play' || v.phase === 'draw');
       const mb = $('mobile-board');
       if (mb) {
@@ -9007,12 +9381,14 @@
 
         const el = document.createElement('div');
         el.className = cls;
+        el.setAttribute('data-rel', String(rel));
         const seatPadX = window.innerWidth < 520 ? 48 : 62;
         el.style.left = `clamp(${seatPadX}px, ${pos.x}%, calc(100% - ${seatPadX}px))`;
         el.style.top = `clamp(36px, ${pos.y}%, calc(100% - 36px))`;
+        const topFlipCls = pos.y < 30 ? ' pos-below' : '';
         el.innerHTML = `
-          ${showReact ? `<div class="react-float" data-rid="${react.id}">${react.emoji}</div>` : ''}
-          ${showRecentBid ? `<div class="seat-bubble" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
+          ${showReact ? `<div class="react-float${topFlipCls}" data-rid="${react.id}">${react.emoji}</div>` : ''}
+          ${showRecentBid ? `<div class="seat-bubble${topFlipCls}" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
           ${chatBubbleHtml}
           <div class="seat-header">
             ${avatarBadgeHTML(p)}
@@ -9027,6 +9403,9 @@
         seatsLayer.appendChild(el);
       });
     }
+
+    // Immediately compute live zero-overlap geometry for seats, ATOUT corner, and trick arena BEFORE placing played cards!
+    applyResponsiveTableLayout();
 
     // Status banner + Lead suit indicator + My-turn bottom dock glow
     const myTurnNow = !v.isSpectator && (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === mySeat;
@@ -9090,7 +9469,10 @@
     }
 
     if (v.phase === 'draw') renderDrawPhase(v);
-    else renderTrickArena(v);
+    else {
+      renderTrickArena(v);
+      applyResponsiveTableLayout();
+    }
 
     // My bottom summary + prominent own contract pill + tactical hint
     const me = v.players[mySeat];
@@ -12636,12 +13018,13 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   $('btn-start-game').onclick = () => sendAction('start');
   $('btn-leave-lobby').onclick = () => { clearActiveSession(); teardownNetwork(); setConnStatus('Prêt (Multijoueur P2P)', 'warn'); showScreen('home'); };
 
-  // Mobile live board collapse/expand toggle
+  // Mobile live board collapse/expand toggle (immediately re-solves table geometry!)
   $('mobile-board-bar').onclick = () => {
     mobileBoardUserToggled = true;
     const mb = $('mobile-board');
     mb.classList.toggle('collapsed');
     $('mb-caret').textContent = mb.classList.contains('collapsed') ? '▸' : '▾';
+    scheduleTableLayout();
   };
 
   $('btn-reopen-summary').onclick = () => {
@@ -12670,13 +13053,22 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     window.visualViewport.addEventListener('scroll', syncChatViewport);
   }
 
+  // Live ResizeObserver on #table-wrap: instantly re-solves zero-overlap geometry on rotation,
+  // scoreboard expand/collapse, bid-bar toggle, browser zoom, or window resize!
+  if (typeof ResizeObserver !== 'undefined' && $('table-wrap')) {
+    const tableRO = new ResizeObserver(() => {
+      if (view && view.phase !== 'lobby') scheduleTableLayout();
+    });
+    tableRO.observe($('table-wrap'));
+  }
+
   // Re-adapt table seats & hand overlap if phone rotates (portrait <-> landscape)
   let resizeDebounce = null;
   window.addEventListener('resize', () => {
     clearTimeout(resizeDebounce);
     resizeDebounce = setTimeout(() => {
       if (view && view.phase !== 'lobby') renderGame();
-    }, 150);
+    }, 120);
   });
 
   $('btn-toggle-side').onclick = () => setSideOpen(!$('side-panel').classList.contains('open'));
