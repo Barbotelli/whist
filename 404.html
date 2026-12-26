@@ -5127,6 +5127,329 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (_) {}
   }
 
+  /* =========================================================
+     PERMANENT ANALYTICS DATA VAULT (IndexedDB + JSON/CSV EXPORTS)
+     Stores unlimited human matches (with trick logs & ratings),
+     refreshed per-player mathematical snapshots, and a separate
+     isolated solo_archive (never mixed into human stats!).
+     ========================================================= */
+  const VAULT_DB_NAME = 'whist_analytics_vault_v1';
+  const VAULT_DB_VER = 1;
+  const WhistDataVault = (() => {
+    let dbPromise = null;
+    function open() {
+      if (dbPromise) return dbPromise;
+      if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+      dbPromise = new Promise(resolve => {
+        try {
+          const req = indexedDB.open(VAULT_DB_NAME, VAULT_DB_VER);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('matches')) {
+              const s = db.createObjectStore('matches', { keyPath: 'id' });
+              s.createIndex('playedAt', 'playedAt', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('player_snapshots')) {
+              db.createObjectStore('player_snapshots', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('solo_archive')) {
+              const s = db.createObjectStore('solo_archive', { keyPath: 'id' });
+              s.createIndex('playedAt', 'playedAt', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+      return dbPromise;
+    }
+
+    async function putItem(storeName, item) {
+      const db = await open();
+      if (!db || !item || !item.id) return false;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(item);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function putMany(storeName, items) {
+      const db = await open();
+      if (!db || !Array.isArray(items) || !items.length) return false;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const os = tx.objectStore(storeName);
+          items.forEach(it => { if (it && it.id) os.put(it); });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function getAll(storeName) {
+      const db = await open();
+      if (!db) return [];
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch (_) { resolve([]); }
+      });
+    }
+
+    async function refreshPlayerSnapshots(humanMatchesList, profilesMap) {
+      try {
+        if (typeof computeAllAnalytics !== 'function') return false;
+        const analytics = computeAllAnalytics(humanMatchesList, profilesMap, false, true);
+        const now = Date.now();
+        const snaps = (analytics.list || []).map(st => ({
+          id: st.id,
+          name: st.name,
+          isFamily: !!st.isFamily,
+          updatedAt: now,
+          games: st.games,
+          wins: st.wins,
+          winRate: Math.round(st.winRate * 10) / 10,
+          podiums: st.podiums,
+          lastPlaces: st.lastPlaces,
+          totalScore: st.totalScore,
+          avgGame: Math.round(st.avgGame * 100) / 100,
+          bestScore: st.bestScore,
+          worstScore: st.worstScore,
+          avgMatchNote: Math.round(st.avgMatchNote * 100) / 100,
+          bestMatchNote: Math.round((st.bestMatchNote || 0) * 10) / 10,
+          worstMatchNote: Math.round((st.worstMatchNote || 0) * 10) / 10,
+          noteStdDev: Math.round((st.noteStdDev || 0) * 100) / 100,
+          mvpCount: st.mvpCount,
+          overall: st.overall,
+          ratings: st.ratings,
+          avgPillars: st.avgPillars,
+          rounds: st.rounds,
+          exactRounds: st.exactRounds,
+          accuracy: Math.round(st.accuracy * 10) / 10,
+          mae: Math.round(st.mae * 100) / 100,
+          rmse: Math.round((st.rmse || 0) * 100) / 100,
+          bias: Math.round(st.bias * 100) / 100,
+          stdDev: Math.round(st.stdDev * 100) / 100,
+          avgMaxDrawdown: Math.round((st.avgMaxDrawdown || 0) * 100) / 100,
+          avgZScore: Math.round((st.avgZScore || 0) * 100) / 100,
+          antiTiltPct: st.antiTiltPct,
+          egFind: st.egFind || 0,
+          egOpp: st.egOpp || 0,
+          egBlunder: st.egBlunder || 0,
+          bossCash: st.bossCash || 0,
+          freeCutErr: st.freeCutErr || 0,
+          twErr: st.twErr || 0,
+          hi3rd: st.hi3rd || 0,
+          trSmartExact: st.trSmartExact || 0,
+          trOpp: st.trOpp || 0,
+          riskRewardPct: st.riskRewardPct ?? null,
+          coupes: st.coupes,
+          surcoupes: st.surcoupes,
+          contractsSabotagedGiven: st.contractsSabotagedGiven,
+          contractsSabotagedReceived: st.contractsSabotagedReceived,
+          h2h: st.h2h,
+          scoreHistory: st.scoreHistory
+        }));
+        return await putMany('player_snapshots', snaps);
+      } catch (_) { return false; }
+    }
+
+    async function getSummary() {
+      const db = await open();
+      if (!db) return { available: false, humanMatches: 0, soloMatches: 0, playerSnapshots: 0, totalRounds: 0, totalTricks: 0 };
+      const [hm, sm, ps] = await Promise.all([getAll('matches'), getAll('solo_archive'), getAll('player_snapshots')]);
+      const validHm = hm.filter(isHumanOnlyMatch);
+      let totalRounds = 0, totalTricks = 0;
+      validHm.forEach(m => {
+        (m.rounds || []).forEach(r => {
+          totalRounds += 1;
+          totalTricks += Array.isArray(r.tricks) && r.tricks.length ? r.tricks.length : (r.cardsCount || 0);
+        });
+      });
+      return {
+        available: true,
+        humanMatches: validHm.length,
+        soloMatches: sm.length,
+        playerSnapshots: ps.length,
+        totalRounds,
+        totalTricks
+      };
+    }
+
+    async function hydrateFromVault() {
+      try {
+        const db = await open();
+        if (!db) return false;
+        const vaultMatches = (await getAll('matches')).filter(isHumanOnlyMatch);
+        const byId = new Map();
+        vaultMatches.forEach(m => { if (m && m.id) byId.set(m.id, m); });
+        let needBackfill = [];
+        let restoredToStore = false;
+        (store.matches || []).filter(isHumanOnlyMatch).forEach(m => {
+          if (!byId.has(m.id)) {
+            byId.set(m.id, m);
+            needBackfill.push(m);
+          }
+        });
+        const merged = Array.from(byId.values()).sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0));
+        if (merged.length > (store.matches || []).filter(isHumanOnlyMatch).length) {
+          store.matches = merged.slice(0, 300);
+          saveStore(store);
+          restoredToStore = true;
+        }
+        if (needBackfill.length) await putMany('matches', needBackfill);
+        await refreshPlayerSnapshots(merged, store.profiles);
+        if (restoredToStore) {
+          renderHomeProfileCard();
+          renderWhoScreen();
+        }
+        return true;
+      } catch (_) { return false; }
+    }
+
+    return {
+      open,
+      saveMatch: m => isHumanOnlyMatch(m) ? putItem('matches', m) : Promise.resolve(false),
+      saveSoloMatch: m => (m && m.id) ? putItem('solo_archive', m) : Promise.resolve(false),
+      getAllMatches: () => getAll('matches').then(arr => arr.filter(isHumanOnlyMatch).sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0))),
+      getAllSoloMatches: () => getAll('solo_archive'),
+      refreshPlayerSnapshots,
+      getSummary,
+      hydrateFromVault
+    };
+  })();
+
+  function csvCell(v) {
+    if (v === null || v === undefined) return '';
+    const s = String(v);
+    return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function buildPlayersCSV(humanMatches, profilesMap) {
+    const analytics = computeAllAnalytics(humanMatches, profilesMap, false, true);
+    const headers = [
+      'id', 'nom', 'famille', 'parties', 'victoires', 'winRatePct', 'podiums', 'dernieresPlaces',
+      'scoreMoyen', 'meilleurScore', 'pireScore', 'noteMoy10', 'noteMax10', 'noteMin10', 'noteEcartType', 'mvp',
+      'pilierPrecision', 'pilierCartes', 'pilierTirage', 'pilierCalibration', 'pilierPosition', 'pilierTactique', 'pilierMental', 'pilierScore',
+      'manches', 'contratsExacts', 'exactPct', 'mae', 'rmse', 'biais', 'volatiliteSD', 'maxDrawdownMoy', 'zScoreMoy', 'antiTiltPct',
+      'finMancheOk', 'finMancheOpp', 'finMancheGaffes', 'maitresEncaisses', 'coupesOffertes', 'gaspillageAtout',
+      'lectureTableOk', 'lectureTableOpp', 'rendementMainsFortesPct', 'coupes', 'surcoupes', 'sabotagesDonnes', 'sabotagesSubis', 'noteGlobale99'
+    ];
+    const lines = [headers.join(',')];
+    const rows = (analytics.list || []).filter(p => p.games > 0).sort((a, b) => b.avgMatchNote - a.avgMatchNote || b.games - a.games);
+    rows.forEach(p => {
+      const pil = p.avgPillars || {};
+      const vals = [
+        p.id, p.name, p.isFamily ? 1 : 0, p.games, p.wins, p.winRate.toFixed(1), p.podiums, p.lastPlaces,
+        p.avgGame.toFixed(2), p.bestScore, p.worstScore, p.avgMatchNote.toFixed(2), (p.bestMatchNote || 0).toFixed(1), (p.worstMatchNote || 0).toFixed(1), (p.noteStdDev || 0).toFixed(2), p.mvpCount,
+        pil.precision ?? '', pil.cardPlay ?? '', pil.draw ?? '', pil.calibration ?? '', pil.position ?? '', pil.tactical ?? '', pil.mental ?? '', pil.result ?? '',
+        p.rounds, p.exactRounds, p.accuracy.toFixed(1), p.mae.toFixed(3), (p.rmse || 0).toFixed(3), p.bias.toFixed(3), p.stdDev.toFixed(3), (p.avgMaxDrawdown || 0).toFixed(2), (p.avgZScore || 0).toFixed(2), p.antiTiltPct ?? '',
+        p.egFind || 0, p.egOpp || 0, p.egBlunder || 0, p.bossCash || 0, p.freeCutErr || 0, p.twErr || 0,
+        p.trSmartExact || 0, p.trOpp || 0, p.riskRewardPct ?? '', p.coupes, p.surcoupes, p.contractsSabotagedGiven, p.contractsSabotagedReceived, p.overall || ''
+      ];
+      lines.push(vals.map(csvCell).join(','));
+    });
+    return '\uFEFF' + lines.join('\n');
+  }
+
+  function buildRoundsCSV(humanMatches) {
+    const headers = [
+      'matchId', 'dateISO', 'mode', 'nbJoueurs', 'manche', 'nbCartes', 'atout', 'tension',
+      'joueurId', 'joueurNom', 'rangAvant', 'rangApres', 'rangDelta', 'ordreParole', 'interditSubi',
+      'forceMain', 'chanceMain', 'difficulteMain', 'varianceMain', 'atoutsRecus', 'asRecus', 'videsRecus',
+      'annonce', 'plis', 'exact', 'ecartAbs', 'ecartSigne', 'delta', 'scoreCumule',
+      'lectureTable', 'choixCartes', 'finMancheOpp', 'finMancheOk', 'finMancheGaffes',
+      'maitresEncaisses', 'coupesOffertes', 'gaspillageAtout', 'discipline3eMain', 'noteMatch10'
+    ];
+    const lines = [headers.join(',')];
+    const chrono = (humanMatches || []).filter(isHumanOnlyMatch).slice().sort((a, b) => (a.playedAt || 0) - (b.playedAt || 0));
+    chrono.forEach(m => {
+      const mNotes = (m.computedRatings && m.computedRatings.byId) ? m.computedRatings : computeMatchNotes(m);
+      const dateISO = new Date(m.playedAt || Date.now()).toISOString();
+      const nbJ = (m.players || []).length;
+      (m.rounds || []).forEach(r => {
+        (r.rows || []).forEach(rw => {
+          const cp = rw.cp || {};
+          const absE = Math.abs((rw.tricks || 0) - (rw.bid || 0));
+          const sigE = (rw.tricks || 0) - (rw.bid || 0);
+          const vals = [
+            m.id, dateISO, m.mode || 'host', nbJ, (r.roundIdx || 0) + 1, r.cardsCount || 1, r.trumpSuit || '', r.tension ?? '',
+            rw.id, rw.name, rw.rankBefore ?? '', rw.rankAfter ?? '', rw.rankDelta ?? '', rw.bidOrder ?? '', rw.forcedForb ? 1 : 0,
+            rw.handPower ?? '', rw.handLuck ?? '', rw.handDiff ?? '', rw.handVar ?? '', rw.trumpsDealt ?? '', rw.acesDealt ?? '', rw.voidsDealt ?? '',
+            rw.bid, rw.tricks, rw.exact ? 1 : 0, absE, sigE, rw.delta, rw.total,
+            rw.tr || 0, cp.ch || 0, cp.egOpp || 0, cp.egFind || 0, cp.egBlunder || 0,
+            cp.bossCash || 0, cp.freeCutErr || 0, cp.twErr || 0, cp.hi3rd || 0, mNotes.byId[rw.id] ?? ''
+          ];
+          lines.push(vals.map(csvCell).join(','));
+        });
+      });
+    });
+    return '\uFEFF' + lines.join('\n');
+  }
+
+  function buildFullAnalyticsExportPayload(allHumanMatches, profilesMap) {
+    const validMatches = (allHumanMatches || []).filter(isHumanOnlyMatch).slice().sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0));
+    const analytics = computeAllAnalytics(validMatches, profilesMap, false, true);
+    let totalRounds = 0, totalTricks = 0;
+    validMatches.forEach(m => {
+      (m.rounds || []).forEach(r => {
+        totalRounds += 1;
+        totalTricks += Array.isArray(r.tricks) && r.tricks.length ? r.tricks.length : (r.cardsCount || 0);
+      });
+    });
+    return {
+      schemaVersion: 2,
+      app: 'Whist Ascenseur',
+      exportedAt: new Date().toISOString(),
+      summary: {
+        profilesCount: Object.keys(profilesMap || {}).length,
+        humanMatchesCount: validMatches.length,
+        totalRounds,
+        totalTricks
+      },
+      profiles: profilesMap,
+      playerAnalytics: (analytics.list || []).map(p => ({
+        id: p.id, name: p.name, isFamily: !!p.isFamily,
+        games: p.games, wins: p.wins, winRate: Math.round(p.winRate * 10) / 10,
+        podiums: p.podiums, lastPlaces: p.lastPlaces,
+        avgGame: Math.round(p.avgGame * 100) / 100, bestScore: p.bestScore, worstScore: p.worstScore,
+        avgMatchNote: Math.round(p.avgMatchNote * 100) / 100, bestMatchNote: p.bestMatchNote, worstMatchNote: p.worstMatchNote,
+        noteStdDev: Math.round((p.noteStdDev || 0) * 100) / 100, mvpCount: p.mvpCount,
+        overall: p.overall, ratings: p.ratings, avgPillars: p.avgPillars,
+        rounds: p.rounds, exactRounds: p.exactRounds, accuracy: Math.round(p.accuracy * 10) / 10,
+        mae: Math.round(p.mae * 1000) / 1000, rmse: Math.round((p.rmse || 0) * 1000) / 1000,
+        bias: Math.round(p.bias * 1000) / 1000, stdDev: Math.round(p.stdDev * 1000) / 1000,
+        avgMaxDrawdown: Math.round((p.avgMaxDrawdown || 0) * 100) / 100,
+        avgZScore: Math.round((p.avgZScore || 0) * 100) / 100,
+        antiTiltPct: p.antiTiltPct,
+        egFind: p.egFind || 0, egOpp: p.egOpp || 0, egBlunder: p.egBlunder || 0,
+        bossCash: p.bossCash || 0, freeCutErr: p.freeCutErr || 0, twErr: p.twErr || 0, hi3rd: p.hi3rd || 0,
+        trSmartExact: p.trSmartExact || 0, trOpp: p.trOpp || 0, riskRewardPct: p.riskRewardPct ?? null,
+        coupes: p.coupes, surcoupes: p.surcoupes,
+        contractsSabotagedGiven: p.contractsSabotagedGiven, contractsSabotagedReceived: p.contractsSabotagedReceived,
+        h2h: p.h2h, scoreHistory: p.scoreHistory
+      })),
+      matches: validMatches
+    };
+  }
+
+  function triggerFileDownload(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
   let store = loadStore();
 
   function getActiveProfile() {
@@ -5267,6 +5590,9 @@
       }
       if (changed) {
         saveStore(store);
+        const hm = store.matches.filter(isHumanOnlyMatch);
+        hm.slice(0, 60).forEach(m => { WhistDataVault.saveMatch(m); });
+        WhistDataVault.refreshPlayerSnapshots(hm, store.profiles);
         renderHomeProfileCard();
       }
       if (!silent) toast('☁️ Synchronisation Cloud réussie !');
@@ -5309,6 +5635,13 @@
     store.matches.unshift(match);
     if (store.matches.length > 300) store.matches = store.matches.slice(0, 300);
     saveStore(store);
+    // Mirror unlimited match history + full mathematical player snapshots into IndexedDB Vault!
+    WhistDataVault.saveMatch(match).then(() => {
+      WhistDataVault.getAllMatches().then(allM => {
+        const merged = allM.length >= store.matches.filter(isHumanOnlyMatch).length ? allM : store.matches.filter(isHumanOnlyMatch);
+        WhistDataVault.refreshPlayerSnapshots(merged, store.profiles);
+      });
+    });
     syncMatchToCloud(match);
     renderHomeProfileCard();
     return true;
@@ -6332,8 +6665,8 @@
       p.trickWinStreak = 0; p.trickDryStreak = 0;
       p.overbidCount = 0; p.underbidCount = 0;
       p.zerosMade = 0; p.zerosBusted = 0; p.smallWins = 0;
-      p.exactCount = 0; p.coupes = 0; p.surcoupes = 0; p.recentDeltas = [];
-      p.rankDelta = 0; p.lastStreakAlertRound = -99;
+      p.exactCount = 0; p.coupes = 0; p.surcoupes = 0; p.recentDeltas = []; p.allDeltas = [];
+      p.rankDelta = 0; p.lastStreakAlertRound = -99; p.lastSnailAlertRound = -99; p.lastVolAlertRound = -99;
     });
     state.hands = {};
     startDrawPhase(state.players.map((_, i) => i), 'Tirage initial : chacun retourne une carte, la plus forte commence !');
@@ -6399,38 +6732,44 @@
     return {
       ch: 0, eco: 0, okErr: 0, shed: 0, duck: 0, sabErr: 0, tCut: 0, sLead: 0, lErr: 0,
       egOpp: 0, egFind: 0, egBlunder: 0,
-      bossCash: 0, freeCutErr: 0
+      bossCash: 0, freeCutErr: 0,
+      twErr: 0, hi3rd: 0
     };
   }
 
-  // Objective hand-strength & hand-difficulty evaluator (expected tricks + structural ambiguity given dealt hand, trump & table size)
+  // Objective hand-strength, ambiguity & Bernoulli trick-variance evaluator (100% mathematical, zero subjectivity)
   function evaluateHandStrength(hand, trumpSuit, numPlayers) {
-    if (!hand || !hand.length) return { power: 0, trumps: 0, aces: 0, honors: 0, voids: 0, difficulty: 0 };
+    if (!hand || !hand.length) return { power: 0, variance: 0, trumps: 0, aces: 0, honors: 0, voids: 0, difficulty: 0 };
     const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
     hand.forEach(c => { suitCounts[c.s] = (suitCounts[c.s] || 0) + 1; });
 
     const trumps = suitCounts[trumpSuit] || 0;
     const pFactor = 4 / Math.max(3, Math.min(8, numPlayers || 4));
-    let aces = 0, honors = 0, power = 0, ambiguous = 0;
+    let aces = 0, honors = 0, power = 0, ambiguous = 0, variance = 0;
 
     hand.forEach(c => {
       const len = suitCounts[c.s] || 1;
+      let pCard = 0;
       if (c.r === 14) aces += 1;
       if (c.r >= 11) honors += 1;
       if (c.s === trumpSuit) {
-        if (c.r === 14) power += 0.98;
-        else if (c.r === 13) power += trumps >= 2 ? 0.88 : 0.80;
-        else if (c.r === 12) { power += trumps >= 2 ? 0.74 : 0.64; ambiguous += 0.35; }
-        else if (c.r === 11) { power += 0.58; ambiguous += 0.65; }
-        else if (c.r >= 8) { power += 0.42; ambiguous += 0.85; }
-        else { power += 0.30; ambiguous += 0.55; }
+        if (c.r === 14) pCard = 0.98;
+        else if (c.r === 13) pCard = trumps >= 2 ? 0.88 : 0.80;
+        else if (c.r === 12) { pCard = trumps >= 2 ? 0.74 : 0.64; ambiguous += 0.35; }
+        else if (c.r === 11) { pCard = 0.58; ambiguous += 0.65; }
+        else if (c.r >= 8) { pCard = 0.42; ambiguous += 0.85; }
+        else { pCard = 0.30; ambiguous += 0.55; }
       } else {
-        if (c.r === 14) power += (len <= 2 ? 0.82 : 0.72) * pFactor;
-        else if (c.r === 13) { power += (len >= 2 ? 0.48 : 0.22) * pFactor; ambiguous += 0.85; }
-        else if (c.r === 12) { power += (len >= 3 ? 0.25 : 0.10) * pFactor; ambiguous += 0.75; }
-        else if (c.r === 11) { power += (len >= 4 ? 0.10 : 0.04) * pFactor; ambiguous += 0.45; }
-        else if (c.r === 10) { ambiguous += 0.25; }
+        if (c.r === 14) pCard = (len <= 2 ? 0.82 : 0.72) * pFactor;
+        else if (c.r === 13) { pCard = (len >= 2 ? 0.48 : 0.22) * pFactor; ambiguous += 0.85; }
+        else if (c.r === 12) { pCard = (len >= 3 ? 0.25 : 0.10) * pFactor; ambiguous += 0.75; }
+        else if (c.r === 11) { pCard = (len >= 4 ? 0.10 : 0.04) * pFactor; ambiguous += 0.45; }
+        else if (c.r === 10) { pCard = 0.03 * pFactor; ambiguous += 0.25; }
       }
+      const pClamped = Math.max(0, Math.min(1, pCard));
+      power += pCard;
+      // Bernoulli variance p(1-p): 0 for guaranteed winners/losers, max 0.25 for 50/50 cards!
+      variance += pClamped * (1 - pClamped);
     });
 
     // Long-trump control bonus (3+ trumps create extra forced winners)
@@ -6452,6 +6791,7 @@
 
     return {
       power: Math.round(clampedPower * 100) / 100,
+      variance: Math.round(variance * 100) / 100,
       trumps,
       aces,
       honors,
@@ -6501,6 +6841,7 @@
 
     state.trick = [];
     state.roundPlayedCards = [];
+    state.roundTrickLog = [];
     state.trickResolving = false;
     state.trickStage = '';
     state.lastTrickWinner = -1;
@@ -6800,6 +7141,19 @@
       if (leadSuit !== trump && card.s === trump && beatsTable) {
         cp.tCut += 1;
       }
+      // Objective trump waste (#twErr): under-trumping for nothing when a non-trump discard was legal,
+      // OR wasting a high trump in non-last seat when 0 unseen trumps remain and a much cheaper winning trump existed!
+      if (leadSuit !== trump && card.s === trump && !beatsTable && losers.some(c => c.s !== trump)) {
+        cp.twErr += 1;
+      } else if (!isLast && beatsTable && card.s === trump && card.r >= 12 && unseenTrumps === 0) {
+        const winTrumps = winners.filter(c => c.s === trump);
+        if (winTrumps.length >= 2 && (card.r - winTrumps[0].r) >= 3) cp.twErr += 1;
+      }
+      // Objective 3rd-hand / mid-seat follow-suit discipline: fighting strongly when needing tricks
+      if (!isLast && state.trick.length >= 2 && beatsTable && card.s === leadSuit && winners.length >= 2) {
+        const topLeadWin = winners.filter(c => c.s === leadSuit).slice(-1)[0];
+        if ((topLeadWin && card.id === topLeadWin.id) || isBoss(card)) cp.hi3rd += 1;
+      }
       // #2 Card-Counting Memory: winning with a promoted boss (K/Q/J/10 after higher cards fell!)
       if (beatsTable && card.r <= 13 && isBoss(card)) {
         cp.bossCash += 1;
@@ -6951,6 +7305,13 @@
       state.trickStage = 'highlight';
       state.lastTrickWinner = winnerSeat;
       winPlayer.tricks += 1;
+      if (!Array.isArray(state.roundTrickLog)) state.roundTrickLog = [];
+      state.roundTrickLog.push({
+        t: state.roundTrickLog.length + 1,
+        lead: state.trick[0].seat,
+        win: winnerSeat,
+        cards: state.trick.map(x => ({ s: x.seat, c: x.card.id }))
+      });
 
       state.players.forEach((pl, sIdx) => {
         if (sIdx === winnerSeat) {
@@ -6965,21 +7326,44 @@
       if (wasZero) winPlayer.zerosBusted = (winPlayer.zerosBusted || 0) + 1;
       if (winCard && winCard.r <= 4 && !firedSpecial) winPlayer.smallWins = (winPlayer.smallWins || 0) + 1;
 
-      // Balanced informative & cheeky mid-trick notifications (max 1 card on screen, 3-trick cooldown, never on top of COUPED/SURCOUPED!)
+      // Contract-coherent & position-aware mid-trick notifications (max 1 card, 3-trick cooldown, never on top of COUPED/SURCOUPED!)
       const canTrickFeed = !firedSpecial && (state.trickCounter - (state.lastTrickFeedAt || -99)) >= 3;
-      if (canTrickFeed) {
+      if (canTrickFeed && winPlayer) {
+        const curStand = computeLiveStandings(state.players.map((pl, i) => ({ id: pl.id, name: pl.name, score: pl.score, seat: i })));
+        const wStand = curStand.find(s => s.id === winPlayer.id);
+        const wRank = wStand ? wStand.rank : 2;
+        const isLeaderNow = state.history.length > 0 && wRank === 1;
+        const isLastNow = state.history.length > 0 && curStand.length >= 3 && wRank === curStand[curStand.length - 1].rank;
+        const overBusted = winPlayer.bid !== null && winPlayer.tricks > winPlayer.bid;
+
         if (wasZero && state.cardsPerRound >= 2) {
           state.lastTrickFeedAt = state.trickCounter;
-          pushFeedEvent('💣', `Zéro explosé !`, `Adieu le zéro parfait ! ${winPlayer.name} se fait piéger${poisonedBy ? ` grâce à ${poisonedBy.name} 😈` : ' comme un débutant 😅'} !`, 'cold');
+          const posTag = isLeaderNow ? '👑 Même le leader craque ! ' : (isLastNow ? '💀 Quand rien ne va… ' : '');
+          pushFeedEvent('💣', `Zéro explosé !`, `${posTag}Adieu le zéro parfait : ${winPlayer.name} se fait piéger${poisonedBy ? ` par ${poisonedBy.name} 😈` : ' tout seul comme un grand 😅'} !`, 'cold');
         } else if (poisonedBy && winPlayer.bid >= 1 && winPlayer.tricks === winPlayer.bid + 1) {
           state.lastTrickFeedAt = state.trickCounter;
-          pushFeedEvent('🎁', `Cadeau empoisonné !`, `${poisonedBy.name} offre gentiment un pli de trop à ${winPlayer.name} (${winPlayer.tricks}/${winPlayer.bid}) — quelle générosité 😈 !`, 'fun');
+          const posTag = isLeaderNow ? 'Le leader ' : '';
+          pushFeedEvent('🎁', `Cadeau empoisonné !`, `${poisonedBy.name} refile un pli de trop à ${posTag}${winPlayer.name} (${winPlayer.tricks}/${winPlayer.bid}) — contrat explosé avec le sourire 😈 !`, 'cold');
         } else if (winPlayer.trickWinStreak === 3 || winPlayer.trickWinStreak === 5) {
           state.lastTrickFeedAt = state.trickCounter;
-          pushFeedEvent('🔥', `Rafale de plis (×${winPlayer.trickWinStreak}) !`, `${winPlayer.name} rafle ${winPlayer.trickWinStreak} plis d’affilée — laissez-lui tout le paquet tant qu’on y est !`, 'fire');
+          if (overBusted) {
+            // Strictly NEGATIVE & mocking when taking too many tricks busted the contract!
+            const leadJab = isLeaderNow ? 'Même le leader déraille ! ' : '';
+            pushFeedEvent('🚨', `Trop gourmand : ${winPlayer.name} !`, `${leadJab}${winPlayer.name} enchaîne ${winPlayer.trickWinStreak} plis mais n’en voulait que ${winPlayer.bid} (${winPlayer.tricks}/${winPlayer.bid}) — contrat cramé en plein vol 💀 !`, 'cold');
+          } else {
+            // Strictly POSITIVE & joyful ONLY when tricks are still within contract!
+            const remNeed = winPlayer.bid - winPlayer.tricks;
+            const tail = remNeed === 0 ? `contrat de ${winPlayer.bid} plis déjà bouclé ✨ !` : `plus que ${remNeed} pli${remNeed > 1 ? 's' : ''} pour valider son ${winPlayer.bid} !`;
+            pushFeedEvent('🔥', `Rouleau compresseur (×${winPlayer.trickWinStreak}) !`, `${winPlayer.name} rafle ${winPlayer.trickWinStreak} plis d’affilée : ${tail}`, 'fire');
+          }
         } else if (winCard && winCard.r <= 3 && winCard.s !== state.trumpSuit) {
           state.lastTrickFeedAt = state.trickCounter;
-          pushFeedEvent('🐜', `Braquage miniature !`, `${winPlayer.name} vole le pli à toute la table avec un minuscule ${cardText(winCard)}… humiliant 😂 !`, 'fun');
+          if (overBusted) {
+            pushFeedEvent('🤡', `Piégé par un ${cardText(winCard)} !`, `La honte suprême ! ${winPlayer.name} ramasse un pli de trop (${winPlayer.tricks}/${winPlayer.bid}) avec un minuscule ${cardText(winCard)} 😂 !`, 'cold');
+          } else {
+            const comeback = isLastNow ? 'Le dernier refuse d’abdiquer ! ' : '';
+            pushFeedEvent('🐜', `Braquage miniature !`, `${comeback}${winPlayer.name} chipe le pli à toute la table avec un minuscule ${cardText(winCard)} (${winPlayer.tricks}/${winPlayer.bid}) — magnifique !`, 'up');
+          }
         }
       }
 
@@ -7025,28 +7409,34 @@
 
   function finishRound() {
     // Capture rankings BEFORE applying new round scores (for animated rank deltas & New Leader / Remontada)
-    const prevStandings = computeLiveStandings(state.players.map((p, i) => ({ id: p.id, score: p.score, seat: i })));
+    const prevStandings = computeLiveStandings(state.players.map((p, i) => ({ id: p.id, name: p.name, score: p.score, seat: i })));
     const prevRankById = {};
     prevStandings.forEach(s => { prevRankById[s.id] = s.rank; });
     const hadRoundsBefore = state.history.length > 0;
     const curRound = state.roundIdx;
+    const roundsDone = curRound + 1;
 
-    const rankInsights = [];   // Priority group A: Endgame math & factual ranking shifts
-    const streakInsights = []; // Priority group B: Win/loss streaks & spicy teases
-    const funInsights = [];    // Priority group C: Cheeky jabs & factual round recaps
+    const rankInsights = [];   // Priority group A: Endgame math & informal factual ranking shifts
+    const streakInsights = []; // Priority group B: Win/loss streaks, snail pace, rollercoaster volatility & spicy roasts
+    const funInsights = [];    // Priority group C: Joyful celebrations & position-aware cheeky jabs
     const totalRoundBids = state.players.reduce((acc, pl) => acc + (pl.bid || 0), 0);
     const roundTension = totalRoundBids - state.cardsPerRound;
     const prevLeader = prevStandings[0] || null;
+    const prevPlayerMeta = {};
 
+    // Pass 1: apply scores & collect round telemetry rows
     const rows = state.players.map((p, seatIdx) => {
       const exact = p.tricks === p.bid;
       const delta = exact ? (2 + p.bid) : -Math.abs(p.tricks - p.bid);
       const prevStreak = p.streak;
       const prevMissed = p.missedStreak;
+      prevPlayerMeta[p.id] = { prevStreak, prevMissed, exact, delta };
 
       p.score += delta;
       p.recentDeltas.push(delta);
       if (p.recentDeltas.length > 5) p.recentDeltas.shift();
+      if (!Array.isArray(p.allDeltas)) p.allDeltas = [];
+      p.allDeltas.push(delta);
 
       if (exact) {
         p.streak += 1;
@@ -7061,98 +7451,19 @@
         else if (p.tricks > p.bid) p.underbidCount = (p.underbidCount || 0) + 1;
       }
 
-      // 1. Streaks & cheeky taunts (balanced so they inform & tease without spamming!)
-      if (p.streak === 3 || p.streak === 5 || p.streak === 7) {
-        p.lastStreakAlertRound = curRound;
-        streakInsights.push({
-          priority: 114 + p.streak * 5,
-          icon: '🔥',
-          title: `En feu : ${p.name} (×${p.streak})`,
-          text: `${p.name} valide ${p.streak} contrats d’affilée — personne à la table pour le calmer ?`,
-          tone: 'fire'
-        });
-      } else if (p.missedStreak >= 3) {
-        p.lastStreakAlertRound = curRound;
-        const roast = p.missedStreak >= 5
-          ? ` — quelqu’un peut lui expliquer les règles ? 🚑`
-          : (p.missedStreak === 4 ? ` — la boule de cristal est officiellement cassée ! 🔮` : ` — ça commence à devenir inquiétant ! 😬`);
-        streakInsights.push({
-          priority: 106 + p.missedStreak * 4,
-          icon: '🥶',
-          title: `Série noire : ${p.name} (×${p.missedStreak})`,
-          text: `${p.name} rate ${p.missedStreak} contrats consécutifs${roast}`,
-          tone: 'cold'
-        });
-      } else if (p.missedStreak === 2) {
-        streakInsights.push({
-          priority: 76,
-          icon: '😬',
-          title: `Petite panne pour ${p.name} ?`,
-          text: `${p.name} enchaîne 2 contrats ratés (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}) — la pression monte !`,
-          tone: 'cold'
-        });
-      } else if (prevStreak >= 3 && !exact) {
-        streakInsights.push({
-          priority: 95,
-          icon: '💥',
-          title: `Fin de règne pour ${p.name} !`,
-          text: `Sa série de ${prevStreak} victoires d’affilée s’écrase net (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}) — retour sur terre !`,
-          tone: 'cold'
-        });
-      } else if (prevMissed >= 3 && exact) {
-        streakInsights.push({
-          priority: 90,
-          icon: '⚡',
-          title: `Miracle pour ${p.name} !`,
-          text: `Après ${prevMissed} ratés de suite, ${p.name} se rappelle comment on joue (+${delta} pts) !`,
-          tone: 'up'
-        });
-      }
-
-      // 2. Cheeky player jabs & standout contract moments
-      if (exact && p.bid === 0 && state.cardsPerRound >= 3) {
-        funInsights.push({
-          priority: 93,
-          icon: '🥷',
-          title: `Ninja du Zéro : ${p.name}`,
-          text: `${p.name} annonce 0 sur ${state.cardsPerRound} cartes et esquive tout — intouchable !`,
-          tone: 'fun'
-        });
-      } else if (exact && p.bid >= 3) {
-        funInsights.push({
-          priority: 88 + p.bid * 2,
-          icon: '🎯',
-          title: `Gros coup : ${p.name}`,
-          text: `${p.name} valide un solide contrat de ${p.bid} plis et empoche +${delta} pts !`,
-          tone: 'crown'
-        });
-      } else if (!exact && (p.bid - p.tricks >= 2 || (p.bid > p.tricks && p.overbidCount >= 2))) {
-        funInsights.push({
-          priority: 82 + (p.bid - p.tricks) * 4,
-          icon: '🤑',
-          title: `Les yeux plus gros que le ventre !`,
-          text: `${p.name} annonçait ${p.bid} et repart avec ${p.tricks}… un poil ambitieux 🤡 !`,
-          tone: 'fun'
-        });
-      } else if (!exact && (p.tricks - p.bid >= 2 || (p.tricks > p.bid && p.underbidCount >= 2))) {
-        funInsights.push({
-          priority: 80 + (p.tricks - p.bid) * 4,
-          icon: '🐢',
-          title: `Faux modeste : ${p.name}`,
-          text: `${p.name} faisait le timide à ${p.bid} et finit à ${p.tricks} plis — trop gourmand en cachette !`,
-          tone: 'fun'
-        });
-      }
-
       const ds = (state.roundDealStrength && state.roundDealStrength[p.id]) || null;
       const bm = (state.roundBidMeta && state.roundBidMeta[p.id]) || null;
       const cp = (state.roundCardPlay && state.roundCardPlay[p.id]) || null;
       return {
         id: p.id, name: p.name, seat: seatIdx, bid: p.bid, tricks: p.tricks,
-        delta, total: p.score, exact, streak: p.streak, rankDelta: 0,
+        delta, total: p.score, exact, streak: p.streak,
+        rankBefore: prevRankById[p.id] || (seatIdx + 1),
+        rankAfter: seatIdx + 1,
+        rankDelta: 0,
         handPower: ds ? ds.power : null,
         handLuck: ds ? ds.luck : null,
         handDiff: ds ? ds.difficulty : null,
+        handVar: ds ? ds.variance : null,
         trumpsDealt: ds ? ds.trumps : null,
         acesDealt: ds ? ds.aces : null,
         voidsDealt: ds ? ds.voids : null,
@@ -7164,74 +7475,279 @@
       };
     });
 
-    // Compute updated standings & exact rankDelta for every player
+    // Pass 2: Compute updated standings & exact rankAfter / rankDelta BEFORE building position-aware insights!
     const newStandings = computeLiveStandings(state.players.map((p, i) => ({ id: p.id, name: p.name, score: p.score, seat: i })));
+    const newRankById = {};
+    const rankDeltaById = {};
+    const nPlayers = state.players.length;
+    const maxNewRank = Math.max(...newStandings.map(s => s.rank));
+    const leaderScore = newStandings[0] ? newStandings[0].score : 0;
+
     newStandings.forEach(ns => {
       const oldR = prevRankById[ns.id] ?? ns.rank;
       const rDelta = hadRoundsBefore ? (oldR - ns.rank) : 0;
+      newRankById[ns.id] = ns.rank;
+      rankDeltaById[ns.id] = rDelta;
       const pl = state.players.find(x => x.id === ns.id);
       if (pl) pl.rankDelta = rDelta;
       const rw = rows.find(x => x.id === ns.id);
-      if (rw) rw.rankDelta = rDelta;
+      if (rw) {
+        rw.rankBefore = oldR;
+        rw.rankAfter = ns.rank;
+        rw.rankDelta = rDelta;
+      }
 
-      // Factual ranking shifts (New leader from round 2+, Remontada, or painful free-fall!)
+      // Informal factual ranking shifts (New leader, Remontada, Chute libre, Entrée sur le podium!)
       if (hadRoundsBefore && curRound >= 1) {
         if (ns.rank === 1 && oldR > 1 && (curRound - (state.lastLeaderAlertRound ?? -99)) >= 1) {
           state.lastLeaderAlertRound = curRound;
           const victimTxt = prevLeader && prevLeader.id !== ns.id ? ` à ${prevLeader.name}` : '';
           rankInsights.push({
-            priority: 109,
+            priority: 110,
             icon: '👑',
-            title: `Nouveau leader !`,
-            text: `${ns.name} chipe la 1ère place${victimTxt} (${ns.score} pts) !`,
+            title: `Nouveau patron !`,
+            text: `${ns.name} pique la 1ère place${victimTxt} (${ns.score} pts) — changement de leader !`,
             tone: 'crown'
           });
         } else if (rDelta >= 2) {
           rankInsights.push({
-            priority: 88 + rDelta * 3,
-            icon: '📈',
-            title: `Remontada !`,
-            text: `${ns.name} grimpe de ${rDelta} places et passe ${formatRank(ns.rank)} (${ns.score} pts) !`,
+            priority: 91 + rDelta * 3,
+            icon: '🚀',
+            title: `Super remontada !`,
+            text: `${ns.name} grimpe de ${rDelta} places d’un coup et passe ${formatRank(ns.rank)} (${ns.score} pts) — bravo !`,
             tone: 'up'
           });
         } else if (rDelta <= -2) {
           rankInsights.push({
-            priority: 84 + Math.abs(rDelta) * 2,
+            priority: 89 + Math.abs(rDelta) * 3,
             icon: '📉',
             title: `Chute libre !`,
-            text: `Aïe ! ${ns.name} dégringole de ${Math.abs(rDelta)} places d’un seul coup — ça pique !`,
+            text: `Aïe ! ${ns.name} perd ${Math.abs(rDelta)} places d’un coup et glisse ${formatRank(ns.rank)} (${ns.score} pts) — ça pique !`,
             tone: 'cold'
+          });
+        } else if (ns.rank <= 3 && oldR >= 4 && curRound >= 2 && nPlayers >= 4) {
+          rankInsights.push({
+            priority: 79,
+            icon: '🥉',
+            title: `Cap sur le podium !`,
+            text: `${ns.name} grimpe ${formatRank(ns.rank)} (${ns.score} pts) et débarque sur le podium ✨ !`,
+            tone: 'up'
           });
         }
       }
     });
 
-    // Table-wide round verdicts (lone survivor OR lone victim!)
-    if (rows.length >= 4) {
-      const exactRows = rows.filter(r => r.exact);
-      const missedRows = rows.filter(r => !r.exact);
-      if (exactRows.length === 1) {
-        funInsights.push({
-          priority: 98,
-          icon: '🦸',
-          title: `Seul survivant !`,
-          text: `${exactRows[0].name} est le seul à réussir son contrat sur cette manche (+${exactRows[0].delta} pts) — leçon donnée à la table !`,
+    // Pass 3: Position-aware cheeky roasts, snail pace, rollercoaster volatility & joyful celebrations!
+    state.players.forEach(p => {
+      const pm = prevPlayerMeta[p.id];
+      const { prevStreak, prevMissed, exact, delta } = pm;
+      const myRank = newRankById[p.id] || 1;
+      const isLeader = hadRoundsBefore && myRank === 1;
+      const isLast = hadRoundsBefore && nPlayers >= 3 && myRank === maxNewRank;
+      const myAcc = p.exactCount / roundsDone;
+      const allD = p.allDeltas || [];
+
+      // 3A. Joyful streaks & perfection
+      if (p.exactCount === roundsDone && roundsDone >= 4 && (roundsDone === 4 || roundsDone === 6 || roundsDone === 8)) {
+        streakInsights.push({
+          priority: 118 + roundsDone * 2,
+          icon: '✨',
+          title: `Sans-faute absolu !`,
+          text: `Bravo ${p.name} ! ${roundsDone}/${roundsDone} contrats parfaits (${p.score} pts) — un récital à la table 👏 !`,
           tone: 'up'
         });
-      } else if (missedRows.length === 1) {
+      } else if (p.streak === 3 || p.streak === 5 || p.streak === 7) {
+        p.lastStreakAlertRound = curRound;
+        const posTag = isLeader ? 'en patron absolu' : (isLast ? 'en pleine résurrection' : 'avec panache');
+        streakInsights.push({
+          priority: 112 + p.streak * 5,
+          icon: '🔥',
+          title: `En feu : ${p.name} (×${p.streak}) !`,
+          text: `${p.name} enchaîne ${p.streak} contrats parfaits ${posTag} (${p.score} pts) — qui va l’arrêter ?`,
+          tone: 'fire'
+        });
+      } else if (p.missedStreak >= 3) {
+        p.lastStreakAlertRound = curRound;
+        const roast = p.missedStreak >= 5
+          ? ` — quelqu’un peut lui prêter le livret de règles ? 🚑`
+          : (p.missedStreak === 4
+            ? ` — la boule de cristal est officiellement HS ! 🔮`
+            : (isLast ? ` — abonnement confirmé à la dernière place 🥄 !` : ` — ça commence à sentir le roussi ! 😬`));
+        streakInsights.push({
+          priority: 108 + p.missedStreak * 4,
+          icon: '🥶',
+          title: `Série noire : ${p.name} (×${p.missedStreak})`,
+          text: `${p.name} rate ${p.missedStreak} contrats d’affilée${roast}`,
+          tone: 'cold'
+        });
+      } else if (prevStreak >= 3 && !exact) {
+        streakInsights.push({
+          priority: 97,
+          icon: '💥',
+          title: `Fin de règne pour ${p.name} !`,
+          text: `Sa série de ${prevStreak} victoires s’écrase net (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}) — bienvenue chez les mortels 😂 !`,
+          tone: 'cold'
+        });
+      } else if (prevMissed >= 2 && exact) {
+        // Joyful bounce-back!
+        streakInsights.push({
+          priority: prevMissed >= 3 ? 95 : 81,
+          icon: '☀️',
+          title: `Retour du sourire !`,
+          text: `Enfin le déclic ! Après ${prevMissed} ratés de suite, ${p.name} valide son contrat (+${delta} pts) — ça fait plaisir 👏 !`,
+          tone: 'up'
+        });
+      } else if (p.missedStreak === 2) {
+        const posRoast = isLeader
+          ? `Le leader ${p.name} tremble : 2 ratés de suite (${delta} pts) !`
+          : (isLast
+            ? `${p.name} (${formatRank(myRank)}) s’enfonce encore avec 2 ratés de suite — courage ! 😅`
+            : `${p.name} enchaîne 2 contrats ratés (${delta} pts) — la confiance s’effrite !`);
+        streakInsights.push({
+          priority: 77,
+          icon: '😬',
+          title: `Panne sèche pour ${p.name} ?`,
+          text: posRoast,
+          tone: 'cold'
+        });
+      }
+
+      // 3B. Progression d'escargot (slow / stalled score progression after 4+ rounds)
+      if (roundsDone >= 4 && allD.length >= 4 && (curRound - (p.lastSnailAlertRound ?? -99)) >= 4) {
+        const last4Sum = allD.slice(-4).reduce((a, b) => a + b, 0);
+        const avgPerR = p.score / roundsDone;
+        if (!exact && (last4Sum <= 1 || (avgPerR <= 0.5 && (leaderScore - p.score) >= 5))) {
+          p.lastSnailAlertRound = curRound;
+          const l4Txt = `${last4Sum >= 0 ? '+' : ''}${last4Sum} pt${Math.abs(last4Sum) > 1 ? 's' : ''} sur les 4 dernières`;
+          streakInsights.push({
+            priority: isLast ? 99 : 92,
+            icon: '🐌',
+            title: `Progression d’escargot !`,
+            text: `${p.name} (${formatRank(myRank)}) avance en mode escargot (${p.score} pt${Math.abs(p.score) > 1 ? 's' : ''}, ${l4Txt})… on t’attend pour le dessert ? 🐌`,
+            tone: 'cold'
+          });
+        }
+      }
+
+      // 3C. Joueur ultra-volatile / Montagnes russes (wild alternating + and - swings)
+      if (roundsDone >= 4 && allD.length >= 4 && (curRound - (p.lastVolAlertRound ?? -99)) >= 4) {
+        const recent4 = allD.slice(-4);
+        const mean4 = recent4.reduce((a, b) => a + b, 0) / recent4.length;
+        const sd4 = Math.sqrt(recent4.reduce((a, b) => a + Math.pow(b - mean4, 2), 0) / recent4.length);
+        let signFlips = 0;
+        for (let k = 1; k < recent4.length; k++) {
+          if ((recent4[k] > 0 && recent4[k - 1] < 0) || (recent4[k] < 0 && recent4[k - 1] > 0)) signFlips++;
+        }
+        if (sd4 >= 2.55 && signFlips >= 2) {
+          p.lastVolAlertRound = curRound;
+          const maxD = Math.max(...recent4);
+          const minD = Math.min(...recent4);
+          streakInsights.push({
+            priority: 93,
+            icon: '🎢',
+            title: `Montagnes russes : ${p.name} !`,
+            text: `Impossible de suivre ${p.name} : un tour génie (+${maxD}), le suivant crash (${minD}) — attachez vos ceintures ! 🎢`,
+            tone: 'fun'
+          });
+        }
+      }
+
+      // 3D. Joyful standout hits & strictly contract-coherent cheeky jabs!
+      if (exact && p.bid === state.cardsPerRound && state.cardsPerRound >= 2) {
+        funInsights.push({
+          priority: 101 + p.bid * 2,
+          icon: '🌟',
+          title: `Grand Chelem annoncé !`,
+          text: `Chapeau bas ${p.name} ! Annoncé ${p.bid}/${state.cardsPerRound}, fait ${p.bid}/${state.cardsPerRound} (+${delta} pts) — quel panache ✨ !`,
+          tone: 'up'
+        });
+      } else if (exact && p.bid === 0 && state.cardsPerRound >= 3) {
+        funInsights.push({
+          priority: 95,
+          icon: '🥷',
+          title: `Ninja du Zéro : ${p.name} !`,
+          text: `${p.name} annonce 0 sur ${state.cardsPerRound} cartes et esquive tout (+${delta} pts) — intouchable 👏 !`,
+          tone: 'up'
+        });
+      } else if (exact && p.bid >= 3) {
+        funInsights.push({
+          priority: 90 + p.bid * 2,
+          icon: '🎯',
+          title: `Super coup : ${p.name} !`,
+          text: `${p.name} assure un gros contrat de ${p.bid} plis et empoche +${delta} pts — bien joué !`,
+          tone: 'crown'
+        });
+      } else if (!exact && isLast && roundsDone >= 4 && myAcc <= 0.35) {
+        funInsights.push({
+          priority: 96,
+          icon: '🥄',
+          title: `Cuillère en bois en vue !`,
+          text: `${p.name} confirme sa dernière place (${p.exactCount}/${roundsDone} contrats réussis, ${p.score} pts) — réveil demandé à la table ⏰ !`,
+          tone: 'cold'
+        });
+      } else if (!exact && isLeader && Math.abs(p.tricks - p.bid) >= 2) {
+        const why = p.tricks > p.bid ? `pris ${p.tricks} plis au lieu de ${p.bid}` : `fait seulement ${p.tricks} plis sur ${p.bid}`;
         funInsights.push({
           priority: 94,
-          icon: '😅',
-          title: `Tous passent… sauf un !`,
-          text: `Toute la table valide son contrat sauf ${missedRows[0].name} (${missedRows[0].delta} pt${Math.abs(missedRows[0].delta) > 1 ? 's' : ''})… dur !`,
+          icon: '👑',
+          title: `Le leader s’emmêle !`,
+          text: `Faux pas du patron ${p.name} qui a ${why} (${delta} pts) — la meute se frotte les mains 😈 !`,
+          tone: 'cold'
+        });
+      } else if (!exact && (p.tricks - p.bid >= 2 || (p.tricks > p.bid && p.underbidCount >= 2))) {
+        // Explicitly NEGATIVE & mocking when losing by taking TOO MANY tricks!
+        funInsights.push({
+          priority: 85 + (p.tricks - p.bid) * 4,
+          icon: '🤡',
+          title: `Trop de plis = contrat cramé !`,
+          text: `${p.name} en voulait ${p.bid} mais a ramassé ${p.tricks} plis (${delta} pts) — au Whist, trop en prendre ça fait mal ! 😂`,
+          tone: 'cold'
+        });
+      } else if (!exact && (p.bid - p.tricks >= 2 || (p.bid > p.tricks && p.overbidCount >= 2))) {
+        funInsights.push({
+          priority: 84 + (p.bid - p.tricks) * 4,
+          icon: '🤑',
+          title: `Les yeux plus gros que la main !`,
+          text: `${p.name} annonçait ${p.bid} et finit avec ${p.tricks} (${delta} pts) — un poil trop ambitieux 🤡 !`,
+          tone: 'fun'
+        });
+      }
+    });
+
+    // Table-wide round verdicts (Joyful full-table sweep, lone survivor, lone victim, or collective crash!)
+    if (rows.length >= 3) {
+      const exactRows = rows.filter(r => r.exact);
+      const missedRows = rows.filter(r => !r.exact);
+      if (exactRows.length === rows.length) {
+        funInsights.push({
+          priority: 103,
+          icon: '🎉',
+          title: `Carton plein !`,
+          text: `Bravo toute la table ! Tout le monde valide son contrat sur cette manche — ambiance royale ✨ !`,
+          tone: 'up'
+        });
+      } else if (rows.length >= 4 && exactRows.length === 1) {
+        funInsights.push({
+          priority: 100,
+          icon: '🦸',
+          title: `Seul survivant !`,
+          text: `${exactRows[0].name} est le seul à réussir son contrat (+${exactRows[0].delta} pts) — leçon donnée à toute la table 👏 !`,
+          tone: 'up'
+        });
+      } else if (rows.length >= 4 && missedRows.length === 1) {
+        funInsights.push({
+          priority: 96,
+          icon: '😂',
+          title: `Tous passent… sauf ${missedRows[0].name} !`,
+          text: `Toute la table valide son contrat sauf ${missedRows[0].name} (${missedRows[0].delta} pt${Math.abs(missedRows[0].delta) > 1 ? 's' : ''}) — la cible officielle de la manche !`,
           tone: 'fun'
         });
       } else if (exactRows.length === 0) {
         funInsights.push({
-          priority: 96,
+          priority: 98,
           icon: '💥',
           title: `Crash collectif !`,
-          text: `0 contrat réussi sur cette manche — la table entière s’est plantée en chœur !`,
+          text: `0 contrat réussi sur cette manche — toute la table s’est plantée en chœur 😂 !`,
           tone: 'cold'
         });
       }
@@ -7347,6 +7863,7 @@
       trumpSuit: state.trumpSuit,
       starterSeat: state.roundStarter,
       tension: roundTension,
+      tricks: (state.roundTrickLog || []).slice(),
       rows
     });
     if (state.roundIdx >= state.roundList.length - 1) {
@@ -7354,8 +7871,9 @@
       state.banner = 'Partie terminée !';
       const finalRankById = {};
       newStandings.forEach(ns => { finalRankById[ns.id] = ns.rank; });
-      state.completedMatch = {
+      const completedObj = {
         id: genPermanentId('m_'),
+        telemetryVersion: 2,
         playedAt: Date.now(),
         mode: mode,
         hadBotAssist: !!state.hadBotAssist,
@@ -7381,12 +7899,17 @@
           trumpSuit: h.trumpSuit,
           starterSeat: h.starterSeat,
           tension: h.tension ?? 0,
+          tricks: (h.tricks || []).slice(),
           rows: h.rows.map(r => ({
             id: r.id, name: r.name, seat: r.seat, bid: r.bid, tricks: r.tricks,
             delta: r.delta, total: r.total, exact: !!r.exact,
+            rankBefore: r.rankBefore ?? null,
+            rankAfter: r.rankAfter ?? null,
+            rankDelta: r.rankDelta ?? 0,
             handPower: r.handPower ?? null,
             handLuck: r.handLuck ?? null,
             handDiff: r.handDiff ?? null,
+            handVar: r.handVar ?? null,
             trumpsDealt: r.trumpsDealt ?? null,
             acesDealt: r.acesDealt ?? null,
             voidsDealt: r.voidsDealt ?? null,
@@ -7400,6 +7923,9 @@
         cutEvents: state.cutEvents.slice(),
         sabotageEvents: state.sabotageEvents.slice()
       };
+      // Persist the exact computed mathematical rating snapshot alongside every raw round & trick!
+      try { completedObj.computedRatings = computeMatchNotes(completedObj); } catch (_) {}
+      state.completedMatch = completedObj;
     } else {
       state.phase = 'roundEnd';
       state.banner = `Fin de la manche ${state.roundIdx + 1}`;
@@ -7425,8 +7951,8 @@
       p.trickWinStreak = 0; p.trickDryStreak = 0;
       p.overbidCount = 0; p.underbidCount = 0;
       p.zerosMade = 0; p.zerosBusted = 0; p.smallWins = 0;
-      p.exactCount = 0; p.coupes = 0; p.surcoupes = 0; p.recentDeltas = [];
-      p.rankDelta = 0; p.lastStreakAlertRound = -99;
+      p.exactCount = 0; p.coupes = 0; p.surcoupes = 0; p.recentDeltas = []; p.allDeltas = [];
+      p.rankDelta = 0; p.lastStreakAlertRound = -99; p.lastSnailAlertRound = -99; p.lastVolAlertRound = -99;
     });
     state.hands = {};
     state.trick = [];
@@ -10398,12 +10924,17 @@
       // Permanently record completed match ONLY if 100% human players (AI bot matches excluded from stats!)
       if (v.completedMatch) {
         const countsForStats = isHumanOnlyMatch(v.completedMatch);
-        if (countsForStats) recordCompletedMatch(v.completedMatch);
+        if (countsForStats) {
+          recordCompletedMatch(v.completedMatch);
+        } else {
+          // Archive Solo IA matches strictly separately in IndexedDB solo_archive (never mixed into human stats!)
+          WhistDataVault.saveSoloMatch(v.completedMatch);
+        }
         $('gameover-chart').innerHTML = renderMatchChartSVG(v.completedMatch);
         const sb = $('gameover-saved-badge');
         if (countsForStats) {
           sb.className = 'badge badge-ok';
-          sb.textContent = getCloudConfig().enabled ? '☁️ Sauvegardé (Cloud)' : '💾 Sauvegardé';
+          sb.textContent = getCloudConfig().enabled ? '☁️ Coffre + Cloud' : '💾 Sauvegardé (Coffre)';
         } else {
           sb.className = 'badge';
           sb.textContent = '🤖 Hors stats (Bots IA)';
@@ -10970,14 +11501,14 @@
   // 1) Precision (24%)  2) Card Play (18%)  3) Draw Resilience (13%)  4) Bid Calibration & Zeros (10%)
   // 5) Position & Constraints (10%)  6) Tactical & Sabotage (9%)  7) Mental, Clutch & Consistency (9%)  8) Relative Score (7%)
   const RATING_PILLARS_META = [
-    { key: 'precision',   short: 'Préc.',  med: 'Précision',       icon: '🎯', label: 'Précision des contrats', weight: 0.24, desc: 'Contrats exacts pondérés par taille de manche, écart moyen (MAE), gros contrats et absence de gros plantages.' },
-    { key: 'cardPlay',    short: 'Cartes', med: 'Jeu de cartes',   icon: '🃏', label: 'Maîtrise du jeu de cartes', weight: 0.18, desc: 'Solveur de fin de manche (coups clés / gaffes), comptage des cartes & vides adverses, économie, défausse, esquives et zéro auto-sabotage.' },
-    { key: 'draw',        short: 'Tirage', med: 'Tirage & Mérite', icon: '🍀', label: 'Gestion du tirage & Résilience', weight: 0.13, desc: 'Force objective des cartes reçues (atouts, As, honneurs, coupes, ambiguïté) comparée à la réussite réelle.' },
-    { key: 'calibration', short: 'Ann.',   med: 'Calibration',     icon: '📢', label: 'Calibration, Lecture & Rendement', weight: 0.10, desc: 'Cohérence annonce vs force de main, adaptation aux annonces de la table, rendement risque/récompense sur mains fortes et maîtrise du 0.' },
-    { key: 'position',    short: 'Pos.',   med: 'Position',        icon: '🪑', label: 'Position & Contraintes', weight: 0.10, desc: 'Réussite 1er à parler, dernier à parler, règle d’interdiction subie et manches tendues (arrache/laisse).' },
+    { key: 'precision',   short: 'Préc.',  med: 'Précision',       icon: '🎯', label: 'Précision mathématique', weight: 0.24, desc: 'Contrats exacts pondérés, MAE, erreur quadratique RMSE (pénalise les gros plantages) et gros contrats.' },
+    { key: 'cardPlay',    short: 'Cartes', med: 'Jeu de cartes',   icon: '🃏', label: 'Maîtrise du jeu de cartes', weight: 0.18, desc: 'Solveur fin de manche (coups clés / gaffes), comptage des maîtres & vides, discipline 3e main, zéro gaspillage d’atout ni auto-sabotage.' },
+    { key: 'draw',        short: 'Tirage', med: 'Tirage & Mérite', icon: '🍀', label: 'Tirage, Variance & Mérite', weight: 0.13, desc: 'Force objective des cartes, variance de Bernoulli (mains incertaines vs évidentes) et résilience sur mauvais tirage.' },
+    { key: 'calibration', short: 'Ann.',   med: 'Calibration',     icon: '📢', label: 'Calibration, Lecture & Rendement', weight: 0.10, desc: 'Écart annonce/force de main, biais signé, lecture de table (adaptation), rendement mains fortes et maîtrise du 0.' },
+    { key: 'position',    short: 'Pos.',   med: 'Position',        icon: '🪑', label: 'Position, Contraintes & Régimes', weight: 0.10, desc: 'Réussite 1er/dernier à parler, règle d’interdiction subie et maîtrise équilibrée des manches « Arrache » et « Laisse ».' },
     { key: 'tactical',    short: 'Tact.',  med: 'Impact tactique', icon: '⚔️', label: 'Impact tactique & Défense', weight: 0.09, desc: 'Couped / Surcouped utiles, vols de plis adverses, cadeaux empoisonnés et contrats adverses sabotés.' },
-    { key: 'mental',      short: 'Ment.',  med: 'Mental & Clutch', icon: '🧘', label: 'Mental, Clutch & Constance', weight: 0.09, desc: 'Rebond Anti-Tilt après un échec, fin de partie (descente), grosses manches, séries et régularité des scores.' },
-    { key: 'result',      short: 'Score',  med: 'Rentabilité',     icon: '🏆', label: 'Rentabilité & Classement', weight: 0.07, desc: 'Écart de score par rapport à la moyenne de la table et classement final.' }
+    { key: 'mental',      short: 'Ment.',  med: 'Mental & Clutch', icon: '🧘', label: 'Mental, Clutch & Risque', weight: 0.09, desc: 'Indice Clutch sous pression (±4 pts du leader / fin de match), rebond Anti-Tilt, volatilité (écart-type) et Max Drawdown.' },
+    { key: 'result',      short: 'Score',  med: 'Rentabilité',     icon: '🏆', label: 'Rentabilité (Z-Score) & Rang', weight: 0.07, desc: 'Z-Score normalisé par rapport à la table ((score − moy.) / σ) et classement final.' }
   ];
 
   function pillarBarColor(val) {
@@ -11078,6 +11609,7 @@
     if (!players.length) return { byId: {}, details: {}, mvpId: null };
     const nPlayers = players.length;
     const avgTableScore = players.reduce((a, p) => a + (p.finalScore || 0), 0) / nPlayers;
+    const tableScoreSD = Math.sqrt(players.reduce((a, p) => a + Math.pow((p.finalScore || 0) - avgTableScore, 2), 0) / Math.max(1, nPlayers));
     const maxRank = Math.max(...players.map(p => p.rank || 1));
 
     // Precompute round exact lookup to attribute real contract sabotages
@@ -11091,11 +11623,14 @@
     players.forEach(p => {
       agg[p.id] = {
         rounds: 0, exact: 0, wSum: 0, wExact: 0, wAbsErr: 0,
-        absErrSum: 0, biasSum: 0, bigCrashes: 0,
+        absErrSum: 0, sqErrSum: 0, biasSum: 0, bigCrashes: 0,
         powerSum: 0, luckSum: 0, luckRounds: 0, diffSum: 0, diffRounds: 0,
+        varSum: 0, varExactSum: 0, varRounds: 0,
         trumpsTotal: 0, acesTotal: 0, hasCardData: false,
         weakHands: 0, weakExact: 0, strongHands: 0, strongExact: 0,
         keyRounds: 0, keyExact: 0, lateRounds: 0, lateExact: 0,
+        clutchOpp: 0, clutchExact: 0,
+        runningScore: 0, peakScore: 0, maxDrawdown: 0,
         ambitiousExact: 0, zerosTotal: 0, zerosExact: 0, zerosExactBig: 0,
         roundDeltas: [],
         antiTiltOpp: 0, antiTiltOk: 0, prevExact: null,
@@ -11103,16 +11638,18 @@
         posLastN: 0, posLastExact: 0,
         forcedForbTotal: 0, forcedForbExact: 0, forcedForbNear: 0,
         tenseN: 0, tenseExact: 0,
+        arracheN: 0, arracheExact: 0, laisseN: 0, laisseExact: 0,
         bidCalibSum: 0, bidCalibN: 0,
         outplaySum: 0, outplayN: 0,
         // #7 Table-Read Adaptation & #9 Risk/Reward Extraction telemetry
         trOpp: 0, trSmart: 0, trSmartExact: 0, trUnadaptedMiss: 0,
         strongPlayOpp: 0, strongExpPts: 0, strongActPts: 0,
-        // Live card-play telemetry (#1 Endgame Solver + #2 Card-Counting included)
+        // Live card-play telemetry (#1 Endgame Solver + #2 Card-Counting + Trump Waste + 3rd-Hand Discipline)
         hasCardPlayData: false,
         cpCh: 0, cpEco: 0, cpOkErr: 0, cpShed: 0, cpDuck: 0, cpSabErr: 0, cpTCut: 0, cpSLead: 0, cpLErr: 0,
         cpEgOpp: 0, cpEgFind: 0, cpEgBlunder: 0,
         cpBossCash: 0, cpFreeCutErr: 0,
+        cpTwErr: 0, cpHi3rd: 0,
         // Defensive / tactical events
         stealsNeeded: 0, megaCoupes: 0, poisonGiftsGiven: 0, sabotageGiven: 0
       };
@@ -11153,18 +11690,33 @@
       const roundTotalBids = (r.rows || []).reduce((s, rw) => s + (rw.bid || 0), 0);
       const rTension = typeof r.tension === 'number' ? r.tension : (roundTotalBids - cCount);
       const isTense = Math.abs(rTension) >= 2;
+      // Leader score entering this round (for purely objective Clutch Pressure measurement!)
+      const preRoundLeaderScore = rPos > 0 ? Math.max(...Object.values(agg).map(x => x.runningScore)) : 0;
 
       (r.rows || []).forEach((row, rIdxInRows) => {
         const a = agg[row.id];
         if (!a) return;
         const absErr = Math.abs((row.tricks || 0) - (row.bid || 0));
+        // High-leverage Clutch check BEFORE mutating runningScore: within 4 pts of leader or in final third (from round 2+)
+        const isClutchPressure = rPos >= 1 && (isLate || (preRoundLeaderScore - a.runningScore) <= 4);
+        if (isClutchPressure) {
+          a.clutchOpp += 1;
+          if (row.exact) a.clutchExact += 1;
+        }
         a.rounds += 1;
         a.wSum += rWeight;
         if (row.exact) { a.exact += 1; a.wExact += rWeight; }
         a.absErrSum += absErr;
+        a.sqErrSum += absErr * absErr;
         a.wAbsErr += absErr * rWeight;
         a.biasSum += ((row.bid || 0) - (row.tricks || 0));
-        if (typeof row.delta === 'number') a.roundDeltas.push(row.delta);
+        if (typeof row.delta === 'number') {
+          a.roundDeltas.push(row.delta);
+          a.runningScore += row.delta;
+          if (a.runningScore > a.peakScore) a.peakScore = a.runningScore;
+          const dd = a.peakScore - a.runningScore;
+          if (dd > a.maxDrawdown) a.maxDrawdown = dd;
+        }
         if (absErr >= 2) a.bigCrashes += 1;
         if (row.bid === 0) {
           a.zerosTotal += 1;
@@ -11192,7 +11744,7 @@
           a.zerosExactBig += 1;
         }
 
-        // Positional & table-tension telemetry
+        // Positional, dual-regime (Arrache vs Laisse) & table-tension telemetry
         let bidPos = Number.isInteger(row.bidOrder) ? row.bidOrder : null;
         if (bidPos === null && hasStarter) {
           const seatNum = Number.isInteger(row.seat) ? row.seat : rIdxInRows;
@@ -11214,6 +11766,13 @@
           a.tenseN += 1;
           if (row.exact) a.tenseExact += 1;
         }
+        if (rTension > 0) {
+          a.arracheN += 1;
+          if (row.exact) a.arracheExact += 1;
+        } else if (rTension < 0) {
+          a.laisseN += 1;
+          if (row.exact) a.laisseExact += 1;
+        }
         if (typeof row.bidCalibErr === 'number') {
           a.bidCalibSum += row.bidCalibErr;
           a.bidCalibN += 1;
@@ -11228,7 +11787,7 @@
           if (!row.exact) a.trUnadaptedMiss += 1;
         }
 
-        // Hand strength / draw luck / outplay / #9 Risk-Reward Extraction telemetry
+        // Hand strength / draw luck / Bernoulli variance / outplay / #9 Risk-Reward Extraction telemetry
         if (typeof row.handPower === 'number' && typeof row.handLuck === 'number') {
           a.hasCardData = true;
           a.powerSum += row.handPower;
@@ -11239,6 +11798,11 @@
           if (typeof row.handDiff === 'number') {
             a.diffSum += row.handDiff;
             a.diffRounds += 1;
+          }
+          if (typeof row.handVar === 'number') {
+            a.varSum += row.handVar;
+            if (row.exact) a.varExactSum += row.handVar;
+            a.varRounds += 1;
           }
           if (row.handLuck <= -0.22) {
             a.weakHands += 1;
@@ -11261,7 +11825,7 @@
           }
         }
 
-        // Live card-play choice telemetry (#1 Endgame Solver + #2 Card-Counting included)
+        // Live card-play choice telemetry (#1 Endgame Solver + #2 Card-Counting + Trump Waste + 3rd-Hand Discipline)
         if (row.cp && typeof row.cp === 'object') {
           a.hasCardPlayData = true;
           a.cpCh += (row.cp.ch || 0);
@@ -11278,6 +11842,8 @@
           a.cpEgBlunder += (row.cp.egBlunder || 0);
           a.cpBossCash += (row.cp.bossCash || 0);
           a.cpFreeCutErr += (row.cp.freeCutErr || 0);
+          a.cpTwErr += (row.cp.twErr || 0);
+          a.cpHi3rd += (row.cp.hi3rd || 0);
         }
       });
     });
@@ -11296,6 +11862,7 @@
       const exactPct = Math.round(exactRate * 100);
       const wExactRate = a.wSum > 0 ? (a.wExact / a.wSum) : exactRate;
       const mae = a.rounds ? (a.absErrSum / a.rounds) : Math.max(0, 1 - exactRate);
+      const rmse = a.rounds ? Math.sqrt(a.sqErrSum / a.rounds) : mae;
       const wMae = a.wSum > 0 ? (a.wAbsErr / a.wSum) : mae;
       const bias = a.rounds ? (a.biasSum / a.rounds) : 0;
       const keyAcc = a.keyRounds ? Math.round((a.keyExact / a.keyRounds) * 100) : null;
@@ -11303,26 +11870,32 @@
       const posFirstAcc = a.posFirstN ? Math.round((a.posFirstExact / a.posFirstN) * 100) : null;
       const posLastAcc = a.posLastN ? Math.round((a.posLastExact / a.posLastN) * 100) : null;
       const tenseAcc = a.tenseN ? Math.round((a.tenseExact / a.tenseN) * 100) : null;
+      const arracheAcc = a.arracheN ? Math.round((a.arracheExact / a.arracheN) * 100) : null;
+      const laisseAcc = a.laisseN ? Math.round((a.laisseExact / a.laisseN) * 100) : null;
+      const clutchAcc = a.clutchOpp ? Math.round((a.clutchExact / a.clutchOpp) * 100) : null;
       const antiTiltPct = a.antiTiltOpp ? Math.round((a.antiTiltOk / a.antiTiltOpp) * 100) : null;
+      const handVarAvg = a.varRounds ? Math.round((a.varSum / a.varRounds) * 100) / 100 : null;
+      const avgPtsPerRound = Math.round(((p.finalScore || 0) / Math.max(1, rN)) * 100) / 100;
 
-      // ---------- PILLAR 1: PRECISION & CALIBRATION (0..10, weight 30%) ----------
+      // ---------- PILLAR 1: MATHEMATICAL PRECISION (Weighted Exact + MAE + Quadratic RMSE, weight 24%) ----------
       const rawPrecision =
-        1.5 +
-        wExactRate * 5.6 +
-        clampNum((1.15 - wMae) * 2.1, 0, 2.4) +
-        Math.min(0.9, (a.ambitiousExact || 0) * 0.30) -
-        Math.min(1.6, (a.bigCrashes || 0) * 0.45);
+        1.4 +
+        wExactRate * 5.3 +
+        clampNum((1.15 - wMae) * 1.45, 0, 1.65) +
+        clampNum((1.30 - rmse) * 1.05, -0.45, 1.25) +
+        Math.min(0.85, (a.ambitiousExact || 0) * 0.28) -
+        Math.min(1.3, (a.bigCrashes || 0) * 0.35);
       const pPrecision = Math.round(clampNum(rawPrecision, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 2: REAL CARD-PLAY MASTERY (#1 Endgame Solver + #2 Card-Counting, weight 18%) ----------
-      const cardErrorsCount = a.cpOkErr + a.cpSabErr + a.cpLErr + a.cpFreeCutErr + a.cpEgBlunder;
-      const smartPlaysCount = Math.min(a.cpCh, a.cpEco + a.cpShed + a.cpDuck + a.cpTCut + a.cpSLead + a.cpBossCash + a.cpEgFind);
+      // ---------- PILLAR 2: REAL CARD-PLAY MASTERY (#1 Endgame Solver + #2 Card-Counting + Trump Waste + 3rd-Hand, weight 18%) ----------
+      const cardErrorsCount = a.cpOkErr + a.cpSabErr + a.cpLErr + a.cpFreeCutErr + a.cpEgBlunder + a.cpTwErr;
+      const smartPlaysCount = Math.min(a.cpCh, a.cpEco + a.cpShed + a.cpDuck + a.cpTCut + a.cpSLead + a.cpBossCash + a.cpEgFind + a.cpHi3rd);
       let cleanPlayPct = null;
       let pCardPlay;
       if (a.hasCardPlayData && a.cpCh >= 2) {
         const weightedErr = a.cpOkErr * 1.0 + a.cpSabErr * 1.6 + a.cpLErr * 1.2;
         const errRate = weightedErr / a.cpCh;
-        const smartScore = a.cpEco * 1.0 + a.cpShed * 0.85 + a.cpDuck * 1.15 + a.cpTCut * 0.95 + a.cpSLead * 0.65;
+        const smartScore = a.cpEco * 1.0 + a.cpShed * 0.85 + a.cpDuck * 1.15 + a.cpTCut * 0.95 + a.cpSLead * 0.65 + a.cpHi3rd * 0.70;
         const smartRate = smartScore / a.cpCh;
         const outplayBonus = a.outplayN ? clampNum((a.outplaySum / Math.max(2, a.outplayN)) * 1.30, 0, 1.20) : 0;
         // #1 Endgame Solver: Chess.com-style bonus for finding decisive penultimate-trick moves & clear penalty for endgame blunders
@@ -11332,12 +11905,12 @@
           const egConf = Math.min(1, a.cpEgOpp / 2);
           egAdj = clampNum((egRate - 0.5) * 1.9 * egConf, -0.65, 0.95) - Math.min(1.40, a.cpEgBlunder * 0.68);
         }
-        // #2 Card-Counting & Void Memory: reward cashing promoted bosses, penalize gifting free cuts to known-void hunters
-        const ccAdj = Math.min(0.80, a.cpBossCash * 0.28) - Math.min(1.30, a.cpFreeCutErr * 0.65);
+        // #2 Card-Counting & Trump Waste: reward promoted bosses, penalize free-cut gifts & wasted trumps
+        const ccAdj = Math.min(0.80, a.cpBossCash * 0.28) - Math.min(1.30, a.cpFreeCutErr * 0.65) - Math.min(1.10, a.cpTwErr * 0.55);
         cleanPlayPct = Math.round(clampNum(1 - (cardErrorsCount / a.cpCh), 0, 1) * 100);
         const rawCP =
-          5.4 +
-          clampNum(smartRate * 4.0, 0, 2.75) -
+          5.35 +
+          clampNum(smartRate * 3.9, 0, 2.75) -
           clampNum(errRate * 8.8, 0, 4.1) +
           outplayBonus +
           egAdj +
@@ -11355,13 +11928,14 @@
         pCardPlay = Math.round(clampNum(rawCP, 1.5, 9.5) * 10) / 10;
       }
 
-      // ---------- PILLAR 3: DRAW QUALITY, LUCK & RESILIENCE (0..10, weight 16%) ----------
+      // ---------- PILLAR 3: DRAW QUALITY, BERNOULLI VARIANCE & RESILIENCE (weight 13%) ----------
       let luckPct = null;
       let luckLabel = '⚖️ Tirage équilibré';
       let meritBonus = 0;
-      const execBase = 3.0 + exactRate * 4.2 + clampNum((1.0 - mae) * 1.6, 0, 1.6);
+      const execBase = 3.0 + exactRate * 4.1 + clampNum((1.0 - mae) * 1.55, 0, 1.55);
       let luckAdj = 0;
       let diffBonus = 0;
+      let varBonus = 0;
       if (a.hasCardData && totalAvgPower > 0.2) {
         luckPct = Math.round(((a.powerSum - totalAvgPower) / totalAvgPower) * 100);
         if (luckPct >= 14) luckLabel = '🍀 Tirage royal';
@@ -11380,11 +11954,16 @@
         }
         const avgDiff = a.diffRounds ? (a.diffSum / a.diffRounds) : 0;
         if (avgDiff > 0.32) {
-          diffBonus = clampNum((avgDiff - 0.32) * 1.45 * exactRate, 0, 0.55);
+          diffBonus = clampNum((avgDiff - 0.32) * 1.35 * exactRate, 0, 0.50);
         }
-        meritBonus = Math.round(clampNum(luckAdj * 0.45, -0.9, 1.2) * 10) / 10;
+        // Bernoulli Hand-Variance skill bonus: succeeding on genuinely uncertain (high-variance) hands!
+        if (a.varSum >= 0.6) {
+          const varHitRate = a.varExactSum / a.varSum;
+          varBonus = clampNum((varHitRate - 0.50) * 1.15, -0.35, 0.55);
+        }
+        meritBonus = Math.round(clampNum((luckAdj + varBonus) * 0.45, -0.9, 1.3) * 10) / 10;
       }
-      const pDraw = Math.round(clampNum(execBase + luckAdj + diffBonus, 1.0, 10.0) * 10) / 10;
+      const pDraw = Math.round(clampNum(execBase + luckAdj + diffBonus + varBonus, 1.0, 10.0) * 10) / 10;
 
       // ---------- PILLAR 4: BID CALIBRATION, TABLE-READ (#7), RISK/REWARD (#9) & ZERO MASTERY (weight 10%) ----------
       const bidCalibAvg = a.bidCalibN ? (a.bidCalibSum / a.bidCalibN) : Math.max(0.45, mae * 0.9);
@@ -11413,14 +11992,20 @@
         riskRewardAdj;
       const pCalibration = Math.round(clampNum(rawCalib, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 5: POSITION & CONSTRAINTS (0..10, weight 10%) ----------
+      // ---------- PILLAR 5: POSITION, CONSTRAINTS & DUAL-REGIME (Arrache vs Laisse, weight 10%) ----------
       const fRate = a.posFirstN ? (a.posFirstExact / a.posFirstN) : exactRate;
       const lRate = a.posLastN ? (a.posLastExact / a.posLastN) : exactRate;
       const tRate = a.tenseN ? (a.tenseExact / a.tenseN) : exactRate;
       const posBlend = fRate * 0.34 + lRate * 0.40 + tRate * 0.26;
+      let regimeBalBonus = 0;
+      if (a.arracheN >= 1 && a.laisseN >= 1) {
+        const minRegime = Math.min(a.arracheExact / a.arracheN, a.laisseExact / a.laisseN);
+        regimeBalBonus = clampNum((minRegime - 0.45) * 1.05, -0.30, 0.55);
+      }
       const rawPos =
-        2.3 +
-        posBlend * 6.2 +
+        2.2 +
+        posBlend * 6.0 +
+        regimeBalBonus +
         Math.min(1.8, a.forcedForbExact * 0.95 + a.forcedForbNear * 0.30);
       const pPosition = Math.round(clampNum(rawPos, 1.0, 10.0) * 10) / 10;
 
@@ -11435,30 +12020,35 @@
         Math.min(1.6, a.cpSabErr * 0.85);
       const pTactical = Math.round(clampNum(rawTactical, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 7: MENTAL, CLUTCH & CONSISTENCY (0..10, weight 9%) ----------
+      // ---------- PILLAR 7: MENTAL, CLUTCH PRESSURE, VOLATILITY & DRAWDOWN (weight 9%) ----------
       const keyRate = a.keyRounds ? (a.keyExact / a.keyRounds) : exactRate;
       const lateRate = a.lateRounds ? (a.lateExact / a.lateRounds) : exactRate;
-      const clutchRate = keyRate * 0.5 + lateRate * 0.5;
+      const clutchPressureRate = a.clutchOpp >= 2 ? (a.clutchExact / a.clutchOpp) : ((keyRate + lateRate) / 2);
+      const clutchRate = keyRate * 0.30 + lateRate * 0.30 + clutchPressureRate * 0.40;
       const antiTiltRate = a.antiTiltOpp ? (a.antiTiltOk / a.antiTiltOpp) : (exactRate >= 0.99 ? 1.0 : exactRate);
+      let volatilitySD = 0;
       let roundConsist = exactRate;
       if (a.roundDeltas.length >= 3) {
         const meanD = a.roundDeltas.reduce((s, d) => s + d, 0) / a.roundDeltas.length;
-        const sd = Math.sqrt(a.roundDeltas.reduce((s, d) => s + Math.pow(d - meanD, 2), 0) / a.roundDeltas.length);
-        roundConsist = clampNum(1 - sd / 3.8, 0.1, 1.0);
+        volatilitySD = Math.round(Math.sqrt(a.roundDeltas.reduce((s, d) => s + Math.pow(d - meanD, 2), 0) / a.roundDeltas.length) * 100) / 100;
+        roundConsist = clampNum(1 - volatilitySD / 3.8, 0.1, 1.0);
       }
+      const drawdownPenalty = a.maxDrawdown >= 4 ? Math.min(0.85, (a.maxDrawdown - 3) * 0.16) : 0;
       const rawMental =
-        1.9 +
-        clutchRate * 3.4 +
-        antiTiltRate * 2.6 +
-        roundConsist * 1.35 +
-        Math.min(1.0, (p.bestStreak || 0) * 0.22);
+        2.0 +
+        clutchRate * 3.45 +
+        antiTiltRate * 2.45 +
+        roundConsist * 1.30 +
+        Math.min(0.95, (p.bestStreak || 0) * 0.21) -
+        drawdownPenalty;
       const pMental = Math.round(clampNum(rawMental, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 8: PROFITABILITY & RELATIVE RANK (0..10, weight 7%) ----------
+      // ---------- PILLAR 8: PROFITABILITY (STATISTICAL Z-SCORE) & RELATIVE RANK (weight 7%) ----------
       const scoreDiff = (p.finalScore || 0) - avgTableScore;
-      const normDiff = clampNum(scoreDiff / Math.max(4, roundsCount * 1.4), -1.5, 1.5);
-      const rankBonus = p.rank === 1 ? 0.9 : (p.rank === 2 ? 0.35 : (p.rank === maxRank && nPlayers >= 4 ? -0.45 : 0));
-      const pResult = Math.round(clampNum(5.4 + normDiff * 2.5 + rankBonus, 1.0, 10.0) * 10) / 10;
+      const zScore = Math.round((scoreDiff / Math.max(2.5, tableScoreSD)) * 100) / 100;
+      const normDiff = clampNum(zScore * 0.95, -1.65, 1.65);
+      const rankBonus = p.rank === 1 ? 0.85 : (p.rank === 2 ? 0.35 : (p.rank === maxRank && nPlayers >= 4 ? -0.45 : 0));
+      const pResult = Math.round(clampNum(5.4 + normDiff * 2.15 + rankBonus, 1.0, 10.0) * 10) / 10;
 
       // ---------- ULTIMATE WEIGHTED OBJECTIVE NOTE (/10.0) ----------
       const rawNote =
@@ -11543,10 +12133,13 @@
 
       byId[p.id] = note;
       details[p.id] = {
-        note, pillars, exactPct, mae, bias,
-        luckPct, luckLabel, meritBonus,
+        note, pillars, exactPct, mae, rmse: Math.round(rmse * 100) / 100, bias,
+        zScore, avgPtsPerRound, volatilitySD, maxDrawdown: a.maxDrawdown,
+        luckPct, luckLabel, meritBonus, handVarAvg,
         weakHands: a.weakHands, weakAcc,
         keyRounds: a.keyRounds, keyAcc,
+        clutchOpp: a.clutchOpp, clutchAcc,
+        arracheAcc, laisseAcc,
         trumpsTotal: a.hasCardData ? a.trumpsTotal : null,
         acesTotal: a.hasCardData ? a.acesTotal : null,
         hasCardPlayData: a.hasCardPlayData,
@@ -11556,6 +12149,7 @@
         cardErrorsCount,
         egOpp: a.cpEgOpp, egFind: a.cpEgFind, egBlunder: a.cpEgBlunder,
         bossCash: a.cpBossCash, freeCutErr: a.cpFreeCutErr,
+        twErr: a.cpTwErr, hi3rd: a.cpHi3rd,
         trOpp: a.trOpp, trSmart: a.trSmart, trSmartExact: a.trSmartExact,
         strongPlayOpp: a.strongPlayOpp, riskRewardPct,
         sabotageGiven: a.sabotageGiven,
@@ -11848,7 +12442,10 @@
           rounds: 0, exactRounds: 0,
           totalBid: 0, totalCardsDealt: 0,
           overbidMisses: 0, underbidMisses: 0,
-          totalAbsErr: 0, totalBias: 0,
+          totalAbsErr: 0, totalSqErr: 0, totalBias: 0,
+          zScoreSum: 0, maxDrawdownSum: 0,
+          egOpp: 0, egFind: 0, egBlunder: 0, bossCash: 0, freeCutErr: 0, twErr: 0, hi3rd: 0,
+          trOpp: 0, trSmartExact: 0, strongExpPts: 0, strongActPts: 0,
           bestStreak: 0, coupes: 0, surcoupes: 0, maxExactBid: -1,
           grandChelems: 0, bestRoundDelta: -Infinity, worstRoundDelta: Infinity,
           stealsNeeded: 0, poisonGiftsGiven: 0, poisonGiftsReceived: 0,
@@ -11982,6 +12579,10 @@
           st.luckPctSum += mDet.luckPct;
           st.luckMatches += 1;
           st.meritBonusSum += (mDet.meritBonus || 0);
+        }
+        if (mDet) {
+          if (typeof mDet.zScore === 'number') st.zScoreSum += mDet.zScore;
+          if (typeof mDet.maxDrawdown === 'number') st.maxDrawdownSum += mDet.maxDrawdown;
         }
         if (mp.finalScore > st.bestScore) st.bestScore = mp.finalScore;
         if (mp.finalScore < st.worstScore) st.worstScore = mp.finalScore;
@@ -12152,8 +12753,24 @@
           }
 
           st.totalAbsErr += absErr;
+          st.totalSqErr += absErr * absErr;
           st.totalBias += bias;
           st.deltas.push(row.delta);
+          if (row.tr === 2) { st.trOpp += 1; if (row.exact) st.trSmartExact += 1; }
+          else if (row.tr === 1) { st.trOpp += 1; }
+          if (typeof row.handPower === 'number' && r.cardsCount >= 2 && row.handPower >= 1.35) {
+            st.strongExpPts += (2 + row.handPower);
+            st.strongActPts += row.exact ? (2 + (row.bid || 0)) : 0;
+          }
+          if (row.cp && typeof row.cp === 'object') {
+            st.egOpp += (row.cp.egOpp || 0);
+            st.egFind += (row.cp.egFind || 0);
+            st.egBlunder += (row.cp.egBlunder || 0);
+            st.bossCash += (row.cp.bossCash || 0);
+            st.freeCutErr += (row.cp.freeCutErr || 0);
+            st.twErr += (row.cp.twErr || 0);
+            st.hi3rd += (row.cp.hi3rd || 0);
+          }
 
           pushBucket(st.phases[phaseKey], row.exact, row.delta, absErr);
           pushBucket(st.sizes[sizeKey], row.exact, row.delta, absErr);
@@ -12183,6 +12800,10 @@
       const winRate = st.games ? (st.wins / st.games) * 100 : 0;
       const podiumRate = st.games ? (st.podiums / st.games) * 100 : 0;
       const mae = st.rounds ? st.totalAbsErr / st.rounds : 0;
+      const rmse = st.rounds ? Math.sqrt(st.totalSqErr / st.rounds) : 0;
+      const avgZScore = st.games ? st.zScoreSum / st.games : 0;
+      const avgMaxDrawdown = st.games ? st.maxDrawdownSum / st.games : 0;
+      const riskRewardPct = st.strongExpPts > 0 ? Math.round(clampNum((st.strongActPts / st.strongExpPts) * 100, 0, 130)) : null;
       const bias = st.rounds ? st.totalBias / st.rounds : 0;
       const avgBid = st.rounds ? st.totalBid / st.rounds : 0;
       const bidRatio = st.totalCardsDealt ? (st.totalBid / st.totalCardsDealt) * 100 : 0;
@@ -12292,7 +12913,7 @@
         : null;
 
       const enriched = Object.assign(st, {
-        avgGame, avgMatchNote, avgRound, accuracy, winRate, podiumRate, mae, bias, biasLabel,
+        avgGame, avgMatchNote, avgRound, accuracy, winRate, podiumRate, mae, rmse, avgZScore, avgMaxDrawdown, riskRewardPct, bias, biasLabel,
         avgLuckPct, avgMeritBonus, avgPillars, strongestPillar,
         recentNoteAvg, noteTrendDiff, noteStdDev,
         worstMatchNote: st.games ? st.worstMatchNote : 0,
@@ -13434,21 +14055,32 @@ create policy "public_matches" on whist_matches for all using (true) with check 
 
       container.innerHTML = `
         <div class="analytics-section">
-          <h3>💾 Sauvegarde locale (déjà active)</h3>
-          <p style="font-size:12.5px;margin:0 0 10px;opacity:.85;line-height:1.45;">
-            Les 10 profils de la famille et tes <strong>${humanMatches.length}</strong> parties entre humains sont enregistrés en permanence dans ce navigateur (les parties avec Bots IA sont exclues). Tu peux aussi exporter/importer la sauvegarde familiale :
+          <h3>🗄️ Coffre de Données Permanent (IndexedDB + Local)</h3>
+          <p style="font-size:12.5px;margin:0 0 8px;opacity:.88;line-height:1.45;">
+            Chaque donnée de chaque joueur (notes /10, 8 piliers, RMSE, Z-Score, variance de main, coups de fin de manche, comptage des cartes, lecture de table, coupes, sabotages et historique pli par pli) est sauvegardée automatiquement dans le navigateur (<strong>IndexedDB illimité + LocalStorage</strong>) pour analyse future.
           </p>
-          <div class="row" style="flex-wrap:wrap;">
-            <button id="btn-export-json" class="btn btn-secondary btn-sm grow">⬇️ Exporter sauvegarde (.json)</button>
-            <button id="btn-import-json" class="btn btn-secondary btn-sm grow">⬆️ Importer sauvegarde</button>
+          <div id="vault-status-box" style="font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <span>📦 <strong>${humanMatches.length}</strong> parties humaines</span>
+            <span>•</span>
+            <span>👥 <strong>${Object.keys(store.profiles || {}).length}</strong> profils</span>
+            <span style="opacity:.75;">(Bots IA archivés à part, hors stats)</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+            <button id="btn-export-json" class="btn btn-primary btn-sm">⬇️ Base complète (.json)</button>
+            <button id="btn-export-players-csv" class="btn btn-secondary btn-sm">📊 Stats joueurs (.csv)</button>
+            <button id="btn-export-rounds-csv" class="btn btn-secondary btn-sm">📑 Détail manches (.csv)</button>
+            <button id="btn-import-json" class="btn btn-secondary btn-sm">⬆️ Importer sauvegarde</button>
             <input id="inp-import-file" type="file" accept=".json,application/json" style="display:none;"/>
+          </div>
+          <div style="font-size:11px;opacity:.68;margin-top:8px;">
+            💡 Les fichiers <strong>.csv</strong> s’ouvrent directement dans Excel, Google Sheets ou Python/Pandas ; le <strong>.json</strong> contient aussi l’historique complet pli par pli.
           </div>
         </div>
 
         <div class="analytics-section">
           <h3>☁️ Base Cloud partagée (Supabase gratuit — tous appareils)</h3>
           <p style="font-size:12px;margin:0 0 10px;opacity:.82;line-height:1.45;">
-            Pour synchroniser automatiquement toutes les notes, coupes et statistiques sur <strong>tous les téléphones de la famille</strong>, crée un projet gratuit sur <strong>supabase.com</strong>, exécute le SQL ci-dessous dans <em>SQL Editor</em>, puis colle ton URL et ta clé <code>anon</code> ici (ou dans <code>DEFAULT_CLOUD_CONFIG</code> sur GitHub) :
+            Pour synchroniser automatiquement toutes les notes, coupes, plis et statistiques sur <strong>tous les téléphones de la famille</strong>, crée un projet gratuit sur <strong>supabase.com</strong>, exécute le SQL ci-dessous dans <em>SQL Editor</em>, puis colle ton URL et ta clé <code>anon</code> ici (ou dans <code>DEFAULT_CLOUD_CONFIG</code> sur GitHub) :
           </p>
           <label class="field-label" for="inp-sb-url">Supabase Project URL</label>
           <input id="inp-sb-url" type="text" placeholder="https://xxxxxx.supabase.co" value="${escapeHtml(cfg.supabaseUrl)}" style="margin-bottom:8px;font-size:13.5px;"/>
@@ -13462,14 +14094,45 @@ create policy "public_matches" on whist_matches for all using (true) with check 
         </div>
       `;
 
-      $('btn-export-json').onclick = () => {
-        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `whist-famille-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        toast('Sauvegarde téléchargée !');
+      // Update live IndexedDB Vault counts asynchronously
+      WhistDataVault.getSummary().then(vs => {
+        const box = $('vault-status-box');
+        if (!box) return;
+        const mCount = Math.max(humanMatches.length, vs.humanMatches || 0);
+        const rCount = vs.totalRounds || humanMatches.reduce((a, m) => a + (m.rounds || []).length, 0);
+        const tCount = vs.totalTricks || 0;
+        const dbLbl = vs.available ? '✅ IndexedDB actif' : '💾 LocalStorage';
+        const soloNote = vs.soloMatches ? ` • 🤖 ${vs.soloMatches} Solo IA archivée${vs.soloMatches > 1 ? 's' : ''} à part` : '';
+        box.innerHTML = `<span>${dbLbl}</span><span>•</span><span>📦 <strong>${mCount}</strong> partie${mCount > 1 ? 's' : ''}</span><span>•</span><span>🃏 <strong>${rCount}</strong> manche${rCount > 1 ? 's' : ''}</span>${tCount ? `<span>•</span><span>🎯 <strong>${tCount}</strong> plis</span>` : ''}<span style="opacity:.75;">${soloNote}</span>`;
+      });
+
+      const getMergedHumanMatches = async () => {
+        const vaultM = await WhistDataVault.getAllMatches();
+        const map = new Map();
+        vaultM.forEach(m => { if (m && m.id) map.set(m.id, m); });
+        humanMatches.forEach(m => { if (m && m.id && !map.has(m.id)) map.set(m.id, m); });
+        return Array.from(map.values()).sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0));
+      };
+
+      $('btn-export-json').onclick = async () => {
+        const allM = await getMergedHumanMatches();
+        const payload = buildFullAnalyticsExportPayload(allM, store.profiles);
+        triggerFileDownload(JSON.stringify(payload, null, 2), `whist-famille-donnees-completes-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+        toast(`Base complète exportée (${allM.length} parties) !`);
+      };
+
+      $('btn-export-players-csv').onclick = async () => {
+        const allM = await getMergedHumanMatches();
+        const csv = buildPlayersCSV(allM, store.profiles);
+        triggerFileDownload(csv, `whist-stats-joueurs-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
+        toast('CSV joueurs téléchargé (Excel / Python) !');
+      };
+
+      $('btn-export-rounds-csv').onclick = async () => {
+        const allM = await getMergedHumanMatches();
+        const csv = buildRoundsCSV(allM);
+        triggerFileDownload(csv, `whist-detail-manches-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
+        toast('CSV détaillé par manche téléchargé !');
       };
 
       $('btn-import-json').onclick = () => $('inp-import-file').click();
@@ -13490,10 +14153,16 @@ create policy "public_matches" on whist_matches for all using (true) with check 
             const known = new Set(store.matches.map(m => m.id));
             let added = 0;
             imp.matches.forEach(m => {
-              if (m && m.id && isHumanOnlyMatch(m) && !known.has(m.id)) { store.matches.push(m); known.add(m.id); added++; }
+              if (m && m.id && isHumanOnlyMatch(m) && !known.has(m.id)) {
+                store.matches.push(m);
+                known.add(m.id);
+                WhistDataVault.saveMatch(m);
+                added++;
+              }
             });
             store.matches.sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0));
             saveStore(store);
+            WhistDataVault.refreshPlayerSnapshots(store.matches.filter(isHumanOnlyMatch), store.profiles);
             renderHomeProfileCard();
             renderWhoScreen();
             renderStatsHub();
@@ -13532,6 +14201,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   renderWhoScreen();
   renderHomeProfileCard();
   renderResumeCard();
+  WhistDataVault.hydrateFromVault();
 
   // ---- FEATURE #1: PWA SERVICE WORKER & INSTALL PROMPT ----
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
