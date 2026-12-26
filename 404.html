@@ -26,8 +26,14 @@
       --gold-dim: rgba(236, 194, 88, 0.38);
       --cream: #f8f5ec;
       --card-bg: #fffdf8;
-      --red: #c92a2a;
-      --black: #1b2026;
+      --red: #c61e2b;
+      --black: #181c26;
+      --suit-h: #c61e2b;
+      --suit-d: #c61e2b;
+      --suit-s: #181c26;
+      --suit-c: #181c26;
+      --card-gold: #cfa032;
+      --card-gold-soft: rgba(207, 160, 50, 0.34);
       --ok: #2ecc71;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -39,6 +45,13 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    body.deck-4color {
+      --suit-h: #c61e2b;
+      --suit-d: #145cc4;
+      --suit-c: #147a3f;
+      --suit-s: #181c26;
     }
 
     * {
@@ -355,12 +368,12 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 8px;
-      border-radius: 9px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      font-size: 11.5px;
-      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 12.5px;
+      font-weight: 850;
       white-space: nowrap;
       color: var(--cream);
     }
@@ -375,16 +388,20 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 8px;
-      border-radius: 9px;
-      background: var(--card-bg);
-      color: var(--black);
-      font-size: 11.5px;
-      font-weight: 850;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #ffffff 0%, #f5ecda 100%);
+      color: var(--suit-s);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.34);
       white-space: nowrap;
     }
-    .trump-badge.red { color: var(--red); }
+    .trump-badge.red { color: var(--suit-h); }
+    .trump-badge.suit-H { color: var(--suit-h); }
+    .trump-badge.suit-D { color: var(--suit-d); }
+    .trump-badge.suit-C { color: var(--suit-c); }
+    .trump-badge.suit-S { color: var(--suit-s); }
 
     .icon-btn {
       width: 32px; height: 32px;
@@ -462,23 +479,23 @@
     table.m-live-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11.5px;
+      font-size: 12.5px;
     }
     table.m-live-table th {
-      font-size: 9.5px;
-      font-weight: 800;
+      font-size: 10px;
+      font-weight: 850;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: rgba(248,245,236,0.55);
-      padding: 2px 4px 4px;
+      color: rgba(248,245,236,0.62);
+      padding: 3px 5px 5px;
       text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
     }
     table.m-live-table th:nth-child(2), table.m-live-table td:nth-child(2) {
       text-align: left;
     }
     table.m-live-table td {
-      padding: 4px 4px;
+      padding: 5px 5px;
       text-align: center;
       font-weight: 750;
       border-bottom: 1px solid rgba(255,255,255,0.05);
@@ -492,30 +509,47 @@
       color: #fef08a;
     }
 
+    .m-bid-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(236, 194, 88, 0.24);
+      border: 1px solid rgba(236, 194, 88, 0.55);
+      color: #fde68a;
+    }
     .m-plis-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 34px;
-      padding: 1px 6px;
+      min-width: 40px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 850;
-      background: rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.12);
     }
-    .m-plis-pill.exact { background: rgba(46, 204, 113, 0.28); color: #86efac; }
-    .m-plis-pill.over { background: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    .m-plis-pill.exact { background: rgba(46, 204, 113, 0.3); color: #86efac; border: 1px solid rgba(46, 204, 113, 0.5); }
+    .m-plis-pill.over { background: rgba(239, 68, 68, 0.34); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
 
     .streak-mini {
       display: inline-flex;
       align-items: center;
-      padding: 0 4px;
+      padding: 1px 5px;
       border-radius: 6px;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 900;
       background: rgba(255, 107, 43, 0.28);
       color: #fdba74;
       margin-left: 3px;
+    }
+    .streak-mini.cold {
+      background: rgba(96, 165, 250, 0.22);
+      color: #93c5fd;
     }
 
     .rank-delta {
@@ -808,8 +842,8 @@
       left: 50%;
       top: 49%;
       transform: translate(-50%, -50%);
-      width: min(94%, 720px);
-      height: 82%;
+      width: min(96%, 840px);
+      height: 86%;
       border-radius: 999px;
       padding: 10px;
       background: linear-gradient(145deg, var(--wood-1) 0%, var(--wood-2) 52%, var(--wood-3) 100%);
@@ -881,13 +915,13 @@
     /* ---------- KAHOOT-STYLE TOP-RIGHT STREAKS & INSIGHTS FEED ---------- */
     .kahoot-feed {
       position: fixed;
-      top: calc(var(--safe-top) + 50px);
+      top: calc(var(--safe-top) + 52px);
       right: 10px;
-      width: min(310px, calc(100vw - 20px));
+      width: min(350px, calc(100vw - 20px));
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      z-index: 85;
+      gap: 9px;
+      z-index: 88;
       pointer-events: none;
     }
 
@@ -898,38 +932,74 @@
     }
 
     .kahoot-card {
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: flex-start;
-      gap: 9px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(16, 26, 46, 0.95) 0%, rgba(11, 34, 27, 0.96) 100%);
-      border: 1.5px solid rgba(236, 194, 88, 0.55);
+      gap: 10px;
+      padding: 11px 13px 13px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(14, 24, 44, 0.96) 0%, rgba(10, 34, 27, 0.97) 100%);
+      border: 1.5px solid rgba(236, 194, 88, 0.62);
       border-left: 5px solid var(--gold);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(10px);
-      animation: kahootSlideIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+      pointer-events: auto;
+      cursor: pointer;
+      animation: kahootSlideIn 0.48s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
     }
     .kahoot-card.tone-fire {
-      border-color: rgba(255, 122, 47, 0.65);
+      border-color: rgba(255, 122, 47, 0.72);
       border-left-color: #ff6b2b;
-      background: linear-gradient(135deg, rgba(58, 20, 10, 0.95) 0%, rgba(28, 17, 14, 0.96) 100%);
+      background: linear-gradient(135deg, rgba(62, 22, 10, 0.97) 0%, rgba(28, 17, 14, 0.97) 100%);
     }
     .kahoot-card.tone-crown {
-      border-color: rgba(250, 204, 21, 0.72);
+      border-color: rgba(250, 204, 21, 0.78);
       border-left-color: #facc15;
-      background: linear-gradient(135deg, rgba(52, 38, 7, 0.96) 0%, rgba(16, 32, 22, 0.96) 100%);
+      background: linear-gradient(135deg, rgba(54, 40, 8, 0.97) 0%, rgba(16, 32, 22, 0.97) 100%);
     }
     .kahoot-card.tone-up {
-      border-color: rgba(52, 211, 153, 0.65);
+      border-color: rgba(52, 211, 153, 0.72);
       border-left-color: #34d399;
+      background: linear-gradient(135deg, rgba(10, 44, 34, 0.97) 0%, rgba(8, 28, 22, 0.97) 100%);
     }
     .kahoot-card.tone-cold {
-      border-color: rgba(248, 113, 113, 0.58);
+      border-color: rgba(147, 197, 253, 0.65);
       border-left-color: #ef4444;
+      background: linear-gradient(135deg, rgba(44, 15, 22, 0.97) 0%, rgba(18, 24, 42, 0.97) 100%);
+    }
+    .kahoot-card.tone-fun {
+      border-color: rgba(192, 132, 252, 0.72);
+      border-left-color: #c084fc;
+      background: linear-gradient(135deg, rgba(38, 18, 56, 0.97) 0%, rgba(14, 28, 36, 0.97) 100%);
     }
     .kahoot-card.leaving {
       animation: kahootSlideOut 0.45s ease forwards;
+    }
+
+    .kahoot-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .kahoot-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold));
+      transform-origin: left center;
+      animation: kahootShrink var(--kahoot-dur, 9500ms) linear forwards;
+    }
+    .kahoot-card.tone-fire .kahoot-progress-fill { background: linear-gradient(90deg, #fdba74, #ff6b2b); }
+    .kahoot-card.tone-cold .kahoot-progress-fill { background: linear-gradient(90deg, #fca5a5, #ef4444); }
+    .kahoot-card.tone-up .kahoot-progress-fill { background: linear-gradient(90deg, #6ee7b7, #10b981); }
+    .kahoot-card.tone-fun .kahoot-progress-fill { background: linear-gradient(90deg, #e9d5ff, #c084fc); }
+    .kahoot-card:hover .kahoot-progress-fill { animation-play-state: paused; }
+    @keyframes kahootShrink {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
     }
 
     @keyframes kahootSlideIn {
@@ -942,27 +1012,38 @@
     }
 
     .kahoot-icon {
-      font-size: 22px;
+      font-size: 24px;
       line-height: 1;
       flex-shrink: 0;
       margin-top: 1px;
       filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45));
     }
-    .kahoot-content { min-width: 0; }
+    .kahoot-content { min-width: 0; flex: 1; }
     .kahoot-title {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 900;
       color: var(--gold-bright);
       letter-spacing: 0.2px;
-      line-height: 1.2;
+      line-height: 1.25;
+      padding-right: 16px;
     }
     .kahoot-card.tone-fire .kahoot-title { color: #fed7aa; }
+    .kahoot-card.tone-cold .kahoot-title { color: #fecaca; }
+    .kahoot-card.tone-fun .kahoot-title { color: #e9d5ff; }
     .kahoot-text {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 650;
-      color: rgba(248, 245, 236, 0.94);
-      line-height: 1.32;
-      margin-top: 2px;
+      color: rgba(255, 253, 246, 0.96);
+      line-height: 1.38;
+      margin-top: 3px;
+    }
+    .kahoot-close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      font-weight: 800;
     }
 
     /* ---------- DRAMATIC COUPE & SURCOUPE FULL-SENSATION OVERLAY ---------- */
@@ -1092,24 +1173,24 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      min-width: 86px;
-      max-width: 122px;
-      padding: 5px 8px;
-      border-radius: 12px;
-      background: rgba(6, 22, 17, 0.9);
-      border: 1.5px solid rgba(255,255,255,0.16);
-      box-shadow: 0 5px 14px rgba(0,0,0,0.44);
+      gap: 4px;
+      min-width: 112px;
+      max-width: 158px;
+      padding: 7px 10px;
+      border-radius: 14px;
+      background: rgba(5, 21, 16, 0.93);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      box-shadow: 0 7px 18px rgba(0,0,0,0.5);
       transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
     .seat.turn {
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(236, 194, 88, 0.32), 0 8px 22px rgba(0,0,0,0.5);
+      box-shadow: 0 0 0 3px rgba(236, 194, 88, 0.38), 0 10px 26px rgba(0,0,0,0.56);
       transform: translate(-50%, -50%) scale(1.06);
     }
     .seat.winner {
       border-color: var(--ok);
-      box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.4), 0 8px 24px rgba(0,0,0,0.54);
+      box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.45), 0 10px 26px rgba(0,0,0,0.58);
       transform: translate(-50%, -50%) scale(1.08);
     }
     .seat.offline { opacity: 0.55; border-style: dashed; }
@@ -1117,21 +1198,21 @@
     .seat-header {
       display: flex;
       align-items: center;
-      gap: 4px;
-      max-width: 108px;
+      gap: 5px;
+      max-width: 142px;
     }
     .seat-rank-tag {
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 900;
-      padding: 1px 4px;
-      border-radius: 5px;
-      background: rgba(236, 194, 88, 0.22);
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(236, 194, 88, 0.24);
       color: #fde68a;
       flex-shrink: 0;
     }
     .seat-name {
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 13px;
+      font-weight: 850;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1139,47 +1220,76 @@
     .seat-stats {
       display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      font-weight: 750;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      width: 100%;
     }
     .seat-bid {
-      padding: 1px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      color: #f3f4f6;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.1px;
+      background: rgba(236, 194, 88, 0.22);
+      border: 1px solid rgba(236, 194, 88, 0.58);
+      color: #fef08a;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      white-space: nowrap;
     }
-    .seat-bid.exact { background: rgba(46, 204, 113, 0.28); color: #86efac; }
-    .seat-bid.over { background: rgba(239, 68, 68, 0.32); color: #fca5a5; }
-    .seat-score { color: var(--gold); }
+    .seat-bid.wait {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.18);
+      color: rgba(248,245,236,0.72);
+      font-weight: 750;
+    }
+    .seat-bid.exact {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: rgba(74, 222, 128, 0.72);
+      color: #bbf7d0;
+    }
+    .seat-bid.over {
+      background: rgba(239, 68, 68, 0.34);
+      border-color: rgba(248, 113, 113, 0.78);
+      color: #fecaca;
+    }
+    .seat-score {
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 900;
+    }
 
     .seat-avatar, .mini-avatar {
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 900;
       color: #fff;
-      border: 1.5px solid rgba(255,255,255,0.45);
+      border: 1.5px solid rgba(255,255,255,0.48);
       box-shadow: 0 2px 6px rgba(0,0,0,0.38);
       flex-shrink: 0;
       text-shadow: 0 1px 2px rgba(0,0,0,0.4);
     }
-    .mini-avatar.sm { width: 20px; height: 20px; font-size: 10px; }
+    .mini-avatar.sm { width: 24px; height: 24px; font-size: 11.5px; }
 
     .seat-bubble {
       position: absolute;
-      top: -22px;
+      top: -28px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 2px 8px;
+      padding: 4px 11px;
       border-radius: 999px;
-      background: var(--gold);
+      background: linear-gradient(135deg, #ffe08a 0%, #e6b43c 100%);
       color: #1f1606;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 900;
       white-space: nowrap;
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
@@ -1354,14 +1464,15 @@
     .chat-drawer {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--safe-bottom) + 10px);
+      bottom: calc(var(--safe-bottom) + 12px);
       transform: translateX(-50%) translateY(115%);
-      width: min(440px, calc(100vw - 16px));
-      height: min(62dvh, 430px);
-      background: rgba(8, 28, 21, 0.98);
-      border: 1.5px solid var(--panel-border);
-      border-radius: 20px;
-      box-shadow: 0 18px 50px rgba(0,0,0,0.72);
+      width: min(460px, calc(100vw - 16px));
+      height: min(68dvh, 500px);
+      background: linear-gradient(180deg, rgba(10, 36, 27, 0.98) 0%, rgba(6, 22, 17, 0.99) 100%);
+      border: 1.5px solid rgba(236, 194, 88, 0.42);
+      border-radius: 22px;
+      box-shadow: 0 22px 58px rgba(0,0,0,0.78), 0 0 0 1px rgba(255,255,255,0.06) inset;
+      backdrop-filter: blur(14px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -1370,47 +1481,84 @@
     }
     .chat-drawer.open { transform: translateX(-50%) translateY(0); }
 
+    .chat-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      margin: 7px auto 0;
+      flex-shrink: 0;
+    }
+    @media (min-width: 840px) {
+      .chat-handle { display: none; }
+    }
+
     .chat-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      background: rgba(0,0,0,0.26);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 14px 11px;
+      background: linear-gradient(90deg, rgba(236, 194, 88, 0.12) 0%, rgba(0,0,0,0.24) 100%);
+      border-bottom: 1px solid rgba(236, 194, 88, 0.2);
       flex-shrink: 0;
     }
     .chat-header-title {
-      font-size: 14px;
-      font-weight: 850;
-      color: var(--gold);
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold-bright);
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
+    }
+    .chat-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.85);
+      display: inline-block;
+    }
+    .chat-count-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      color: rgba(248,245,236,0.82);
     }
 
     .chat-messages {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 12px;
+      padding: 12px 13px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 11px;
+      background: radial-gradient(circle at 50% 0%, rgba(23, 107, 79, 0.18) 0%, transparent 72%);
     }
     .chat-empty {
       margin: auto;
       text-align: center;
-      font-size: 13px;
-      color: rgba(248,245,236,0.58);
-      padding: 16px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      color: rgba(248,245,236,0.68);
+      padding: 22px 16px;
+      line-height: 1.5;
+      background: rgba(255,255,255,0.04);
+      border: 1px dashed rgba(236, 194, 88, 0.25);
+      border-radius: 16px;
     }
 
     .chat-msg {
       display: flex;
       align-items: flex-end;
-      gap: 7px;
+      gap: 8px;
       max-width: 88%;
+      animation: chatMsgIn 0.22s ease-out;
+    }
+    @keyframes chatMsgIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .chat-msg.mine {
       align-self: flex-end;
@@ -1419,96 +1567,133 @@
     .chat-msg-box {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
     }
     .chat-msg.mine .chat-msg-box { align-items: flex-end; }
     .chat-msg-meta {
-      font-size: 10.5px;
-      font-weight: 750;
-      color: rgba(248,245,236,0.62);
-      padding: 0 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(248,245,236,0.68);
+      padding: 0 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chat-msg-time {
+      font-size: 10px;
+      font-weight: 650;
+      opacity: 0.65;
     }
     .chat-msg-text {
-      padding: 8px 11px;
-      border-radius: 14px;
-      border-bottom-left-radius: 4px;
-      background: rgba(255,255,255,0.11);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--cream);
-      font-size: 13px;
+      padding: 9px 13px;
+      border-radius: 16px;
+      border-bottom-left-radius: 5px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+      color: #fffdf8;
+      font-size: 14px;
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.4;
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
     .chat-msg.mine .chat-msg-text {
-      border-bottom-left-radius: 14px;
-      border-bottom-right-radius: 4px;
-      background: linear-gradient(135deg, rgba(236, 194, 88, 0.28), rgba(212, 154, 42, 0.22));
-      border-color: rgba(236, 194, 88, 0.45);
-      color: #fff9e6;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 5px;
+      background: linear-gradient(135deg, rgba(236, 194, 88, 0.34) 0%, rgba(198, 144, 34, 0.26) 100%);
+      border-color: rgba(236, 194, 88, 0.56);
+      color: #fffbeb;
     }
 
+    .chat-quick-wrap {
+      border-top: 1px solid rgba(236, 194, 88, 0.16);
+      background: rgba(0,0,0,0.22);
+      padding: 6px 10px 7px;
+      flex-shrink: 0;
+    }
+    .chat-quick-label {
+      font-size: 10px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: rgba(253, 230, 138, 0.72);
+      margin-bottom: 5px;
+      padding-left: 2px;
+    }
     .chat-quick-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 7px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      background: rgba(0,0,0,0.16);
-      flex-shrink: 0;
+      padding-bottom: 2px;
       scrollbar-width: none;
     }
     .chat-quick-row::-webkit-scrollbar { display: none; }
     .chat-quick-chip {
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(236, 194, 88, 0.35);
-      background: rgba(236, 194, 88, 0.12);
-      color: #fde68a;
-      font-size: 11.5px;
-      font-weight: 750;
+      border: 1px solid rgba(236, 194, 88, 0.42);
+      background: linear-gradient(180deg, rgba(236, 194, 88, 0.18) 0%, rgba(236, 194, 88, 0.1) 100%);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 800;
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.1s, background 0.15s;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    .chat-quick-chip:active { transform: scale(0.94); background: rgba(236, 194, 88, 0.3); }
+    .chat-quick-chip:hover {
+      background: rgba(236, 194, 88, 0.28);
+      border-color: var(--gold-bright);
+    }
+    .chat-quick-chip:active { transform: scale(0.94); background: rgba(236, 194, 88, 0.38); }
 
     .chat-input-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px;
-      background: rgba(0,0,0,0.28);
+      padding: 9px 11px calc(9px + var(--safe-bottom) * 0.35);
+      background: rgba(0,0,0,0.34);
       border-top: 1px solid rgba(255,255,255,0.1);
       flex-shrink: 0;
     }
     .chat-input-bar input[type="text"] {
       flex: 1;
-      padding: 10px 12px;
+      padding: 11px 14px;
       font-size: 16px;
-      border-radius: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      color: #fff;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .chat-input-bar input[type="text"]:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: rgba(255,255,255,0.14);
     }
     .chat-send-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       border: none;
-      background: linear-gradient(135deg, #f4cd68 0%, #d49a2a 100%);
+      background: linear-gradient(135deg, #fbe089 0%, #d49a2a 100%);
       color: #1f1606;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(236, 194, 88, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
     }
-    .chat-send-btn:active { transform: scale(0.94); }
+    .chat-send-btn:hover { transform: scale(1.05); box-shadow: 0 6px 16px rgba(236, 194, 88, 0.5); }
+    .chat-send-btn:active { transform: scale(0.93); }
     @keyframes bubblePop {
       from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.82); }
       to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
@@ -1556,14 +1741,14 @@
     }
 
     .banner-status {
-      padding: 5px 13px;
+      padding: 6px 16px;
       border-radius: 999px;
-      background: rgba(5, 19, 14, 0.9);
-      border: 1px solid rgba(255,255,255,0.18);
-      font-size: 12px;
-      font-weight: 750;
+      background: rgba(5, 19, 14, 0.92);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      font-size: 13.5px;
+      font-weight: 800;
       text-align: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.38);
+      box-shadow: 0 5px 16px rgba(0,0,0,0.42);
       max-width: 100%;
     }
     .banner-status.my-turn {
@@ -1616,8 +1801,8 @@
     /* ---------- TRICK ARENA & SLOWER NATURAL CARD PHYSICS ---------- */
     .trick-arena {
       position: relative;
-      width: min(300px, 76vw);
-      height: min(168px, 26vh);
+      width: min(370px, 84vw);
+      height: min(208px, 31vh);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1656,13 +1841,13 @@
     }
 
     .played-card-slot .who-tag {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
+      font-size: 11.5px;
+      font-weight: 850;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(0,0,0,0.78);
+      background: rgba(0,0,0,0.82);
       color: #fff;
-      max-width: 82px;
+      max-width: 96px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1711,12 +1896,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 6px 8px;
-      border-radius: 12px;
-      background: rgba(6, 22, 17, 0.86);
-      border: 1.5px solid rgba(255,255,255,0.14);
-      min-width: 70px;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 13px;
+      background: rgba(6, 22, 17, 0.88);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      min-width: 86px;
       transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s;
     }
     .draw-player-slot.me {
@@ -1735,9 +1920,9 @@
     }
 
     .draw-slot-name {
-      font-size: 10.5px;
-      font-weight: 800;
-      max-width: 74px;
+      font-size: 11.5px;
+      font-weight: 850;
+      max-width: 88px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1747,21 +1932,21 @@
     }
 
     .draw-placeholder {
-      width: 50px;
-      height: 72px;
-      border-radius: 8px;
-      border: 1.5px dashed rgba(255,255,255,0.28);
+      width: 62px;
+      height: 90px;
+      border-radius: 9px;
+      border: 1.5px dashed rgba(255,255,255,0.3);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: rgba(255,255,255,0.55);
+      color: rgba(255,255,255,0.68);
       text-align: center;
-      padding: 4px;
+      padding: 6px;
     }
 
-    .flip-scene { width: 52px; height: 76px; perspective: 750px; }
+    .flip-scene { width: 64px; height: 94px; perspective: 750px; }
     .flip-inner {
       position: relative;
       width: 100%;
@@ -1776,15 +1961,23 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 8px;
+      border-radius: 9px;
     }
     .flip-back {
       transform: rotateY(180deg);
-      border: 2px solid #f3e9d2;
-      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 5px, #1e40af 5px, #1e40af 10px);
+      border: 1.5px solid #e6dbc5;
+      background-color: #5b0c1e;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M7 0.8L13.2 7L7 13.2L0.8 7Z' fill='none' stroke='%23ecc258' stroke-opacity='0.36' stroke-width='0.75'/%3E%3Ccircle cx='7' cy='7' r='1.1' fill='%23ecc258' fill-opacity='0.42'/%3E%3C/svg%3E"),
+        radial-gradient(circle at 50% 45%, #84142e 0%, #560a1c 68%, #3a0511 100%);
+      box-shadow:
+        inset 0 0 0 2.5px #f7efe0,
+        inset 0 0 0 3.6px rgba(236, 194, 88, 0.72),
+        0 5px 14px rgba(0,0,0,0.48);
       display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,0.88); font-weight: 900; font-size: 16px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      color: #f6d57a;
+      font-weight: 900; font-size: 17px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
     }
 
     .draw-grid {
@@ -1797,22 +1990,42 @@
     }
 
     .card-back-btn {
-      width: 46px;
-      height: 66px;
-      border-radius: 8px;
-      border: 2px solid #f3e9d2;
-      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 5px, #1e40af 5px, #1e40af 10px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      position: relative;
+      width: 56px;
+      height: 82px;
+      border-radius: 10px;
+      border: 1.5px solid #e6dbc5;
+      background-color: #5b0c1e;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M7 0.8L13.2 7L7 13.2L0.8 7Z' fill='none' stroke='%23ecc258' stroke-opacity='0.36' stroke-width='0.75'/%3E%3Ccircle cx='7' cy='7' r='1.1' fill='%23ecc258' fill-opacity='0.42'/%3E%3C/svg%3E"),
+        radial-gradient(circle at 50% 45%, #84142e 0%, #560a1c 68%, #3a0511 100%);
+      box-shadow:
+        inset 0 0 0 2.5px #f7efe0,
+        inset 0 0 0 3.6px rgba(236, 194, 88, 0.72),
+        0 5px 14px rgba(0,0,0,0.48);
       cursor: pointer;
-      color: rgba(255,255,255,0.88);
+      color: #f6d57a;
       font-weight: 900;
       font-size: 15px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
       display: flex; align-items: center; justify-content: center;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card-back-btn::before,
+    .flip-back::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(236, 194, 88, 0.38);
+      border-radius: 4px;
+      pointer-events: none;
     }
     .card-back-btn:hover:not(:disabled) {
-      transform: translateY(-7px) scale(1.06);
-      box-shadow: 0 10px 22px rgba(236, 194, 88, 0.42);
+      transform: translateY(-7px) scale(1.07);
+      box-shadow:
+        inset 0 0 0 2.5px #fff7e6,
+        inset 0 0 0 3.8px #f5ce67,
+        0 10px 24px rgba(236, 194, 88, 0.45);
       border-color: var(--gold);
     }
     .card-back-btn:disabled { opacity: 0.42; cursor: default; }
@@ -1846,52 +2059,120 @@
       100% { transform: perspective(550px) rotateY(0deg) scale(1); opacity: 1; }
     }
 
-    /* ---------- CARDS ---------- */
+    /* ---------- CARDS (LUXURY FRENCH SVG DECK) ---------- */
     .card {
       position: relative;
-      width: 52px;
-      height: 76px;
-      border-radius: 8px;
-      background: var(--card-bg);
-      border: 1.5px solid #d7d0be;
-      color: var(--black);
+      width: 64px;
+      height: 94px;
+      border-radius: 10px;
+      background: linear-gradient(158deg, #ffffff 0%, #fcf8ef 56%, #f3ead6 100%);
+      border: 1px solid #d5cab2;
+      color: var(--suit-s);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 4px 5px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.36);
-      font-weight: 850;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(173, 154, 118, 0.24),
+        0 2px 4px rgba(0, 0, 0, 0.24),
+        0 6px 14px rgba(0, 0, 0, 0.36);
+      font-family: 'Georgia', 'Times New Roman', ui-serif, serif;
+      font-weight: 800;
       line-height: 1;
       flex-shrink: 0;
+      overflow: hidden;
     }
-    .card.red { color: var(--red); }
-    .card.sm { width: 46px; height: 67px; padding: 3px 4px; border-radius: 7px; }
+    .card.suit-H { color: var(--suit-h); }
+    .card.suit-D { color: var(--suit-d); }
+    .card.suit-C { color: var(--suit-c); }
+    .card.suit-S { color: var(--suit-s); }
+    .card.sm {
+      width: 56px;
+      height: 82px;
+      padding: 3.5px 4.5px;
+      border-radius: 9px;
+    }
+    .trump-corner .card.sm {
+      width: 54px;
+      height: 78px;
+    }
+
     .card-corner {
+      position: relative;
+      z-index: 3;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      font-size: 13px;
-      line-height: 1;
+      align-items: center;
+      align-self: flex-start;
+      min-width: 15px;
+      font-size: 16px;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
     }
-    .card.sm .card-corner { font-size: 11px; }
-    .card-center {
+    .card-rank {
+      display: block;
+      font-weight: 900;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    }
+    .card-rank.rank-10 {
+      letter-spacing: -0.1em;
+      font-size: 0.88em;
+    }
+    .card.sm .card-corner {
+      min-width: 13px;
+      font-size: 14.5px;
+    }
+    .card-corner.bot {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .card-art {
       position: absolute;
-      left: 50%;
-      top: 52%;
-      transform: translate(-50%, -50%);
-      font-size: 23px;
-      line-height: 1;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
     }
-    .card.sm .card-center { font-size: 20px; }
-    .card-corner.bot { align-self: flex-end; transform: rotate(180deg); }
+    .card-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     .card.trump-outline {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1.5px rgba(236, 194, 88, 0.62), 0 4px 12px rgba(0,0,0,0.38);
+      background: linear-gradient(158deg, #fffef8 0%, #fdf4da 58%, #f4e1ad 100%);
+      border-color: #dba836;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 0 0 1.5px rgba(236, 194, 88, 0.72),
+        0 5px 14px rgba(0, 0, 0, 0.4);
     }
     .trump-star {
       position: absolute;
-      top: 3px; right: 4px;
-      font-size: 9px; color: #c58b16; opacity: 0.92;
+      top: 3px;
+      right: 3px;
+      z-index: 4;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fbe089 0%, #c98c16 100%);
+      color: #2c1700;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 8.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      line-height: 1;
+    }
+    .card.sm .trump-star {
+      width: 11px;
+      height: 11px;
+      font-size: 7px;
+      top: 2.5px;
+      right: 2.5px;
     }
 
     /* ---------- BOTTOM DOCK (MY SUMMARY + TACTICAL HINT + REACTIONS + BID + HAND) ---------- */
@@ -2024,19 +2305,19 @@
       align-items: flex-end;
       justify-content: flex-start;
       gap: 0;
-      padding: 18px 12px 4px;
+      padding: 26px 12px 6px;
       overflow-x: auto;
       overflow-y: visible;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
-      min-height: 108px;
+      min-height: 138px;
     }
     .hand-scroll::-webkit-scrollbar { display: none; }
 
     .hand-card-wrap {
       position: relative;
-      margin-left: var(--card-overlap, -13px);
+      margin-left: var(--card-overlap, -10px);
       transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.2s ease, margin 0.2s ease;
       cursor: pointer;
       flex-shrink: 0;
@@ -2045,12 +2326,14 @@
     /* Safe centering without cutting off left cards when hand overflows horizontally! */
     .hand-card-wrap:first-child { margin-left: auto; }
     .hand-card-wrap:last-child { margin-right: auto; }
-    .hand-card-wrap.suit-gap { margin-left: calc(var(--card-overlap, -13px) + 8px); }
-    .hand-card-wrap .card { width: 64px; height: 94px; }
-    .hand-card-wrap .card .card-corner { font-size: 14.5px; }
-    .hand-card-wrap .card .card-center { font-size: 28px; }
+    .hand-card-wrap.suit-gap { margin-left: calc(var(--card-overlap, -10px) + 12px); }
+    .hand-card-wrap .card { width: 76px; height: 112px; padding: 4.5px 5px; border-radius: 11px; }
+    .hand-card-wrap .card .card-corner { min-width: 16px; font-size: 17.5px; }
     .hand-card-wrap.playable-glow .card {
-      box-shadow: 0 0 0 1.5px rgba(236, 194, 88, 0.45), 0 5px 14px rgba(0,0,0,0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 0 0 1.5px rgba(236, 194, 88, 0.56),
+        0 6px 16px rgba(0, 0, 0, 0.44);
     }
 
     .hand-card-wrap.deal-in {
@@ -2062,11 +2345,15 @@
       100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
     }
 
-    .hand-card-wrap.illegal { filter: brightness(0.56) saturate(0.48); opacity: 0.76; }
-    .hand-card-wrap.selected { transform: translateY(-20px) scale(1.07); z-index: 30; }
+    .hand-card-wrap.illegal { filter: brightness(0.56) saturate(0.45); opacity: 0.78; }
+    .hand-card-wrap.selected { transform: translateY(-17px) scale(1.06); z-index: 30; }
     .hand-card-wrap.selected .card {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(236, 194, 88, 0.6), 0 12px 26px rgba(0,0,0,0.6);
+      border-color: var(--gold-bright);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 0 0 2.5px rgba(255, 224, 138, 0.82),
+        0 0 20px rgba(236, 194, 88, 0.42),
+        0 14px 28px rgba(0, 0, 0, 0.62);
     }
 
 
@@ -3054,26 +3341,27 @@
       }
       .felt-inner-ring { inset: 10px; }
       .seat {
-        min-width: 72px;
-        max-width: 102px;
-        padding: 4px 6px;
-        border-radius: 10px;
+        min-width: 96px;
+        max-width: 136px;
+        padding: 5px 7px;
+        border-radius: 12px;
       }
-      .seat-header { max-width: 92px; gap: 3px; }
-      .seat-avatar { width: 19px; height: 19px; font-size: 10px; }
-      .seat-name { font-size: 10.5px; }
-      .seat-rank-tag { font-size: 8.5px; padding: 1px 3px; }
-      .seat-stats { font-size: 9.5px; gap: 3px; }
-      .seat-bid { padding: 1px 5px; }
+      .seat-header { max-width: 122px; gap: 4px; }
+      .seat-avatar { width: 22px; height: 22px; font-size: 11px; }
+      .seat-name { font-size: 12px; }
+      .seat-rank-tag { font-size: 9.5px; padding: 1px 4px; }
+      .seat-stats { font-size: 10.5px; gap: 4px; }
+      .seat-bid { padding: 2px 7px; font-size: 11px; }
+      .seat-score { font-size: 11px; }
 
-      /* Trump corner slightly tucked so it never collides with bottom seats */
-      .trump-corner { left: 6px; bottom: 4px; transform: scale(0.86); transform-origin: left bottom; }
-      .clockwise-hint { font-size: 9px; right: 6px; bottom: 3px; }
+      /* Trump corner readable on mobile */
+      .trump-corner { left: 7px; bottom: 5px; transform: scale(0.95); transform-origin: left bottom; }
+      .clockwise-hint { font-size: 9.5px; right: 6px; bottom: 3px; }
 
-      /* Center trick arena sized proportionally for small phone viewports */
+      /* Center trick arena sized generously for mobile viewports */
       .trick-arena {
-        width: min(260px, 74vw);
-        height: min(148px, 24vh);
+        width: min(315px, 82vw);
+        height: min(176px, 27vh);
       }
       .banner-status {
         font-size: 11.5px;
@@ -3104,15 +3392,14 @@
         padding: 5px 6px calc(6px + var(--safe-bottom) * 0.2);
         gap: 5px;
       }
-      .my-summary { font-size: 11px; gap: 4px; }
+      .my-summary { font-size: 12px; gap: 5px; }
       .hand-scroll {
-        padding: 16px 8px 3px;
-        min-height: 98px;
+        padding: 23px 8px 5px;
+        min-height: 124px;
       }
-      .hand-card-wrap .card { width: 58px; height: 86px; }
-      .hand-card-wrap .card .card-corner { font-size: 13px; }
-      .hand-card-wrap .card .card-center { font-size: 24px; }
-      .hand-card-wrap.selected { transform: translateY(-17px) scale(1.06); }
+      .hand-card-wrap .card { width: 68px; height: 100px; padding: 4px 4.5px; border-radius: 10px; }
+      .hand-card-wrap .card .card-corner { min-width: 15px; font-size: 16px; }
+      .hand-card-wrap.selected { transform: translateY(-16px) scale(1.05); }
 
       /* Kahoot feed sits below topbar + mobile board strip */
       .kahoot-feed {
@@ -3187,10 +3474,10 @@
 
     /* Extra-short phones (iPhone SE / landscape) */
     @media (max-height: 670px) and (max-width: 839px) {
-      .trick-arena { height: 122px; }
-      .hand-scroll { min-height: 88px; padding-top: 12px; }
-      .hand-card-wrap .card { width: 53px; height: 78px; }
-      .hand-card-wrap .card .card-center { font-size: 21px; }
+      .trick-arena { height: 142px; }
+      .hand-scroll { min-height: 104px; padding-top: 16px; }
+      .hand-card-wrap .card { width: 60px; height: 88px; padding: 3.5px 4px; }
+      .hand-card-wrap .card .card-corner { min-width: 13px; font-size: 14px; }
     }
 
 
@@ -3360,19 +3647,20 @@
         width: min(360px, 55vw);
         height: min(192px, 31vh);
       }
-      .banner-status { font-size: 13px; padding: 6px 15px; }
-      .seat { min-width: 100px; max-width: 140px; padding: 6px 10px; }
-      .seat-name { font-size: 12px; }
-      .seat-stats { font-size: 11px; }
-      .bottom-dock { padding: 8px 14px 10px; }
-      .my-summary { font-size: 12.5px; }
+      .banner-status { font-size: 14.5px; padding: 7px 18px; }
+      .seat { min-width: 128px; max-width: 172px; padding: 8px 12px; }
+      .seat-name { font-size: 13.5px; }
+      .seat-stats { font-size: 12px; }
+      .seat-bid { font-size: 12.5px; padding: 3px 10px; }
+      .bottom-dock { padding: 9px 16px 12px; }
+      .my-summary { font-size: 13.5px; }
 
       .chat-drawer {
         left: auto;
         right: 294px;
-        bottom: 14px;
-        width: 360px;
-        height: min(58dvh, 450px);
+        bottom: 16px;
+        width: 390px;
+        height: min(560px, calc(100dvh - 110px));
         transform: translateY(120%);
       }
       .chat-drawer.open { transform: translateY(0); }
@@ -3380,15 +3668,15 @@
 
     @media (min-width: 1120px) {
       .side-panel { width: 312px; }
-      .kahoot-feed { right: 326px; }
-      .chat-drawer { right: 326px; width: 380px; }
-      .hand-card-wrap .card { width: 72px; height: 106px; }
-      .hand-card-wrap .card .card-corner { font-size: 15.5px; }
-      .hand-card-wrap .card .card-center { font-size: 31px; }
-      .hand-scroll { min-height: 122px; padding-top: 22px; }
-      .played-card-slot .card.sm { width: 56px; height: 82px; }
-      .played-card-slot .card.sm .card-corner { font-size: 12.5px; }
-      .played-card-slot .card.sm .card-center { font-size: 24px; }
+      .kahoot-feed { right: 326px; width: 360px; }
+      .chat-drawer { right: 326px; width: 410px; }
+      .hand-card-wrap .card { width: 86px; height: 126px; padding: 5px 6px; border-radius: 12px; }
+      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 19.5px; }
+      .hand-scroll { min-height: 156px; padding-top: 28px; }
+      .played-card-slot .card.sm { width: 70px; height: 102px; padding: 4px 5px; border-radius: 10px; }
+      .played-card-slot .card.sm .card-corner { min-width: 15px; font-size: 17px; }
+      .trump-corner .card.sm { width: 62px; height: 90px; }
+      .trump-corner .lbl { font-size: 10.5px; padding: 2px 8px; }
       .who-grid { max-width: 820px; gap: 14px; }
       .panel { max-width: 470px; }
     }
@@ -3609,6 +3897,7 @@
         <button id="btn-toggle-side" class="icon-btn accent" title="Ascenseur & détails">📈</button>
         <button id="hud-code" class="hud-chip" style="cursor:pointer;" title="Partager">----</button>
         <button id="btn-scores" class="icon-btn" title="Feuille de scores complète">📊</button>
+        <button id="btn-deck-colors" class="icon-btn" title="Basculer cartes 2 / 4 couleurs">🎨</button>
         <button id="btn-sound" class="icon-btn" title="Son">🔊</button>
         <button id="btn-menu" class="icon-btn" title="Menu">☰</button>
       </div>
@@ -3918,6 +4207,7 @@
       </h2>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button id="menu-share" class="btn btn-primary">📤 Partager le code / lien</button>
+        <button id="menu-4color" class="btn btn-secondary">🎨 Cartes 4 couleurs : Désactivé</button>
         <button id="menu-stats" class="btn btn-secondary" style="border-color: var(--gold-dim); color: #fde68a;">📊 Statistiques &amp; Notes</button>
         <button id="menu-rules" class="btn btn-secondary">📖 Règles du jeu</button>
         <div id="menu-host-controls" style="display:none;">
@@ -3935,23 +4225,33 @@
   <!-- ================= INTERACTIVE CHAT DRAWER ================= -->
   <div id="chat-backdrop" class="chat-backdrop"></div>
   <section id="chat-drawer" class="chat-drawer" aria-label="Chat de la table">
+    <div class="chat-handle"></div>
     <div class="chat-header">
-      <span class="chat-header-title">💬 Chat en direct</span>
-      <button id="btn-chat-close" class="icon-btn" style="width:30px;height:30px;font-size:13px;">✕</button>
+      <span class="chat-header-title">
+        <span class="chat-live-dot"></span>
+        <span>💬 Chat de la table</span>
+        <span id="chat-count-pill" class="chat-count-pill">0</span>
+      </span>
+      <button id="btn-chat-close" class="icon-btn" style="width:32px;height:32px;font-size:14px;">✕</button>
     </div>
     <div id="chat-messages" class="chat-messages">
-      <div class="chat-empty">Aucun message pour l’instant.<br/>Envoie un mot : une bulle apparaîtra à côté de ton avatar sur la table !</div>
+      <div class="chat-empty">💬 Aucun message pour l’instant.<br/>Envoie un mot ou clique sur un message rapide : une bulle apparaîtra à côté de ton avatar !</div>
     </div>
-    <div class="chat-quick-row">
-      <button class="chat-quick-chip" data-quick="Bien joué ! 👏">Bien joué ! 👏</button>
-      <button class="chat-quick-chip" data-quick="Bien coupé ! ✂️">Bien coupé ! ✂️</button>
-      <button class="chat-quick-chip" data-quick="Oups 😅">Oups 😅</button>
-      <button class="chat-quick-chip" data-quick="Aïe, mon contrat… 😭">Aïe, mon contrat… 😭</button>
-      <button class="chat-quick-chip" data-quick="J’y crois ! 🔥">J’y crois ! 🔥</button>
-      <button class="chat-quick-chip" data-quick="On se refait ! 💪">On se refait ! 💪</button>
+    <div class="chat-quick-wrap">
+      <div class="chat-quick-label">⚡ Messages rapides</div>
+      <div class="chat-quick-row">
+        <button class="chat-quick-chip" data-quick="Bien joué ! 👏">Bien joué ! 👏</button>
+        <button class="chat-quick-chip" data-quick="Bien coupé ! ✂️">Bien coupé ! ✂️</button>
+        <button class="chat-quick-chip" data-quick="Oups 😅">Oups 😅</button>
+        <button class="chat-quick-chip" data-quick="Aïe, mon contrat… 😭">Aïe, mon contrat… 😭</button>
+        <button class="chat-quick-chip" data-quick="J’y crois ! 🔥">J’y crois ! 🔥</button>
+        <button class="chat-quick-chip" data-quick="On se refait ! 💪">On se refait ! 💪</button>
+        <button class="chat-quick-chip" data-quick="Trop fort ! 🤯">Trop fort ! 🤯</button>
+        <button class="chat-quick-chip" data-quick="Cadeau empoisonné ! 💣">Cadeau empoisonné ! 💣</button>
+      </div>
     </div>
     <form id="chat-form" class="chat-input-bar" autocomplete="off">
-      <input id="chat-input" type="text" maxlength="140" placeholder="Écris un message…" enterkeyhint="send" />
+      <input id="chat-input" type="text" maxlength="140" placeholder="Écris un message à la table…" enterkeyhint="send" />
       <button type="submit" class="chat-send-btn" title="Envoyer">➤</button>
     </form>
   </section>
@@ -4310,11 +4610,44 @@
   }
 
   function sortHand(hand, trumpSuit) {
-    const suitOrder = { S: 0, H: 1, C: 2, D: 3 };
+    if (!hand || hand.length <= 1) return hand ? hand.slice() : [];
+    const present = new Set(hand.map(c => c.s));
+    const reds = ['H', 'D'].filter(s => present.has(s));
+    const blacks = ['S', 'C'].filter(s => present.has(s));
+
+    // Keep trump first inside its color group when present
+    const prioritizeTrump = arr => {
+      const idx = arr.indexOf(trumpSuit);
+      if (idx > 0) {
+        arr.splice(idx, 1);
+        arr.unshift(trumpSuit);
+      }
+    };
+    prioritizeTrump(reds);
+    prioritizeTrump(blacks);
+
+    // Strictly alternate Red / Black / Red / Black whenever possible
+    const suitSequence = [];
+    let takeRed = reds.length >= blacks.length;
+    let ri = 0, bi = 0;
+    while (ri < reds.length || bi < blacks.length) {
+      if (takeRed && ri < reds.length) {
+        suitSequence.push(reds[ri++]);
+      } else if (!takeRed && bi < blacks.length) {
+        suitSequence.push(blacks[bi++]);
+      } else if (ri < reds.length) {
+        suitSequence.push(reds[ri++]);
+      } else {
+        suitSequence.push(blacks[bi++]);
+      }
+      takeRed = !takeRed;
+    }
+
+    const suitRank = {};
+    suitSequence.forEach((s, idx) => { suitRank[s] = idx; });
+
     return hand.slice().sort((a, b) => {
-      const at = a.s === trumpSuit ? -1 : suitOrder[a.s];
-      const bt = b.s === trumpSuit ? -1 : suitOrder[b.s];
-      if (at !== bt) return at - bt;
+      if (suitRank[a.s] !== suitRank[b.s]) return suitRank[a.s] - suitRank[b.s];
       return b.r - a.r;
     });
   }
@@ -4389,7 +4722,26 @@
      SOUND EFFECTS (WEB AUDIO — INCLUDING COUPE & SURCOUPE!)
      ========================================================= */
   let soundOn = localStorage.getItem('whist_sound') !== '0';
+  let fourColorOn = localStorage.getItem('whist_4color') === '1';
   let audioCtx = null;
+
+  function applyDeckPalette() {
+    document.body.classList.toggle('deck-4color', fourColorOn);
+    const topBtn = document.getElementById('btn-deck-colors');
+    if (topBtn) {
+      topBtn.classList.toggle('accent', fourColorOn);
+      topBtn.title = fourColorOn
+        ? 'Mode 4 couleurs actif (cliquer pour Classique Rouge/Noir)'
+        : 'Mode Classique Rouge/Noir (cliquer pour 4 couleurs)';
+    }
+    const menuBtn = document.getElementById('menu-4color');
+    if (menuBtn) {
+      menuBtn.textContent = fourColorOn
+        ? '🎨 Cartes 4 couleurs : Activé (♥ ♦ ♣ ♠)'
+        : '🎨 Cartes 4 couleurs : Classique (Rouge / Noir)';
+    }
+  }
+  applyDeckPalette();
 
   function playSound(type) {
     if (!soundOn) return;
@@ -4610,6 +4962,9 @@
       avatarColor: Number.isInteger(avatarColor) ? avatarColor : null,
       score: 0, bid: null, tricks: 0, drawCard: null,
       streak: 0, bestStreak: 0, missedStreak: 0,
+      trickWinStreak: 0, trickDryStreak: 0,
+      overbidCount: 0, underbidCount: 0,
+      zerosMade: 0, zerosBusted: 0, smallWins: 0,
       exactCount: 0, coupes: 0, surcoupes: 0,
       recentDeltas: [],
       rankDelta: 0,
@@ -4692,6 +5047,7 @@
         drawCard: p.drawCard,
         streak: p.streak,
         bestStreak: p.bestStreak,
+        missedStreak: p.missedStreak || 0,
         exactCount: p.exactCount,
         coupes: p.coupes,
         surcoupes: p.surcoupes,
@@ -5025,6 +5381,9 @@
     state.players.forEach(p => {
       p.score = 0; p.bid = null; p.tricks = 0; p.drawCard = null;
       p.streak = 0; p.bestStreak = 0; p.missedStreak = 0;
+      p.trickWinStreak = 0; p.trickDryStreak = 0;
+      p.overbidCount = 0; p.underbidCount = 0;
+      p.zerosMade = 0; p.zerosBusted = 0; p.smallWins = 0;
       p.exactCount = 0; p.coupes = 0; p.surcoupes = 0; p.recentDeltas = [];
       p.rankDelta = 0; p.lastStreakAlertRound = -99;
     });
@@ -5191,8 +5550,8 @@
           card,
           beatenName: victim ? victim.name : ''
         };
-        if (actor.coupes === 3) {
-          pushFeedEvent('✂️', `Chasseur d’atouts`, `${actor.name} a déjà coupé 3 fois dans cette partie !`, 'up');
+        if (actor.coupes === 2 || actor.coupes === 3 || actor.coupes === 5) {
+          pushFeedEvent('✂️', `Ciseaux d’or : ${actor.name}`, `${actor.name} a déjà coupé ${actor.coupes} fois dans cette partie — terreur des atouts !`, 'fun');
         }
       } else {
         const bestPrev = prevTrumps.reduce((best, cur) => (cur.card.r > best.card.r ? cur : best), prevTrumps[0]);
@@ -5234,11 +5593,18 @@
     if (state.trick.length === state.players.length) {
       const winnerSeat = computeTrickWinner(state.trick, state.trumpSuit);
       const winPlayer = state.players[winnerSeat];
+      const winEntry = state.trick.find(t => t.seat === winnerSeat);
+      const winCard = winEntry ? winEntry.card : null;
+      const wasZero = winPlayer && winPlayer.bid === 0 && winPlayer.tricks === 0;
+      const wasAlreadyExact = winPlayer && winPlayer.bid !== null && winPlayer.tricks >= winPlayer.bid;
+      let poisonedBy = null;
+
       // Poison gift tracking: did someone force a player who ALREADY completed their contract to take an extra trick?
-      if (winPlayer && winPlayer.bid !== null && winPlayer.tricks >= winPlayer.bid) {
+      if (wasAlreadyExact) {
         const leadSeat = state.trick[0].seat;
         if (leadSeat !== winnerSeat) {
           const leader = state.players[leadSeat];
+          poisonedBy = leader;
           state.sabotageEvents.push({
             actorId: leader.id,
             actorName: leader.name,
@@ -5253,6 +5619,35 @@
       state.trickStage = 'highlight';
       state.lastTrickWinner = winnerSeat;
       winPlayer.tricks += 1;
+
+      // Live trick-by-trick streaks & funny dynamic micro-events!
+      state.players.forEach((pl, sIdx) => {
+        if (sIdx === winnerSeat) {
+          pl.trickWinStreak = (pl.trickWinStreak || 0) + 1;
+          pl.trickDryStreak = 0;
+        } else {
+          pl.trickWinStreak = 0;
+          pl.trickDryStreak = (pl.trickDryStreak || 0) + 1;
+        }
+      });
+
+      if (wasZero) {
+        winPlayer.zerosBusted = (winPlayer.zerosBusted || 0) + 1;
+        pushFeedEvent('💣', `Zéro pulvérisé !`, `Adieu le zéro parfait ! ${winPlayer.name} vient de se faire piéger sur un pli${poisonedBy ? ` (merci ${poisonedBy.name} !)` : ''} !`, 'cold');
+      } else if (poisonedBy && winPlayer.tricks === winPlayer.bid + 1) {
+        pushFeedEvent('🎁', `Cadeau empoisonné !`, `${poisonedBy.name} fait déborder le contrat de ${winPlayer.name} (${winPlayer.tricks}/${winPlayer.bid}) !`, 'fun');
+      } else if (winPlayer.trickWinStreak >= 3) {
+        pushFeedEvent('🔥', `Série de plis ! (×${winPlayer.trickWinStreak})`, `${winPlayer.name} est sur une série de ${winPlayer.trickWinStreak} plis gagnés d’affilée — personne ne l’arrête !`, 'fire');
+      } else if (winCard && winCard.r <= 4 && firedSpecial !== 'coupe' && firedSpecial !== 'surcoupe') {
+        winPlayer.smallWins = (winPlayer.smallWins || 0) + 1;
+        pushFeedEvent('🐜', `David contre Goliath`, `${winPlayer.name} braque le pli avec un minuscule ${cardText(winCard)} !`, 'fun');
+      } else {
+        const dryPlayer = state.players.find(pl => pl.trickDryStreak === 6 || pl.trickDryStreak === 9 || pl.trickDryStreak === 12);
+        if (dryPlayer) {
+          pushFeedEvent('🏜️', `Traversée du désert`, `${dryPlayer.name} n’a pas remporté un seul pli depuis ${dryPlayer.trickDryStreak} plis consécutifs…`, 'cold');
+        }
+      }
+
       state.banner = `🏆 Pli remporté par ${state.players[winnerSeat].name} !`;
       broadcastState();
 
@@ -5301,8 +5696,10 @@
     const hadRoundsBefore = state.history.length > 0;
     const curRound = state.roundIdx;
 
-    const rankInsights = [];   // Priority group A: Ranking changes (always valued)
-    const streakInsights = []; // Priority group B: Opportune & significant streaks only (no spam)
+    const rankInsights = [];   // Priority group A: Ranking changes
+    const streakInsights = []; // Priority group B: Win/loss streaks (3+ wins, consecutive losses)
+    const funInsights = [];    // Priority group C: Funny dynamic per-player stats
+    const roundsPlayed = state.history.length + 1;
 
     const rows = state.players.map((p, seatIdx) => {
       const exact = p.tricks === p.bid;
@@ -5318,62 +5715,119 @@
         p.streak += 1;
         p.missedStreak = 0;
         p.exactCount += 1;
+        if (p.bid === 0) p.zerosMade = (p.zerosMade || 0) + 1;
         if (p.streak > p.bestStreak) p.bestStreak = p.streak;
       } else {
         p.streak = 0;
         p.missedStreak += 1;
+        if (p.bid > p.tricks) p.overbidCount = (p.overbidCount || 0) + 1;
+        else if (p.tricks > p.bid) p.underbidCount = (p.underbidCount || 0) + 1;
       }
 
-      // Opportune Kahoot-style streaks: only fire on meaningful milestones with per-player cooldown
       const last3 = p.recentDeltas.slice(-3);
       const sumLast3 = last3.reduce((a, b) => a + b, 0);
-      const cooledDown = (curRound - (p.lastStreakAlertRound ?? -99)) >= 3;
-      const isMilestoneStreak = (p.streak === 3 || p.streak === 5 || p.streak === 7 || p.streak === 10);
+      const exactPct = Math.round((p.exactCount / roundsPlayed) * 100);
 
-      if (isMilestoneStreak) {
+      // 1. Consecutive wins (ALWAYS fire at 3+ consecutive wins!)
+      if (p.streak >= 3) {
         p.lastStreakAlertRound = curRound;
-        const ptsTxt = last3.length >= 3 ? ` et inscrit +${sumLast3} pts sur ses 3 dernières manches` : '';
+        const ptsTxt = last3.length >= 3 ? ` (+${sumLast3} pts sur ses 3 dernières manches)` : '';
+        const hype = p.streak >= 5 ? ' — absolument inarrêtable' : '';
         streakInsights.push({
-          priority: 100 + p.streak * 6,
+          priority: 115 + p.streak * 6,
           icon: '🔥',
-          title: p.streak >= 5 ? `Inarrêtable : ${p.name} (×${p.streak})` : `${p.name} est en feu ! (×${p.streak})`,
-          text: `${p.name} enchaîne ${p.streak} contrats réussis d’affilée${ptsTxt} !`,
+          title: p.streak >= 5 ? `Inarrêtable : ${p.name} (×${p.streak})` : `Série de victoires : ${p.name} (×${p.streak})`,
+          text: `${p.name} est sur une série de ${p.streak} victoires consécutives${hype}${ptsTxt} !`,
           tone: 'fire'
         });
-      } else if (cooledDown && last3.length === 3 && sumLast3 >= 12) {
+      }
+      // 2. Consecutive losses / failed contracts (2+ or 3+ in a row!)
+      else if (p.missedStreak >= 3) {
         p.lastStreakAlertRound = curRound;
+        const joke = p.missedStreak >= 5
+          ? ' — on appelle une ambulance ! 🚑'
+          : (p.missedStreak === 4 ? ' — la boule de cristal est cassée !' : ' — courage, la roue va tourner !');
         streakInsights.push({
-          priority: 90,
-          icon: '🚀',
-          title: `Grosse dynamique : ${p.name}`,
-          text: `Au cours de ses 3 dernières manches, ${p.name} a inscrit +${sumLast3} points !`,
-          tone: 'fire'
-        });
-      } else if (prevStreak >= 4 && !exact) {
-        p.lastStreakAlertRound = curRound;
-        streakInsights.push({
-          priority: 86,
-          icon: '💥',
-          title: `Série brisée pour ${p.name}`,
-          text: `Sa série de ${prevStreak} contrats réussis s’arrête ici (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}).`,
+          priority: 108 + p.missedStreak * 5,
+          icon: '🥶',
+          title: `Série noire : ${p.name} (×${p.missedStreak})`,
+          text: `${p.name} a perdu ${p.missedStreak} contrats consécutivement${joke}`,
           tone: 'cold'
         });
-      } else if (cooledDown && prevMissed >= 4 && exact) {
-        p.lastStreakAlertRound = curRound;
+      } else if (p.missedStreak === 2) {
         streakInsights.push({
-          priority: 74,
+          priority: 72,
+          icon: '😬',
+          title: `Ça glisse pour ${p.name}`,
+          text: `${p.name} a raté 2 contrats consécutivement (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}).`,
+          tone: 'cold'
+        });
+      } else if (prevStreak >= 3 && !exact) {
+        streakInsights.push({
+          priority: 92,
+          icon: '💥',
+          title: `Série brisée pour ${p.name} !`,
+          text: `Sa série de ${prevStreak} victoires consécutives s’arrête net (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}).`,
+          tone: 'cold'
+        });
+      } else if (prevMissed >= 3 && exact) {
+        streakInsights.push({
+          priority: 88,
           icon: '⚡',
           title: `Le réveil de ${p.name} !`,
-          text: `${p.name} met fin à sa série noire et marque +${delta} pts !`,
+          text: `${p.name} met fin à sa série de ${prevMissed} défaites consécutives et marque +${delta} pts !`,
           tone: 'up'
         });
-      } else if (exact && p.bid >= 5) {
-        streakInsights.push({
-          priority: 82,
+      }
+
+      // 3. Funny dynamic per-player mini-stats
+      if (exact && p.bid === 0 && state.cardsPerRound >= 3) {
+        funInsights.push({
+          priority: 96,
+          icon: '🥷',
+          title: `Ninja du Zéro : ${p.name}`,
+          text: `${p.name} annonce 0 sur ${state.cardsPerRound} cartes et esquive tous les plis (${p.zerosMade} zéro${p.zerosMade > 1 ? 's' : ''} réussi${p.zerosMade > 1 ? 's' : ''}) !`,
+          tone: 'fun'
+        });
+      } else if (exact && p.bid >= 4) {
+        funInsights.push({
+          priority: 94,
           icon: '🎯',
-          title: `Coup de maître !`,
-          text: `${p.name} valide un énorme contrat de ${p.bid} plis (+${delta} pts) !`,
+          title: `Coup de maître : ${p.name}`,
+          text: `${p.name} valide un énorme contrat de ${p.bid} plis et rafle +${delta} pts !`,
           tone: 'crown'
+        });
+      } else if (!exact && p.bid > p.tricks && p.overbidCount >= 2) {
+        funInsights.push({
+          priority: 84 + p.overbidCount * 2,
+          icon: '🤑',
+          title: `Les yeux plus gros que le ventre`,
+          text: `${p.name} a encore vu trop grand (annoncé ${p.bid}, fait ${p.tricks}) — déjà ${p.overbidCount} fois trop gourmand !`,
+          tone: 'fun'
+        });
+      } else if (!exact && p.tricks > p.bid && p.underbidCount >= 2) {
+        funInsights.push({
+          priority: 82 + p.underbidCount * 2,
+          icon: '🐢',
+          title: `Faux modeste : ${p.name}`,
+          text: `${p.name} fait encore plus de plis que prévu (${p.tricks} au lieu de ${p.bid}) — ${p.underbidCount} fois trop timide !`,
+          tone: 'fun'
+        });
+      } else if (exact && roundsPlayed >= 3 && exactPct >= 75) {
+        funInsights.push({
+          priority: 78,
+          icon: '🧠',
+          title: `Précision chirurgicale`,
+          text: `${p.name} affiche ${exactPct}% de contrats réussis (${p.exactCount}/${roundsPlayed}) — vrai radar à plis !`,
+          tone: 'up'
+        });
+      } else if (last3.length === 3 && sumLast3 >= 11) {
+        funInsights.push({
+          priority: 80,
+          icon: '🚀',
+          title: `Fusée ${p.name}`,
+          text: `Sur ses 3 dernières manches, ${p.name} a empilé +${sumLast3} points !`,
+          tone: 'fire'
         });
       }
 
@@ -5428,13 +5882,16 @@
       }
     }
 
-    // Emit at most 1 ranking event + at most 1 opportune streak event
+    // Emit up to 3 varied insights: streak + funny stat + ranking change
     rankInsights.sort((a, b) => b.priority - a.priority);
     streakInsights.sort((a, b) => b.priority - a.priority);
+    funInsights.sort((a, b) => b.priority - a.priority);
     const chosen = [];
-    if (rankInsights.length) chosen.push(rankInsights[0]);
     if (streakInsights.length) chosen.push(streakInsights[0]);
-    chosen.forEach(ev => pushFeedEvent(ev.icon, ev.title, ev.text, ev.tone));
+    if (funInsights.length) chosen.push(funInsights[0]);
+    if (rankInsights.length) chosen.push(rankInsights[0]);
+    else if (streakInsights.length > 1) chosen.push(streakInsights[1]);
+    chosen.slice(0, 3).forEach(ev => pushFeedEvent(ev.icon, ev.title, ev.text, ev.tone));
 
     state.history.push({
       roundIdx: state.roundIdx,
@@ -5500,6 +5957,9 @@
     state.players.forEach(p => {
       p.score = 0; p.bid = null; p.tricks = 0; p.drawCard = null;
       p.streak = 0; p.bestStreak = 0; p.missedStreak = 0;
+      p.trickWinStreak = 0; p.trickDryStreak = 0;
+      p.overbidCount = 0; p.underbidCount = 0;
+      p.zerosMade = 0; p.zerosBusted = 0; p.smallWins = 0;
       p.exactCount = 0; p.coupes = 0; p.surcoupes = 0; p.recentDeltas = [];
       p.rankDelta = 0; p.lastStreakAlertRound = -99;
     });
@@ -6298,19 +6758,26 @@
     const box = $('chat-messages');
     if (!box || !view) return;
     const msgs = Array.isArray(view.chatMessages) ? view.chatMessages : [];
+    const countEl = $('chat-count-pill');
+    if (countEl) countEl.textContent = msgs.length === 1 ? '1 msg' : `${msgs.length} msgs`;
     if (!msgs.length) {
-      box.innerHTML = '<div class="chat-empty">Aucun message pour l’instant.<br/>Envoie un mot : une bulle apparaîtra à côté de ton avatar sur la table !</div>';
+      box.innerHTML = '<div class="chat-empty">💬 Aucun message pour l’instant.<br/>Envoie un mot ou clique sur un message rapide : une bulle apparaîtra à côté de ton avatar !</div>';
       return;
     }
     let html = '';
+    const chatNamePalette = ['#fde68a', '#93c5fd', '#6ee7b7', '#fda4af', '#c4b5fd', '#fdba74', '#5eead4', '#f9a8d4'];
     msgs.forEach(m => {
       const mine = m.playerId === myId;
       const av = avatarBadgeHTML({ id: m.playerId, name: m.name, isBot: m.isBot, avatarEmoji: m.avatarEmoji, avatarColor: m.avatarColor }, 'sm');
+      const nameColor = mine ? '#fde68a' : (chatNamePalette[Math.abs(Number(m.avatarColor || 0)) % chatNamePalette.length] || '#93c5fd');
       html += `
         <div class="chat-msg ${mine ? 'mine' : ''}">
           ${av}
           <div class="chat-msg-box">
-            <div class="chat-msg-meta">${mine ? 'Toi' : escapeHtml(m.name)} • ${formatTimeHHMM(m.ts)}</div>
+            <div class="chat-msg-meta">
+              <span style="color:${nameColor};">${mine ? 'Toi' : escapeHtml(m.name)}</span>
+              <span class="chat-msg-time">${formatTimeHHMM(m.ts)}</span>
+            </div>
             <div class="chat-msg-text">${escapeHtml(m.text)}</div>
           </div>
         </div>
@@ -6352,37 +6819,197 @@
     setTimeout(() => {
       const feed = $('kahoot-feed');
       if (!feed) return;
+      const durMs = (ev.text && ev.text.length > 62) ? 10500 : 9200;
       const card = document.createElement('div');
       card.className = `kahoot-card tone-${ev.tone || 'gold'}`;
+      card.style.setProperty('--kahoot-dur', `${durMs}ms`);
+      card.title = 'Cliquer pour fermer';
       card.innerHTML = `
         <div class="kahoot-icon">${ev.icon || '🔥'}</div>
         <div class="kahoot-content">
           <div class="kahoot-title">${escapeHtml(ev.title)}</div>
           <div class="kahoot-text">${escapeHtml(ev.text)}</div>
         </div>
+        <span class="kahoot-close">✕</span>
+        <div class="kahoot-progress"><div class="kahoot-progress-fill"></div></div>
       `;
       feed.appendChild(card);
       playSound('streak');
 
-      // Keep max 2 simultaneous cards so mobile & desktop stay clean
-      while (feed.children.length > 2) feed.removeChild(feed.firstChild);
+      // Keep max 3 simultaneous cards so streaks & funny stats stay clearly readable
+      while (feed.children.length > 3) feed.removeChild(feed.firstChild);
 
-      setTimeout(() => {
+      let closed = false;
+      const dismiss = () => {
+        if (closed) return;
+        closed = true;
         card.classList.add('leaving');
-        setTimeout(() => { if (card.parentNode) card.parentNode.removeChild(card); }, 480);
-      }, 5200);
+        setTimeout(() => { if (card.parentNode) card.parentNode.removeChild(card); }, 450);
+      };
+      let remaining = durMs;
+      let startedAt = Date.now();
+      let timer = setTimeout(dismiss, remaining);
+
+      card.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        remaining = Math.max(1500, remaining - (Date.now() - startedAt));
+      });
+      card.addEventListener('mouseleave', () => {
+        startedAt = Date.now();
+        clearTimeout(timer);
+        timer = setTimeout(dismiss, remaining);
+      });
+      card.addEventListener('click', () => {
+        clearTimeout(timer);
+        dismiss();
+      });
     }, delayMs);
+  }
+
+  const SUIT_SVG_INNER = {
+    S: '<path d="M12 2.1C10.4 4.8 4.2 9.4 4.2 13.7c0 2.6 1.9 4.4 4.2 4.4 1.3 0 2.3-.6 2.9-1.5-.1 1.7-.7 3.2-2.2 4.4h5.8c-1.5-1.2-2.1-2.7-2.2-4.4.6.9 1.6 1.5 2.9 1.5 2.3 0 4.2-1.8 4.2-4.4 0-4.3-6.2-8.9-7.8-11.6Z"/>',
+    H: '<path d="M12 21.4C10.1 19.6 3.3 14.3 3.3 9.1c0-2.9 2.2-5.1 5-5.1 1.6 0 3 .9 3.7 2.3.7-1.4 2.1-2.3 3.7-2.3 2.8 0 5 2.2 5 5.1 0 5.2-6.8 10.5-8.7 12.3Z"/>',
+    D: '<path d="M12 2.1C14.1 6.3 16.5 9.3 20.2 12c-3.7 2.7-6.1 5.7-8.2 9.9-2.1-4.2-4.5-7.2-8.2-9.9 3.7-2.7 6.1-5.7 8.2-9.9Z"/>',
+    C: '<circle cx="12" cy="7.3" r="3.9"/><circle cx="7.4" cy="13.4" r="3.9"/><circle cx="16.6" cy="13.4" r="3.9"/><path d="M10.6 13.6h2.8l-.4 3.5c.1 1.4.8 2.7 2.1 3.9H8.9c1.3-1.2 2-2.5 2.1-3.9Z"/>'
+  };
+
+  const PIP_LAYOUTS = {
+    2:  { scale: 1.12, pts: [[50,36,0],[50,110,1]] },
+    3:  { scale: 1.06, pts: [[50,32,0],[50,73,0],[50,114,1]] },
+    4:  { scale: 0.96, pts: [[34,35,0],[66,35,0],[34,111,1],[66,111,1]] },
+    5:  { scale: 0.92, pts: [[34,35,0],[66,35,0],[50,73,0],[34,111,1],[66,111,1]] },
+    6:  { scale: 0.88, pts: [[34,33,0],[66,33,0],[34,73,0],[66,73,0],[34,113,1],[66,113,1]] },
+    7:  { scale: 0.84, pts: [[34,32,0],[66,32,0],[50,52,0],[34,73,0],[66,73,0],[34,114,1],[66,114,1]] },
+    8:  { scale: 0.82, pts: [[34,32,0],[66,32,0],[50,52,0],[34,73,0],[66,73,0],[50,94,1],[34,114,1],[66,114,1]] },
+    9:  { scale: 0.74, pts: [[34,30,0],[66,30,0],[34,58,0],[66,58,0],[50,73,0],[34,88,1],[66,88,1],[34,116,1],[66,116,1]] },
+    10: { scale: 0.72, pts: [[34,29,0],[66,29,0],[50,44,0],[34,59,0],[66,59,0],[34,87,1],[66,87,1],[50,102,1],[34,117,1],[66,117,1]] }
+  };
+
+  function suitIconSVG(suit) {
+    return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SUIT_SVG_INNER[suit]}</svg>`;
+  }
+
+  function pipAt(suit, x, y, scale, flip) {
+    const rot = flip ? ' rotate(180)' : '';
+    return `<g transform="translate(${x} ${y})${rot} scale(${scale}) translate(-12 -12)" fill="currentColor">${SUIT_SVG_INNER[suit]}</g>`;
+  }
+
+  function courtArtSVG(card) {
+    const s = card.s;
+    const gold = '#cfa032';
+    const goldHi = '#f3d06b';
+    const goldDark = '#946a12';
+    let half = '';
+
+    if (card.r === 13) {
+      // Roi : Royal crown + scepter/blade + regal collar
+      half = `
+        <path d="M35 37L38 25L45 31L50 22L55 31L62 25L65 37Z" fill="${gold}" stroke="${goldDark}" stroke-width="1.1" stroke-linejoin="round"/>
+        <rect x="35" y="37" width="30" height="4.2" rx="1.5" fill="${goldHi}" stroke="${goldDark}" stroke-width="0.9"/>
+        <circle cx="50" cy="21" r="2.1" fill="${goldHi}" stroke="${goldDark}" stroke-width="0.8"/>
+        <circle cx="38" cy="24.5" r="1.5" fill="currentColor"/>
+        <circle cx="62" cy="24.5" r="1.5" fill="currentColor"/>
+        <path d="M31 66C32 51 39 44 50 44C61 44 68 51 69 66Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M40 46L50 61L60 46" fill="none" stroke="${gold}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M27 59L33 43M27 48L34 50" stroke="${goldDark}" stroke-width="1.5" stroke-linecap="round"/>
+        ${pipAt(s, 50, 56, 0.56, 0)}
+      `;
+    } else if (card.r === 12) {
+      // Dame : Diadem tiara + fleur-de-lis/rose + regal cape
+      half = `
+        <path d="M36 38C38 29 42 25 45 32C47 26 49 23 50 21C51 23 53 26 55 32C58 25 62 29 64 38Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="1.05" stroke-linejoin="round"/>
+        <path d="M36 38Q50 42 64 38" fill="none" stroke="${goldDark}" stroke-width="1.3"/>
+        <circle cx="50" cy="31" r="2" fill="currentColor"/>
+        <path d="M32 66C34 50 41 44 50 44C59 44 66 50 68 66Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.25"/>
+        <path d="M39 51Q50 45 61 51" fill="none" stroke="${gold}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="69" cy="48" r="3.4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1"/>
+        <circle cx="69" cy="48" r="1.4" fill="${goldHi}"/>
+        ${pipAt(s, 50, 56, 0.56, 0)}
+      `;
+    } else {
+      // Valet : Feathered noble cap + halberd & shield chevron
+      half = `
+        <path d="M35 39C38 29 45 26 57 28C63 29 66 33 65 39Z" fill="currentColor" fill-opacity="0.82" stroke="${goldDark}" stroke-width="1"/>
+        <path d="M56 27C62 21 69 22 71 27C66 26 62 28 59 31Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="0.9"/>
+        <rect x="35" y="37.5" width="30" height="3.2" rx="1.4" fill="${gold}"/>
+        <path d="M32 66C33 52 40 45 50 45C60 45 67 52 68 66Z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.25"/>
+        <path d="M37 64L50 48L63 64" fill="none" stroke="${gold}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M29 63V42M29 45L34 49L29 52" fill="${gold}" stroke="${goldDark}" stroke-width="1.1"/>
+        ${pipAt(s, 50, 57, 0.52, 0)}
+      `;
+    }
+
+    return `
+      <rect x="23" y="15" width="54" height="116" rx="5.5" fill="rgba(207,160,50,0.08)" stroke="${gold}" stroke-width="1.35"/>
+      <rect x="26" y="18" width="48" height="110" rx="3.5" fill="none" stroke="${gold}" stroke-opacity="0.38" stroke-width="0.8"/>
+      <g>${half}</g>
+      <g transform="rotate(180 50 73)">${half}</g>
+      <line x1="25" y1="73" x2="75" y2="73" stroke="${gold}" stroke-width="1.15" stroke-opacity="0.72"/>
+      <polygon points="50,68 55,73 50,78 45,73" fill="#fffdf6" stroke="${goldDark}" stroke-width="1.1"/>
+      <circle cx="50" cy="73" r="1.7" fill="currentColor"/>
+    `;
+  }
+
+  function cardArtSVG(card, size) {
+    const s = card.s;
+    const gold = '#cfa032';
+    let body = '';
+
+    if (card.r === 14) {
+      // Ornate Ace (extra heritage wreath for Ace of Spades)
+      if (s === 'S') {
+        body = `
+          <rect x="21" y="15" width="58" height="116" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.36" stroke-width="1"/>
+          <circle cx="50" cy="73" r="24" fill="rgba(207,160,50,0.09)" stroke="${gold}" stroke-width="1.2" stroke-dasharray="2.6 2.2"/>
+          <circle cx="50" cy="73" r="20" fill="none" stroke="${gold}" stroke-opacity="0.55" stroke-width="0.9"/>
+          <path d="M50 45L53 49L50 53L47 49Z M50 93L53 97L50 101L47 97Z" fill="${gold}"/>
+          ${pipAt('S', 50, 73, 1.85, 0)}
+        `;
+      } else {
+        body = `
+          <rect x="21" y="15" width="58" height="116" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.3" stroke-width="0.9"/>
+          <polygon points="50,47 72,73 50,99 28,73" fill="rgba(207,160,50,0.07)" stroke="${gold}" stroke-opacity="0.55" stroke-width="1"/>
+          ${pipAt(s, 50, 73, 1.72, 0)}
+        `;
+      }
+    } else if (card.r >= 11) {
+      body = courtArtSVG(card);
+    } else if (size === 'sm') {
+      // Compact high-contrast emblem for small table cards (single clear suit emblem)
+      body = `
+        <rect x="19" y="16" width="62" height="114" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.26" stroke-width="0.9"/>
+        ${pipAt(s, 50, 73, 2.0, 0)}
+      `;
+    } else {
+      // Full traditional pip layout for ranks 2..10 (exact N pips, zero duplicate corner pips!)
+      const layout = PIP_LAYOUTS[card.r];
+      const pips = layout.pts.map(([x, y, flip]) => pipAt(s, x, y, layout.scale, flip)).join('');
+      body = `
+        <rect x="19" y="16" width="62" height="114" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.22" stroke-width="0.85"/>
+        ${pips}
+      `;
+    }
+
+    return `<svg viewBox="0 0 100 146" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${body}</svg>`;
   }
 
   function cardHTML(card, size = 'md', trumpSuit = null, showTrumpStar = false) {
     const m = SUIT_META[card.s];
     const isTrump = trumpSuit && card.s === trumpSuit;
-    const cls = ['card', m.red ? 'red' : '', size === 'sm' ? 'sm' : '', isTrump ? 'trump-outline' : ''].filter(Boolean).join(' ');
+    const rankStr = RANK_LABELS[card.r];
+    const rankCls = card.r === 10 ? 'card-rank rank-10' : 'card-rank';
+    const cls = [
+      'card',
+      `suit-${card.s}`,
+      m.red ? 'red' : '',
+      size === 'sm' ? 'sm' : '',
+      isTrump ? 'trump-outline' : ''
+    ].filter(Boolean).join(' ');
     return `<div class="${cls}">
-      <div class="card-corner"><span>${RANK_LABELS[card.r]}</span><span>${m.symbol}</span></div>
-      ${showTrumpStar && isTrump ? '<span class="trump-star">★</span>' : ''}
-      <div class="card-center">${m.symbol}</div>
-      <div class="card-corner bot"><span>${RANK_LABELS[card.r]}</span><span>${m.symbol}</span></div>
+      <div class="card-corner top"><span class="${rankCls}">${rankStr}</span></div>
+      ${showTrumpStar && isTrump ? '<span class="trump-star" title="Atout">★</span>' : ''}
+      <div class="card-art">${cardArtSVG(card, size)}</div>
+      <div class="card-corner bot"><span class="${rankCls}">${rankStr}</span></div>
     </div>`;
   }
 
@@ -6518,7 +7145,9 @@
       const tr = document.createElement('tr');
       tr.className = [isMe ? 'me-row' : '', isTurn ? 'turn-row' : ''].filter(Boolean).join(' ');
 
-      const streakHtml = p.streak >= 3 ? `<span class="streak-mini">🔥${p.streak}</span>` : '';
+      const streakHtml = p.streak >= 3
+        ? `<span class="streak-mini">🔥${p.streak}</span>`
+        : (p.missedStreak >= 3 ? `<span class="streak-mini cold">🥶${p.missedStreak}</span>` : '');
       const starterMark = (v.phase !== 'draw' && v.roundStarter === p.seat) ? '★' : '';
       const turnMark = isTurn ? '⏳ ' : '';
 
@@ -6528,7 +7157,7 @@
         demCell = p.drawCard ? cardText(p.drawCard) : '…';
         plisCell = '—';
       } else if (p.bid !== null) {
-        demCell = `<strong>${p.bid}</strong>`;
+        demCell = `<span class="m-bid-pill">🎯 ${p.bid}</span>`;
         const cls = p.tricks === p.bid ? 'exact' : (p.tricks > p.bid ? 'over' : '');
         plisCell = `<span class="m-plis-pill ${cls}">${p.tricks}/${p.bid}</span>`;
       } else {
@@ -6620,7 +7249,7 @@
             ${rankDeltaHTML(p.rankDelta, animRank)}
             <span class="rank-name">${p.isBot ? '🤖 ' : ''}${escapeHtml(p.name)}</span>
             ${isMe ? '<span class="badge badge-gold" style="font-size:9.5px;padding:1px 5px;">TOI</span>' : ''}
-            ${p.streak >= 3 ? `<span class="badge badge-fire" style="font-size:9.5px;padding:1px 5px;">🔥${p.streak}</span>` : ''}
+            ${p.streak >= 3 ? `<span class="badge badge-fire" style="font-size:9.5px;padding:1px 5px;">🔥${p.streak}</span>` : (p.missedStreak >= 3 ? `<span class="streak-mini cold" style="font-size:9.5px;padding:1px 5px;">🥶${p.missedStreak}</span>` : '')}
             ${isStarter ? '<span title="Entame la manche" style="font-size:11px;">★</span>' : ''}
             ${isTurn ? '<span title="À son tour" style="font-size:11px;">⏳</span>' : ''}
           </div>
@@ -6921,7 +7550,7 @@
       const newOnes = v.feedEvents.filter(e => e.id > lastSeenFeedId);
       if (newOnes.length) {
         lastSeenFeedId = newOnes[newOnes.length - 1].id;
-        newOnes.slice(-3).forEach((ev, idx) => pushKahootCard(ev, idx * 450));
+        newOnes.slice(-3).forEach((ev, idx) => pushKahootCard(ev, idx * 850));
       }
     }
 
@@ -7014,7 +7643,7 @@
 
     if (v.trumpSuit && v.phase !== 'draw') {
       const tm = SUIT_META[v.trumpSuit];
-      $('hud-trump').className = 'trump-badge' + (tm.red ? ' red' : '');
+      $('hud-trump').className = `trump-badge suit-${v.trumpSuit}` + (tm.red ? ' red' : '');
       $('hud-trump').textContent = `${tm.symbol} ${tm.name}`;
     } else {
       $('hud-trump').className = 'trump-badge';
@@ -7022,13 +7651,14 @@
     }
     $('hud-code').textContent = mode === 'solo' ? 'SOLO' : `#${v.code}`;
     $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    applyDeckPalette();
     $('btn-last-trick').style.display = (v.lastCompletedTrick && v.phase === 'play') ? 'inline-flex' : 'none';
 
     // Trump corner card
     if (v.trumpCard && v.phase !== 'draw') {
       $('trump-corner').style.display = 'flex';
       const tc = $('trump-corner-card');
-      tc.innerHTML = cardHTML(v.trumpCard, 'sm');
+      tc.innerHTML = cardHTML(v.trumpCard, 'sm', v.trumpSuit, true);
       if (isFreshRoundDeal) {
         tc.classList.remove('trump-flip-anim');
         void tc.offsetWidth;
@@ -7054,8 +7684,19 @@
         const isWin = v.trickResolving && v.lastTrickWinner === idx;
         const cls = ['seat', isTurn ? 'turn' : '', isWin ? 'winner' : '', !p.connected && !p.isBot ? 'offline' : ''].filter(Boolean).join(' ');
 
-        const bidCls = p.bid === null ? '' : (p.tricks === p.bid ? 'exact' : (p.tricks > p.bid ? 'over' : ''));
-        const bidTxt = p.bid === null ? 'Dem. ?' : `${p.tricks}/${p.bid}`;
+        const bidCls = p.bid === null ? 'wait' : (v.phase === 'bid' ? '' : (p.tricks === p.bid ? 'exact' : (p.tricks > p.bid ? 'over' : '')));
+        let bidTxt = '⏳ Contrat ?';
+        if (p.bid !== null) {
+          if (v.phase === 'bid') {
+            bidTxt = `🎯 Contrat : ${p.bid}`;
+          } else if (p.tricks === p.bid) {
+            bidTxt = `✅ Plis ${p.tricks}/${p.bid}`;
+          } else if (p.tricks > p.bid) {
+            bidTxt = `💥 Plis ${p.tricks}/${p.bid}`;
+          } else {
+            bidTxt = `🎯 Plis ${p.tricks}/${p.bid}`;
+          }
+        }
         const showRecentBid = activeBidBubble && activeBidBubble.seat === idx && now < activeBidBubble.expiresAt;
         const bidAnimStyle = (showRecentBid && activeBidBubble.animated) ? ' style="animation:none;"' : '';
         if (showRecentBid) activeBidBubble.animated = true;
@@ -7079,13 +7720,13 @@
         el.style.top = `clamp(36px, ${pos.y}%, calc(100% - 36px))`;
         el.innerHTML = `
           ${showReact ? `<div class="react-float" data-rid="${react.id}">${react.emoji}</div>` : ''}
-          ${showRecentBid ? `<div class="seat-bubble" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>Demande ${activeBidBubble.bid} !</div>` : ''}
+          ${showRecentBid ? `<div class="seat-bubble" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
           ${chatBubbleHtml}
           <div class="seat-header">
             ${avatarBadgeHTML(p)}
             <span class="seat-rank-tag">${rankIcon(rankById[p.id])}</span>
             <span class="seat-name">${escapeHtml(p.name)}</span>
-            ${p.streak >= 3 ? `<span style="font-size:10px;">🔥</span>` : ''}
+            ${p.streak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.streak} victoires">🔥${p.streak}</span>` : (p.missedStreak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.missedStreak} défaites">🥶${p.missedStreak}</span>` : '')}
           </div>
           <div class="seat-stats">
             <span class="seat-bid ${bidCls}">${bidTxt}</span>
@@ -7125,23 +7766,33 @@
     if (v.phase === 'draw') renderDrawPhase(v);
     else renderTrickArena(v);
 
-    // My bottom summary + smart tactical contract hint
+    // My bottom summary + prominent own contract pill + tactical hint
     const me = v.players[mySeat];
     if (me) {
       const myRankStr = rankById[me.id] ? `${rankIcon(rankById[me.id])} ${formatRank(rankById[me.id])}` : '';
+      let contractHtml = '';
       let hintHtml = '';
-      if (v.phase === 'play' && me.bid !== null) {
-        const diff = me.bid - me.tricks;
-        if (diff === 0) hintHtml = `<span class="tactical-hint ok">✅ Contrat bon !</span>`;
-        else if (diff > 0) hintHtml = `<span class="tactical-hint">Encore ${diff} pli${diff > 1 ? 's' : ''}</span>`;
-        else hintHtml = `<span class="tactical-hint over">⚠️ Dépassé (+${-diff})</span>`;
+      if (v.phase !== 'draw') {
+        if (me.bid === null) {
+          contractHtml = `<span class="seat-bid wait">⏳ Contrat ?</span>`;
+        } else if (v.phase === 'bid') {
+          contractHtml = `<span class="seat-bid">🎯 Contrat : ${me.bid}</span>`;
+        } else {
+          const diff = me.bid - me.tricks;
+          const bCls = diff === 0 ? 'exact' : (diff < 0 ? 'over' : '');
+          contractHtml = `<span class="seat-bid ${bCls}">🎯 Contrat : ${me.bid} • Plis ${me.tricks}/${me.bid}</span>`;
+          if (diff === 0) hintHtml = `<span class="tactical-hint ok">✅ Bon !</span>`;
+          else if (diff > 0) hintHtml = `<span class="tactical-hint">Encore ${diff} pli${diff > 1 ? 's' : ''}</span>`;
+          else hintHtml = `<span class="tactical-hint over">💥 +${-diff}</span>`;
+        }
       }
       $('my-summary').innerHTML = `
         ${avatarBadgeHTML(me)}
         <span class="badge badge-gold">${myRankStr}</span>
         <span>${escapeHtml(me.name)}</span>
-        ${me.streak >= 3 ? `<span class="badge badge-fire">🔥${me.streak}</span>` : ''}
+        ${me.streak >= 3 ? `<span class="badge badge-fire">🔥${me.streak}</span>` : (me.missedStreak >= 3 ? `<span class="streak-mini cold">🥶${me.missedStreak}</span>` : '')}
         <span class="badge">${me.score}p</span>
+        ${contractHtml}
         ${hintHtml}
       `;
     }
@@ -7190,29 +7841,30 @@
     const handEl = $('hand-scroll');
     const prevScrollLeft = isFreshRoundDeal ? 0 : handEl.scrollLeft;
     handEl.innerHTML = '';
+    const sortedHand = sortHand(v.myHand || [], v.trumpSuit);
     const leadSuit = v.trick.length > 0 ? v.trick[0].card.s : null;
-    if (!v.myHand.some(c => c.id === selectedCardId)) selectedCardId = null;
+    if (!sortedHand.some(c => c.id === selectedCardId)) selectedCardId = null;
 
-    const handCount = v.myHand.length;
+    const handCount = sortedHand.length;
     const isSmallPhone = window.innerWidth < 460;
-    let overlapPx = -12;
+    let overlapPx = -8;
     if (isSmallPhone) {
-      if (handCount <= 4) overlapPx = -4;
-      else if (handCount <= 6) overlapPx = -14;
-      else if (handCount <= 8) overlapPx = -21;
-      else overlapPx = -25;
+      if (handCount <= 4) overlapPx = 2;
+      else if (handCount <= 6) overlapPx = -10;
+      else if (handCount <= 8) overlapPx = -18;
+      else overlapPx = -24;
     } else if (window.innerWidth < 840) {
-      overlapPx = handCount <= 5 ? -6 : (handCount <= 8 ? -14 : -18);
+      overlapPx = handCount <= 5 ? 3 : (handCount <= 8 ? -10 : -16);
     } else {
-      overlapPx = handCount <= 6 ? -8 : -13;
+      overlapPx = handCount <= 6 ? 4 : -8;
     }
     handEl.style.setProperty('--card-overlap', `${overlapPx}px`);
 
     const myPlayTurn = v.phase === 'play' && myTurnNow;
-    v.myHand.forEach((c, idx) => {
-      const legal = !myPlayTurn || isLegalCard(c, v.myHand, leadSuit);
+    sortedHand.forEach((c, idx) => {
+      const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
       const isSel = myPlayTurn && c.id === selectedCardId;
-      const suitGap = idx > 0 && v.myHand[idx - 1].s !== c.s;
+      const suitGap = idx > 0 && sortedHand[idx - 1].s !== c.s;
       const wrap = document.createElement('div');
       wrap.setAttribute('data-cid', c.id);
       wrap.className = [
@@ -9568,6 +10220,16 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     else shareOrCopyInvite();
   };
   $('btn-scores').onclick = () => { renderScoresModal(); openModal('modal-scores'); };
+  function toggleDeckColors() {
+    fourColorOn = !fourColorOn;
+    localStorage.setItem('whist_4color', fourColorOn ? '1' : '0');
+    applyDeckPalette();
+    if (soundOn) playSound('bid');
+    toast(fourColorOn ? 'Mode 4 couleurs activé (♥ ♦ ♣ ♠)' : 'Mode classique activé (Rouge / Noir)');
+  }
+  $('btn-deck-colors').onclick = toggleDeckColors;
+  $('menu-4color').onclick = toggleDeckColors;
+
   $('btn-sound').onclick = () => {
     soundOn = !soundOn;
     localStorage.setItem('whist_sound', soundOn ? '1' : '0');
