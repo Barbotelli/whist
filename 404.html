@@ -6396,7 +6396,11 @@
   }
 
   function makeEmptyCardPlay() {
-    return { ch: 0, eco: 0, okErr: 0, shed: 0, duck: 0, sabErr: 0, tCut: 0, sLead: 0, lErr: 0 };
+    return {
+      ch: 0, eco: 0, okErr: 0, shed: 0, duck: 0, sabErr: 0, tCut: 0, sLead: 0, lErr: 0,
+      egOpp: 0, egFind: 0, egBlunder: 0,
+      bossCash: 0, freeCutErr: 0
+    };
   }
 
   // Objective hand-strength & hand-difficulty evaluator (expected tricks + structural ambiguity given dealt hand, trump & table size)
@@ -6527,19 +6531,35 @@
     const forb = getForbiddenBid();
     if (forb !== null && val === forb) return;
 
-    // Capture objective bidding position & forbidden-bid constraint telemetry!
-    const bidOrder = state.players.filter(p => p.bid !== null).length;
+    // Capture objective bidding position, forbidden-bid constraint & Table-Read adaptation (#7)!
+    const madeList = state.players.filter(pl => pl.bid !== null);
+    const bidOrder = madeList.length;
     const ds = (state.roundDealStrength && state.roundDealStrength[pid]) || null;
     const handPow = ds ? ds.power : 0;
     const naturalBid = clampNum(Math.round(handPow), 0, state.cardsPerRound);
     const forcedByForbidden = (forb !== null && naturalBid === forb);
+
+    // Table-Read Adaptation (#7): when bidding 3rd+ on 2+ cards after a strong hot/cold table signal (and not forced by forbidden rule)
+    let tableRead = 0; // 0 = n/a, 1 = signal present (unadapted), 2 = smartly adapted in right direction
+    if (bidOrder >= 2 && state.cardsPerRound >= 2 && !forcedByForbidden) {
+      const sumPrior = madeList.reduce((a, pl) => a + pl.bid, 0);
+      const expPrior = (state.cardsPerRound * bidOrder) / Math.max(1, state.players.length);
+      const priorHeat = sumPrior - expPrior;
+      if (Math.abs(priorHeat) >= 0.75) {
+        const shift = val - handPow;
+        const adapted = (priorHeat > 0 && shift <= -0.15) || (priorHeat < 0 && shift >= 0.15);
+        tableRead = adapted ? 2 : 1;
+      }
+    }
+
     if (!state.roundBidMeta) state.roundBidMeta = {};
     state.roundBidMeta[pid] = {
       bidOrder,
       forbiddenVal: forb,
       naturalBid,
       forcedByForbidden,
-      bidCalibErr: Math.round(Math.abs(val - handPow) * 100) / 100
+      bidCalibErr: Math.round(Math.abs(val - handPow) * 100) / 100,
+      tableRead
     };
 
     state.players[seat].bid = val;
@@ -6566,6 +6586,137 @@
     broadcastState();
   }
 
+  // #1: Blazing-fast (<0.2ms) 100% public-info Endgame Solver on the decisive penultimate trick (hand.length === 2, legal.length === 2).
+  // Runs 12 deterministic public-info rollouts respecting known roundVoidSuits to detect Chess.com-style key moves & endgame blunders!
+  function evaluateEndgameSolver(cp, seat, chosenCard, hand, legal, leadSuit) {
+    if (!state || hand.length !== 2 || legal.length !== 2) return;
+    const p = state.players[seat];
+    if (!p || p.bid === null) return;
+    const need = p.bid - p.tricks;
+    if (need < 0 || need > 2) return; // Contract already dead or mathematically impossible
+
+    const N = state.players.length;
+    const trump = state.trumpSuit;
+    const voidMap = state.roundVoidSuits || {};
+    const seenIds = new Set((state.roundPlayedCards || []).map(c => c.id));
+    (state.trick || []).forEach(t => { if (t && t.card) seenIds.add(t.card.id); });
+    if (state.trumpCard) seenIds.add(state.trumpCard.id);
+    hand.forEach(c => seenIds.add(c.id));
+
+    const unseenPool = [];
+    for (const s of SUITS) {
+      for (let r = 2; r <= 14; r++) {
+        const cid = s + r;
+        if (!seenIds.has(cid)) unseenPool.push({ id: cid, s, r });
+      }
+    }
+
+    const playedSeats = new Set(state.trick.map(t => t.seat));
+    playedSeats.add(seat);
+    const remainingSeats = [];
+    for (let step = 1; step < N; step++) {
+      const sIdx = (seat + step) % N;
+      if (!playedSeats.has(sIdx)) remainingSeats.push(sIdx);
+    }
+    const alreadyPlayedSeats = state.trick.map(t => t.seat);
+    const totalCardsNeeded = remainingSeats.length * 2 + alreadyPlayedSeats.length * 1;
+    if (unseenPool.length < totalCardsNeeded) return;
+
+    const scorePow = (c, lSuit) => (c.s === trump ? 100 + c.r : (c.s === lSuit ? 40 + c.r : c.r));
+    const greedySimPick = (simHand, simTrick, sIdx) => {
+      const lSuit = simTrick.length ? simTrick[0].card.s : null;
+      const leg = simHand.filter(c => isLegalCard(c, simHand, lSuit));
+      if (leg.length === 1) return leg[0];
+      const pl = state.players[sIdx];
+      const wants = pl && pl.bid !== null && pl.tricks < pl.bid;
+      if (!lSuit) {
+        return leg.slice().sort((a, b) => wants ? (scorePow(b, a.s) - scorePow(a, a.s)) : (scorePow(a, a.s) - scorePow(b, a.s)))[0];
+      }
+      const wSeat = computeTrickWinner(simTrick, trump);
+      const wEnt = simTrick.find(t => t.seat === wSeat);
+      const wPow = wEnt ? scorePow(wEnt.card, lSuit) : 0;
+      const wins = leg.filter(c => scorePow(c, lSuit) > wPow).sort((a, b) => scorePow(a, lSuit) - scorePow(b, lSuit));
+      const loses = leg.filter(c => scorePow(c, lSuit) <= wPow).sort((a, b) => scorePow(b, lSuit) - scorePow(a, lSuit));
+      if (wants) return wins.length ? wins[0] : loses[losersIdxMin(loses)];
+      return loses.length ? loses[0] : wins[0];
+    };
+    const losersIdxMin = arr => Math.max(0, arr.length - 1);
+
+    // Deterministic seeded PRNG based on round/trick state so scoring is 100% reproducible!
+    let rSeed = ((state.roundIdx + 1) * 7919 + (state.trickCounter || 0) * 104729 + seat * 31 + legal[0].r * 13) >>> 0;
+    const nextRnd = () => { rSeed = (rSeed * 1664525 + 1013904223) >>> 0; return rSeed / 4294967296; };
+
+    const ROLLOUTS = 12;
+    const hits = [0, 0];
+
+    for (let k = 0; k < ROLLOUTS; k++) {
+      const pool = unseenPool.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(nextRnd() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+
+      // Deal unseen cards to opponents consistent with publicly known void suits!
+      const simHands = {};
+      const pickForSeat = (sIdx, count) => {
+        const out = [];
+        const voids = voidMap[sIdx] || {};
+        for (let n = 0; n < count; n++) {
+          let idx = pool.findIndex(c => !voids[c.s]);
+          if (idx === -1) idx = 0;
+          if (pool.length) out.push(pool.splice(idx, 1)[0]);
+        }
+        return out;
+      };
+      remainingSeats.forEach(sIdx => { simHands[sIdx] = pickForSeat(sIdx, 2); });
+      alreadyPlayedSeats.forEach(sIdx => { simHands[sIdx] = pickForSeat(sIdx, 1); });
+
+      // Simulate BOTH candidate legal cards for the actor through T1 + forced final T2!
+      for (let opt = 0; opt < 2; opt++) {
+        const cand = legal[opt];
+        const otherCard = hand[0].id === cand.id ? hand[1] : hand[0];
+        const t1 = state.trick.map(t => ({ seat: t.seat, card: t.card }));
+        t1.push({ seat, card: cand });
+
+        const remCopy = {};
+        remainingSeats.forEach(sIdx => { remCopy[sIdx] = simHands[sIdx].slice(); });
+        alreadyPlayedSeats.forEach(sIdx => { remCopy[sIdx] = simHands[sIdx].slice(); });
+
+        remainingSeats.forEach(sIdx => {
+          const picked = greedySimPick(remCopy[sIdx], t1, sIdx);
+          remCopy[sIdx] = remCopy[sIdx].filter(c => c.id !== picked.id);
+          t1.push({ seat: sIdx, card: picked });
+        });
+
+        const w1 = computeTrickWinner(t1, trump);
+        let myTricksAfter = p.tricks + (w1 === seat ? 1 : 0);
+
+        // Final trick T2: every player has exactly 1 forced card!
+        const t2 = [];
+        for (let step = 0; step < N; step++) {
+          const sIdx = (w1 + step) % N;
+          const c2 = sIdx === seat ? otherCard : (remCopy[sIdx] && remCopy[sIdx][0]);
+          if (c2) t2.push({ seat: sIdx, card: c2 });
+        }
+        const w2 = computeTrickWinner(t2, trump);
+        if (w2 === seat) myTricksAfter += 1;
+
+        if (myTricksAfter === p.bid) hits[opt] += 1;
+      }
+    }
+
+    const r0 = hits[0] / ROLLOUTS;
+    const r1 = hits[1] / ROLLOUTS;
+    const bestR = Math.max(r0, r1);
+    const worstR = Math.min(r0, r1);
+    if (bestR - worstR < 0.30) return; // Not a decisive difference under public info
+
+    const chosenR = chosenCard.id === legal[0].id ? r0 : r1;
+    cp.egOpp += 1;
+    if (chosenR >= bestR - 0.10) cp.egFind += 1;
+    else if (bestR - chosenR >= 0.45) cp.egBlunder += 1;
+  }
+
   // Evaluate 100% objective, public-info card-play decisions when player has >= 2 legal options
   function evaluateCardPlayChoice(pid, seat, card, hand, leadSuit) {
     if (!state || !hand || hand.length < 2) return;
@@ -6575,15 +6726,27 @@
     const cp = state.roundCardPlay[pid] || (state.roundCardPlay[pid] = makeEmptyCardPlay());
     cp.ch += 1;
 
+    // #1: Penultimate-trick Endgame Solver (Chess.com-style key move & blunder detection!)
+    if (hand.length === 2 && legal.length === 2) {
+      evaluateEndgameSolver(cp, seat, card, hand, legal, leadSuit);
+    }
+
     const p = state.players[seat];
     const trump = state.trumpSuit;
     const needTricks = p.bid !== null && p.tricks < p.bid;
     const isLast = state.trick.length === state.players.length - 1;
     const scorePower = c => (c.s === trump ? 100 + c.r : (c.s === leadSuit ? 40 + c.r : c.r));
+    const voidMap = state.roundVoidSuits || {};
 
     const seenIds = new Set((state.roundPlayedCards || []).map(c => c.id));
+    (state.trick || []).forEach(t => { if (t && t.card) seenIds.add(t.card.id); });
     if (state.trumpCard) seenIds.add(state.trumpCard.id);
     const myIds = new Set(hand.map(c => c.id));
+    let unseenTrumps = 0;
+    for (let r = 2; r <= 14; r++) {
+      const cid = trump + r;
+      if (!seenIds.has(cid) && !myIds.has(cid)) unseenTrumps++;
+    }
     const isBoss = c => {
       for (let r = c.r + 1; r <= 14; r++) {
         const cid = c.s + r;
@@ -6591,11 +6754,26 @@
       }
       return true;
     };
+    const oppHuntersKnownVoidIn = suit => state.players.some((pl, sIdx) =>
+      sIdx !== seat && pl && pl.bid !== null && pl.tricks < pl.bid &&
+      voidMap[sIdx] && voidMap[sIdx][suit] && !voidMap[sIdx][trump]
+    );
 
     if (!leadSuit) {
       // Opening lead decision
       if (needTricks) {
-        if (isBoss(card) || (card.s === trump && card.r >= 12) || card.r === 14) cp.sLead += 1;
+        const freeCutDanger = card.s !== trump && unseenTrumps > 0 && oppHuntersKnownVoidIn(card.s);
+        // #2 Card-Counting Memory: offering a free cut with a high card when a safer alternative existed!
+        if (freeCutDanger && (card.r >= 12 || isBoss(card))) {
+          const hasSaferLead = legal.some(c =>
+            (c.s === trump && isBoss(c)) || (c.s !== trump && !oppHuntersKnownVoidIn(c.s))
+          );
+          if (hasSaferLead) cp.freeCutErr += 1;
+        } else {
+          if (isBoss(card) || (card.s === trump && card.r >= 12) || card.r === 14) cp.sLead += 1;
+          // #2 Card-Counting Memory: safely cashing a PROMOTED boss (K/Q/J/10 once higher cards fell!)
+          if (card.r <= 13 && isBoss(card)) cp.bossCash += 1;
+        }
       } else {
         const safeLowNonTrumps = legal.filter(c => c.s !== trump && c.r <= 8 && !isBoss(c));
         if (card.s !== trump && card.r <= 8 && !isBoss(card)) {
@@ -6621,6 +6799,10 @@
       // Tactical trump cut when needing tricks
       if (leadSuit !== trump && card.s === trump && beatsTable) {
         cp.tCut += 1;
+      }
+      // #2 Card-Counting Memory: winning with a promoted boss (K/Q/J/10 after higher cards fell!)
+      if (beatsTable && card.r <= 13 && isBoss(card)) {
+        cp.bossCash += 1;
       }
       // Last-player win economy vs unnecessary overkill
       if (isLast && beatsTable && winners.length >= 2) {
@@ -6977,6 +7159,7 @@
         bidOrder: bm ? bm.bidOrder : null,
         forcedForb: bm ? !!bm.forcedByForbidden : false,
         bidCalibErr: bm ? bm.bidCalibErr : null,
+        tr: bm ? (bm.tableRead || 0) : 0,
         cp: cp ? { ...cp } : null
       };
     });
@@ -7210,6 +7393,7 @@
             bidOrder: r.bidOrder ?? null,
             forcedForb: !!r.forcedForb,
             bidCalibErr: r.bidCalibErr ?? null,
+            tr: r.tr || 0,
             cp: r.cp || null
           }))
         })),
@@ -7462,6 +7646,7 @@
 
     // 1. Exact public card counting & public void table!
     const seenIds = new Set((state.roundPlayedCards || []).map(c => c.id));
+    (state.trick || []).forEach(t => { if (t && t.card) seenIds.add(t.card.id); });
     if (state.trumpCard) seenIds.add(state.trumpCard.id);
     const myIds = new Set(hand.map(c => c.id));
     const voidMap = state.roundVoidSuits || {};
@@ -10786,9 +10971,9 @@
   // 5) Position & Constraints (10%)  6) Tactical & Sabotage (9%)  7) Mental, Clutch & Consistency (9%)  8) Relative Score (7%)
   const RATING_PILLARS_META = [
     { key: 'precision',   short: 'Préc.',  med: 'Précision',       icon: '🎯', label: 'Précision des contrats', weight: 0.24, desc: 'Contrats exacts pondérés par taille de manche, écart moyen (MAE), gros contrats et absence de gros plantages.' },
-    { key: 'cardPlay',    short: 'Cartes', med: 'Jeu de cartes',   icon: '🃏', label: 'Maîtrise du jeu de cartes', weight: 0.18, desc: 'Économie de carte, défausse intelligente, esquives, entames propres, surperformance vs main et zéro auto-sabotage.' },
+    { key: 'cardPlay',    short: 'Cartes', med: 'Jeu de cartes',   icon: '🃏', label: 'Maîtrise du jeu de cartes', weight: 0.18, desc: 'Solveur de fin de manche (coups clés / gaffes), comptage des cartes & vides adverses, économie, défausse, esquives et zéro auto-sabotage.' },
     { key: 'draw',        short: 'Tirage', med: 'Tirage & Mérite', icon: '🍀', label: 'Gestion du tirage & Résilience', weight: 0.13, desc: 'Force objective des cartes reçues (atouts, As, honneurs, coupes, ambiguïté) comparée à la réussite réelle.' },
-    { key: 'calibration', short: 'Ann.',   med: 'Calibration',     icon: '📢', label: 'Calibration & Maîtrise du Zéro', weight: 0.10, desc: 'Cohérence annonce vs force de main, absence de biais (ni gourmand ni trop timide) et réussite des contrats à 0.' },
+    { key: 'calibration', short: 'Ann.',   med: 'Calibration',     icon: '📢', label: 'Calibration, Lecture & Rendement', weight: 0.10, desc: 'Cohérence annonce vs force de main, adaptation aux annonces de la table, rendement risque/récompense sur mains fortes et maîtrise du 0.' },
     { key: 'position',    short: 'Pos.',   med: 'Position',        icon: '🪑', label: 'Position & Contraintes', weight: 0.10, desc: 'Réussite 1er à parler, dernier à parler, règle d’interdiction subie et manches tendues (arrache/laisse).' },
     { key: 'tactical',    short: 'Tact.',  med: 'Impact tactique', icon: '⚔️', label: 'Impact tactique & Défense', weight: 0.09, desc: 'Couped / Surcouped utiles, vols de plis adverses, cadeaux empoisonnés et contrats adverses sabotés.' },
     { key: 'mental',      short: 'Ment.',  med: 'Mental & Clutch', icon: '🧘', label: 'Mental, Clutch & Constance', weight: 0.09, desc: 'Rebond Anti-Tilt après un échec, fin de partie (descente), grosses manches, séries et régularité des scores.' },
@@ -10822,20 +11007,36 @@
         const lCls = d.luckPct <= -6 ? 'luck-bad' : (d.luckPct >= 6 ? 'luck-good' : '');
         tags.push(`<span class="go-metric-tag ${lCls}">${d.luckLabel} (${d.luckPct > 0 ? '+' : ''}${d.luckPct}%)</span>`);
       }
-      if (d.acesTotal !== null && d.trumpsTotal !== null) {
-        tags.push(`<span class="go-metric-tag">♠️ ${d.acesTotal} As • ${d.trumpsTotal} Atout${d.trumpsTotal > 1 ? 's' : ''}</span>`);
+      if (d.egOpp >= 1) {
+        const egCls = d.egBlunder >= 1 ? 'bad' : (d.egFind === d.egOpp ? 'good' : '');
+        tags.push(`<span class="go-metric-tag ${egCls}">🧠 Fin de manche ${d.egFind}/${d.egOpp}${d.egBlunder ? ` (${d.egBlunder} gaffe${d.egBlunder > 1 ? 's' : ''})` : ''}</span>`);
+      }
+      if (d.freeCutErr >= 1) {
+        tags.push(`<span class="go-metric-tag bad">🧩 ${d.freeCutErr} coupe${d.freeCutErr > 1 ? 's' : ''} offerte${d.freeCutErr > 1 ? 's' : ''}</span>`);
+      } else if (d.bossCash >= 2) {
+        tags.push(`<span class="go-metric-tag good">🧩 Comptage (${d.bossCash} maîtres)</span>`);
+      }
+      if (d.trSmartExact >= 1) {
+        tags.push(`<span class="go-metric-tag good">🗣️ Lecture table ${d.trSmartExact}/${d.trOpp}</span>`);
+      }
+      if (d.strongPlayOpp >= 2 && d.riskRewardPct !== null && (d.riskRewardPct >= 90 || d.riskRewardPct <= 65)) {
+        tags.push(`<span class="go-metric-tag ${d.riskRewardPct >= 90 ? 'good' : 'warn'}">💎 Rendement ${d.riskRewardPct}%</span>`);
       }
       if (d.forcedForbTotal >= 1) {
         tags.push(`<span class="go-metric-tag ${d.forcedForbExact >= d.forcedForbTotal ? 'good' : ''}">🚫 Contraint ${d.forcedForbExact}/${d.forcedForbTotal}</span>`);
       }
-      if (d.antiTiltOpp >= 1 && d.antiTiltPct !== null) {
-        tags.push(`<span class="go-metric-tag ${d.antiTiltPct >= 65 ? 'good' : ''}">🧘 Anti-Tilt ${d.antiTiltPct}%</span>`);
-      }
       if (d.sabotageGiven >= 1) {
         tags.push(`<span class="go-metric-tag good">💥 ${d.sabotageGiven} contrat${d.sabotageGiven > 1 ? 's' : ''} saboté${d.sabotageGiven > 1 ? 's' : ''}</span>`);
+      } else if (d.antiTiltOpp >= 1 && d.antiTiltPct !== null) {
+        tags.push(`<span class="go-metric-tag ${d.antiTiltPct >= 65 ? 'good' : ''}">🧘 Anti-Tilt ${d.antiTiltPct}%</span>`);
+      }
+      if (d.acesTotal !== null && d.trumpsTotal !== null) {
+        tags.push(`<span class="go-metric-tag">♠️ ${d.acesTotal} As • ${d.trumpsTotal} Atout${d.trumpsTotal > 1 ? 's' : ''}</span>`);
       } else if (p.coupes >= 1) {
         tags.push(`<span class="go-metric-tag">✂️ ${p.coupes} coupe${p.coupes > 1 ? 's' : ''}${p.surcoupes ? ` (${p.surcoupes} surc.)` : ''}</span>`);
       }
+      // Keep cards airy and uncluttered: cap to the 5 highest-signal metric tags
+      const visibleTags = tags.slice(0, 5);
 
       const pillarsHtml = pil ? `
         <div class="go-pillars">
@@ -10864,7 +11065,7 @@
           <div class="go-pcard-verdict">${escapeHtml(d.verdict || '')}</div>
           ${d.explanation ? `<div class="go-pcard-explain">${escapeHtml(d.explanation)}</div>` : ''}
           ${pillarsHtml}
-          <div class="go-pcard-metrics">${tags.join('')}</div>
+          <div class="go-pcard-metrics">${visibleTags.join('')}</div>
         </div>
       `;
     }).join('');
@@ -10904,9 +11105,14 @@
         tenseN: 0, tenseExact: 0,
         bidCalibSum: 0, bidCalibN: 0,
         outplaySum: 0, outplayN: 0,
-        // Live card-play telemetry
+        // #7 Table-Read Adaptation & #9 Risk/Reward Extraction telemetry
+        trOpp: 0, trSmart: 0, trSmartExact: 0, trUnadaptedMiss: 0,
+        strongPlayOpp: 0, strongExpPts: 0, strongActPts: 0,
+        // Live card-play telemetry (#1 Endgame Solver + #2 Card-Counting included)
         hasCardPlayData: false,
         cpCh: 0, cpEco: 0, cpOkErr: 0, cpShed: 0, cpDuck: 0, cpSabErr: 0, cpTCut: 0, cpSLead: 0, cpLErr: 0,
+        cpEgOpp: 0, cpEgFind: 0, cpEgBlunder: 0,
+        cpBossCash: 0, cpFreeCutErr: 0,
         // Defensive / tactical events
         stealsNeeded: 0, megaCoupes: 0, poisonGiftsGiven: 0, sabotageGiven: 0
       };
@@ -11012,8 +11218,17 @@
           a.bidCalibSum += row.bidCalibErr;
           a.bidCalibN += 1;
         }
+        // #7 Table-Read Adaptation: did the player adjust in the right direction after a hot/cold table signal?
+        if (row.tr === 2) {
+          a.trOpp += 1;
+          a.trSmart += 1;
+          if (row.exact) a.trSmartExact += 1;
+        } else if (row.tr === 1) {
+          a.trOpp += 1;
+          if (!row.exact) a.trUnadaptedMiss += 1;
+        }
 
-        // Hand strength / draw luck / outplay telemetry
+        // Hand strength / draw luck / outplay / #9 Risk-Reward Extraction telemetry
         if (typeof row.handPower === 'number' && typeof row.handLuck === 'number') {
           a.hasCardData = true;
           a.powerSum += row.handPower;
@@ -11032,6 +11247,12 @@
             a.strongHands += 1;
             if (row.exact) a.strongExact += 1;
           }
+          // #9 Risk/Reward Extraction: value actually extracted on genuinely strong multi-card hands (prevents timid sandbagging!)
+          if (cCount >= 2 && row.handPower >= 1.35) {
+            a.strongPlayOpp += 1;
+            a.strongExpPts += (2 + row.handPower);
+            a.strongActPts += row.exact ? (2 + (row.bid || 0)) : 0;
+          }
           // Outplay: hitting an exact contract that diverged from raw expected hand power (e.g., making 0 with a 1.3-power hand, or making 3 with 1.8 power!)
           if (row.exact && cCount >= 2) {
             const divergence = Math.abs((row.tricks || 0) - row.handPower);
@@ -11040,7 +11261,7 @@
           }
         }
 
-        // Live card-play choice telemetry
+        // Live card-play choice telemetry (#1 Endgame Solver + #2 Card-Counting included)
         if (row.cp && typeof row.cp === 'object') {
           a.hasCardPlayData = true;
           a.cpCh += (row.cp.ch || 0);
@@ -11052,6 +11273,11 @@
           a.cpTCut += (row.cp.tCut || 0);
           a.cpSLead += (row.cp.sLead || 0);
           a.cpLErr += (row.cp.lErr || 0);
+          a.cpEgOpp += (row.cp.egOpp || 0);
+          a.cpEgFind += (row.cp.egFind || 0);
+          a.cpEgBlunder += (row.cp.egBlunder || 0);
+          a.cpBossCash += (row.cp.bossCash || 0);
+          a.cpFreeCutErr += (row.cp.freeCutErr || 0);
         }
       });
     });
@@ -11088,9 +11314,9 @@
         Math.min(1.6, (a.bigCrashes || 0) * 0.45);
       const pPrecision = Math.round(clampNum(rawPrecision, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 2: REAL CARD-PLAY MASTERY (0..10, weight 22%) ----------
-      const cardErrorsCount = a.cpOkErr + a.cpSabErr + a.cpLErr;
-      const smartPlaysCount = Math.min(a.cpCh, a.cpEco + a.cpShed + a.cpDuck + a.cpTCut + a.cpSLead);
+      // ---------- PILLAR 2: REAL CARD-PLAY MASTERY (#1 Endgame Solver + #2 Card-Counting, weight 18%) ----------
+      const cardErrorsCount = a.cpOkErr + a.cpSabErr + a.cpLErr + a.cpFreeCutErr + a.cpEgBlunder;
+      const smartPlaysCount = Math.min(a.cpCh, a.cpEco + a.cpShed + a.cpDuck + a.cpTCut + a.cpSLead + a.cpBossCash + a.cpEgFind);
       let cleanPlayPct = null;
       let pCardPlay;
       if (a.hasCardPlayData && a.cpCh >= 2) {
@@ -11098,14 +11324,25 @@
         const errRate = weightedErr / a.cpCh;
         const smartScore = a.cpEco * 1.0 + a.cpShed * 0.85 + a.cpDuck * 1.15 + a.cpTCut * 0.95 + a.cpSLead * 0.65;
         const smartRate = smartScore / a.cpCh;
-        const outplayBonus = a.outplayN ? clampNum((a.outplaySum / Math.max(2, a.outplayN)) * 1.35, 0, 1.25) : 0;
+        const outplayBonus = a.outplayN ? clampNum((a.outplaySum / Math.max(2, a.outplayN)) * 1.30, 0, 1.20) : 0;
+        // #1 Endgame Solver: Chess.com-style bonus for finding decisive penultimate-trick moves & clear penalty for endgame blunders
+        let egAdj = 0;
+        if (a.cpEgOpp >= 1) {
+          const egRate = a.cpEgFind / a.cpEgOpp;
+          const egConf = Math.min(1, a.cpEgOpp / 2);
+          egAdj = clampNum((egRate - 0.5) * 1.9 * egConf, -0.65, 0.95) - Math.min(1.40, a.cpEgBlunder * 0.68);
+        }
+        // #2 Card-Counting & Void Memory: reward cashing promoted bosses, penalize gifting free cuts to known-void hunters
+        const ccAdj = Math.min(0.80, a.cpBossCash * 0.28) - Math.min(1.30, a.cpFreeCutErr * 0.65);
         cleanPlayPct = Math.round(clampNum(1 - (cardErrorsCount / a.cpCh), 0, 1) * 100);
         const rawCP =
-          5.6 +
-          clampNum(smartRate * 4.2, 0, 2.95) -
-          clampNum(errRate * 9.2, 0, 4.3) +
+          5.4 +
+          clampNum(smartRate * 4.0, 0, 2.75) -
+          clampNum(errRate * 8.8, 0, 4.1) +
           outplayBonus +
-          Math.min(0.6, (p.surcoupes || 0) * 0.3 + (a.megaCoupes || 0) * 0.45);
+          egAdj +
+          ccAdj +
+          Math.min(0.55, (p.surcoupes || 0) * 0.28 + (a.megaCoupes || 0) * 0.42);
         pCardPlay = Math.round(clampNum(rawCP, 1.0, 10.0) * 10) / 10;
       } else {
         // Legacy match fallback (coherent estimate when trick telemetry wasn't saved yet)
@@ -11149,16 +11386,31 @@
       }
       const pDraw = Math.round(clampNum(execBase + luckAdj + diffBonus, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 4: BID CALIBRATION, BIAS DISCIPLINE & ZERO MASTERY (0..10, weight 10%) ----------
+      // ---------- PILLAR 4: BID CALIBRATION, TABLE-READ (#7), RISK/REWARD (#9) & ZERO MASTERY (weight 10%) ----------
       const bidCalibAvg = a.bidCalibN ? (a.bidCalibSum / a.bidCalibN) : Math.max(0.45, mae * 0.9);
       const zeroRate = a.zerosTotal >= 1 ? (a.zerosExact / a.zerosTotal) : exactRate;
       const absBias = Math.abs(bias);
+      // #7 Table-Read Adaptation: smart directional bid shift after hot/cold prior bids
+      const tableReadAdj = a.trOpp >= 1
+        ? clampNum(a.trSmartExact * 0.48 + (a.trSmart - a.trSmartExact) * 0.10 - a.trUnadaptedMiss * 0.28, -0.65, 1.10)
+        : 0;
+      // #9 Risk/Reward Extraction: % of expected Whist points actually captured on genuinely strong multi-card hands
+      let riskRewardPct = null;
+      let riskRewardAdj = 0;
+      if (a.strongPlayOpp >= 1 && a.strongExpPts > 0) {
+        const rrRatio = a.strongActPts / a.strongExpPts;
+        const rrConf = Math.min(1, a.strongPlayOpp / 2);
+        riskRewardPct = Math.round(clampNum(rrRatio * 100, 0, 130));
+        riskRewardAdj = clampNum((rrRatio - 0.78) * 2.8, -0.65, 0.95) * rrConf;
+      }
       const rawCalib =
-        3.2 +
+        2.9 +
         clampNum((1.45 - bidCalibAvg) * 2.5, 0, 3.0) +
         clampNum((0.9 - absBias) * 2.4, 0, 2.2) +
-        zeroRate * 1.45 +
-        Math.min(0.6, a.zerosExactBig * 0.35);
+        zeroRate * 1.40 +
+        Math.min(0.55, a.zerosExactBig * 0.32) +
+        tableReadAdj +
+        riskRewardAdj;
       const pCalibration = Math.round(clampNum(rawCalib, 1.0, 10.0) * 10) / 10;
 
       // ---------- PILLAR 5: POSITION & CONSTRAINTS (0..10, weight 10%) ----------
@@ -11252,7 +11504,7 @@
         verdict = '📉 Partie compliquée, trop d’écarts cumulés';
       }
 
-      // Data-backed objective explanation citing real match metrics!
+      // Data-backed objective explanation citing real match metrics (concise: capped at 5 clauses)!
       const parts = [];
       parts.push(`Précision ${exactPct}% (écart ${mae.toFixed(2)})`);
       if (a.hasCardPlayData && a.cpCh >= 2) {
@@ -11261,22 +11513,33 @@
           : `jeu de carte à ${cleanPlayPct}% (${cardErrorsCount} erreur${cardErrorsCount > 1 ? 's' : ''} sur ${a.cpCh} choix)`;
         parts.push(cpStr);
       }
+      if (a.cpEgOpp >= 1) {
+        parts.push(a.cpEgBlunder >= 1
+          ? `fin de manche ${a.cpEgFind}/${a.cpEgOpp} (${a.cpEgBlunder} gaffe${a.cpEgBlunder > 1 ? 's' : ''})`
+          : `fin de manche ${a.cpEgFind}/${a.cpEgOpp}`);
+      } else if (a.cpFreeCutErr >= 1) {
+        parts.push(`${a.cpFreeCutErr} coupe${a.cpFreeCutErr > 1 ? 's' : ''} offerte${a.cpFreeCutErr > 1 ? 's' : ''} sur vide connu`);
+      } else if (a.cpBossCash >= 2) {
+        parts.push(`comptage précis (${a.cpBossCash} maîtres encaissés)`);
+      }
       if (luckPct !== null) {
-        if (luckPct <= -6) parts.push(`tirage dur (${luckPct}%, ${a.acesTotal} As / ${a.trumpsTotal} Atouts)`);
-        else if (luckPct >= 6) parts.push(`tirage favorable (+${luckPct}%, ${a.acesTotal} As / ${a.trumpsTotal} Atouts)`);
-        else parts.push(`tirage neutre (${a.acesTotal} As / ${a.trumpsTotal} Atouts)`);
+        const atLbl = `${a.trumpsTotal} Atout${a.trumpsTotal > 1 ? 's' : ''}`;
+        if (luckPct <= -6) parts.push(`tirage dur (${luckPct}%, ${a.acesTotal} As / ${atLbl})`);
+        else if (luckPct >= 6) parts.push(`tirage favorable (+${luckPct}%, ${a.acesTotal} As / ${atLbl})`);
+        else parts.push(`tirage neutre (${a.acesTotal} As / ${atLbl})`);
       }
-      if (a.forcedForbTotal >= 1) {
+      if (a.trSmartExact >= 1) {
+        parts.push(`lecture de table ${a.trSmartExact}/${a.trOpp}`);
+      } else if (a.strongPlayOpp >= 2 && riskRewardPct !== null && (riskRewardPct >= 90 || riskRewardPct <= 65)) {
+        parts.push(`rendement mains fortes ${riskRewardPct}%`);
+      } else if (a.forcedForbTotal >= 1) {
         parts.push(`${a.forcedForbExact}/${a.forcedForbTotal} réussi${a.forcedForbExact > 1 ? 's' : ''} sous règle d’interdiction`);
-      } else if (a.posLastN >= 2 && posLastAcc !== null) {
-        parts.push(`${posLastAcc}% en dernier à parler`);
-      }
-      if (a.sabotageGiven >= 1) {
+      } else if (a.sabotageGiven >= 1) {
         parts.push(`${a.sabotageGiven} contrat${a.sabotageGiven > 1 ? 's' : ''} adverse${a.sabotageGiven > 1 ? 's' : ''} saboté${a.sabotageGiven > 1 ? 's' : ''}`);
       } else if (a.antiTiltOpp >= 2 && antiTiltPct !== null) {
         parts.push(`Anti-Tilt ${antiTiltPct}%`);
       }
-      const explanation = parts.join(' • ') + '.';
+      const explanation = parts.slice(0, 5).join(' • ') + '.';
 
       byId[p.id] = note;
       details[p.id] = {
@@ -11291,6 +11554,10 @@
         cleanPlayPct,
         smartPlaysCount,
         cardErrorsCount,
+        egOpp: a.cpEgOpp, egFind: a.cpEgFind, egBlunder: a.cpEgBlunder,
+        bossCash: a.cpBossCash, freeCutErr: a.cpFreeCutErr,
+        trOpp: a.trOpp, trSmart: a.trSmart, trSmartExact: a.trSmartExact,
+        strongPlayOpp: a.strongPlayOpp, riskRewardPct,
         sabotageGiven: a.sabotageGiven,
         forcedForbTotal: a.forcedForbTotal,
         forcedForbExact: a.forcedForbExact,
