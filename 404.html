@@ -1798,6 +1798,149 @@
     .round-splash .rs-title { font-size: 17px; font-weight: 900; color: var(--gold); }
     .round-splash .rs-sub { font-size: 12.5px; font-weight: 700; color: var(--cream); margin-top: 4px; }
 
+    /* Big tactical bid-verdict splash ("ON SE LES ARRACHE !" / "ON SE LES LAISSE !") */
+    .bid-verdict-splash {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%) scale(0.76);
+      width: min(92%, 440px);
+      padding: 18px 24px;
+      border-radius: 22px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 42;
+      backdrop-filter: blur(12px);
+      transition: opacity 0.34s ease, transform 0.42s cubic-bezier(0.2, 0.92, 0.3, 1.15);
+    }
+    .bid-verdict-splash.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .bid-verdict-splash.mode-arrache {
+      background: linear-gradient(145deg, rgba(84, 22, 10, 0.96) 0%, rgba(36, 12, 10, 0.97) 100%);
+      border: 2.5px solid #fb923c;
+      box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.22), 0 18px 48px rgba(0, 0, 0, 0.72);
+    }
+    .bid-verdict-splash.mode-laisse {
+      background: linear-gradient(145deg, rgba(10, 46, 56, 0.96) 0%, rgba(8, 28, 34, 0.97) 100%);
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22), 0 18px 48px rgba(0, 0, 0, 0.72);
+    }
+    .bv-title {
+      font-size: clamp(22px, 5.8vw, 34px);
+      font-weight: 950;
+      letter-spacing: 0.8px;
+      line-height: 1.08;
+      text-transform: uppercase;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.55);
+    }
+    .bid-verdict-splash.mode-arrache .bv-title {
+      background: linear-gradient(180deg, #fff7d6 0%, #fbbf24 55%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bid-verdict-splash.mode-laisse .bv-title {
+      background: linear-gradient(180deg, #e0f7ff 0%, #67e8f9 55%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bv-counts {
+      margin-top: 7px;
+      font-size: clamp(13px, 3.2vw, 15.5px);
+      font-weight: 850;
+      color: #fffdf8;
+    }
+    .bv-tip {
+      margin-top: 5px;
+      font-size: clamp(11.5px, 2.8vw, 13px);
+      font-weight: 700;
+      color: rgba(248, 245, 236, 0.86);
+    }
+
+    /* Persistent tactical pill during the round */
+    .bid-verdict-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.32);
+    }
+    .bid-verdict-pill.show { display: inline-flex; }
+    .bid-verdict-pill.mode-arrache {
+      background: rgba(234, 88, 12, 0.28);
+      border: 1.5px solid rgba(251, 146, 60, 0.78);
+      color: #fed7aa;
+    }
+    .bid-verdict-pill.mode-laisse {
+      background: rgba(14, 116, 144, 0.3);
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      color: #bae6fd;
+    }
+
+    /* End-of-game deep player breakdown cards */
+    .go-player-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .go-pcard {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .go-pcard.is-mvp {
+      border-color: rgba(236, 194, 88, 0.65);
+      background: linear-gradient(145deg, rgba(236, 194, 88, 0.12) 0%, rgba(255,255,255,0.04) 100%);
+    }
+    .go-pcard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .go-pcard-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #fffdf8;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .go-pcard-verdict {
+      font-size: 11.5px;
+      font-weight: 750;
+      color: #fde68a;
+      line-height: 1.3;
+    }
+    .go-pcard-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .go-metric-tag {
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(248,245,236,0.92);
+    }
+    .go-metric-tag.good { background: rgba(46, 204, 113, 0.2); color: #86efac; }
+    .go-metric-tag.warn { background: rgba(251, 146, 60, 0.2); color: #fed7aa; }
+    .go-metric-tag.luck-bad { background: rgba(96, 165, 250, 0.22); color: #bfdbfe; }
+    .go-metric-tag.luck-good { background: rgba(250, 204, 21, 0.2); color: #fef08a; }
+
     /* ---------- TRICK ARENA & SLOWER NATURAL CARD PHYSICS ---------- */
     .trick-arena {
       position: relative;
@@ -3958,11 +4101,18 @@
             <div id="rs-sub" class="rs-sub"></div>
           </div>
 
+          <div id="bid-verdict-splash" class="bid-verdict-splash">
+            <div id="bv-title" class="bv-title"></div>
+            <div id="bv-counts" class="bv-counts"></div>
+            <div id="bv-tip" class="bv-tip"></div>
+          </div>
+
           <div class="center-zone">
             <div class="status-stack">
               <div id="banner-status" class="banner-status">Chargement…</div>
               <div id="turn-timer-wrap" class="turn-timer-wrap"><div id="turn-timer-fill" class="turn-timer-fill"></div></div>
               <div class="status-sub-row">
+                <div id="bid-verdict-pill" class="bid-verdict-pill"></div>
                 <div id="lead-suit-pill" class="lead-suit-pill"></div>
                 <button id="btn-nudge" type="button" class="nudge-btn">🔔 Toc-toc</button>
                 <button id="btn-reopen-summary" type="button" class="reopen-banner-btn">🏆 Voir le classement</button>
@@ -4078,6 +4228,10 @@
         <span id="gameover-saved-badge" class="badge badge-ok" style="font-size:11px;">💾 Sauvegardé</span>
       </h2>
       <div id="gameover-body"></div>
+      <div class="analytics-section" style="margin-top:10px; margin-bottom:10px;">
+        <h3>🎯 Analyse par joueur (Note ajustée à la chance du tirage)</h3>
+        <div id="gameover-breakdown" class="go-player-cards"></div>
+      </div>
       <div class="analytics-section" style="margin-top:10px; margin-bottom:10px;">
         <h3>📈 Évolution des scores (manche par manche)</h3>
         <div id="gameover-chart"></div>
@@ -4993,6 +5147,8 @@
       lastTrickWinner: -1,
       lastCompletedTrick: null,
       lastBidEvent: null,
+      bidVerdict: null, // { id, total, available, diff, mode: 'arrache'|'laisse' }
+      roundDealStrength: {}, // pid -> { power, trumps, aces, honors, luck }
       bidSeq: 0,
       specialEvent: null, // { id, type: 'coupe'|'surcoupe', playerName, card, beatenName }
       specialEventSeq: 0,
@@ -5070,6 +5226,7 @@
       lastTrickWinner: s.lastTrickWinner,
       lastCompletedTrick: s.lastCompletedTrick,
       lastBidEvent: s.lastBidEvent,
+      bidVerdict: s.bidVerdict,
       specialEvent: s.specialEvent,
       feedEvents: s.feedEvents,
       lastReaction: s.lastReaction,
@@ -5447,6 +5604,51 @@
     }
   }
 
+  // Objective hand-strength evaluator (expected tricks given dealt hand + trumpSuit + table size)
+  function evaluateHandStrength(hand, trumpSuit, numPlayers) {
+    if (!hand || !hand.length) return { power: 0, trumps: 0, aces: 0, honors: 0 };
+    const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
+    let trumps = 0, aces = 0, honors = 0, power = 0;
+    const pFactor = 4 / Math.max(3, Math.min(8, numPlayers || 4));
+
+    hand.forEach(c => {
+      suitCounts[c.s] = (suitCounts[c.s] || 0) + 1;
+      if (c.r === 14) aces += 1;
+      if (c.r >= 11) honors += 1;
+      if (c.s === trumpSuit) {
+        trumps += 1;
+        if (c.r === 14) power += 0.98;
+        else if (c.r === 13) power += 0.86;
+        else if (c.r === 12) power += 0.72;
+        else if (c.r === 11) power += 0.58;
+        else if (c.r >= 8) power += 0.44;
+        else power += 0.34;
+      } else {
+        if (c.r === 14) power += 0.76 * pFactor;
+        else if (c.r === 13) power += 0.44 * pFactor;
+        else if (c.r === 12) power += 0.22 * pFactor;
+        else if (c.r === 11) power += 0.09 * pFactor;
+      }
+    });
+
+    if (hand.length >= 4 && trumps >= 1) {
+      let cuts = 0;
+      for (const s of SUITS) {
+        if (s === trumpSuit) continue;
+        if (suitCounts[s] === 0) cuts += 0.34;
+        else if (suitCounts[s] === 1) cuts += 0.15;
+      }
+      power += Math.min(cuts, trumps * 0.36);
+    }
+
+    return {
+      power: Math.round(power * 100) / 100,
+      trumps,
+      aces,
+      honors
+    };
+  }
+
   function startRound(idx) {
     clearTimeout(trickResolveTimer);
     clearTimeout(trickSweepTimer);
@@ -5463,6 +5665,25 @@
     });
     state.trumpCard = deck[ptr] || null;
     state.trumpSuit = state.trumpCard ? state.trumpCard.s : 'S';
+
+    // Measure objective hand strength & relative deal luck for every player on this round
+    const dealMap = {};
+    let powerSum = 0;
+    state.players.forEach(p => {
+      const ev = evaluateHandStrength(state.hands[p.id], state.trumpSuit, state.players.length);
+      dealMap[p.id] = ev;
+      powerSum += ev.power;
+    });
+    const avgPower = state.players.length ? (powerSum / state.players.length) : 0;
+    state.roundDealStrength = {};
+    state.players.forEach(p => {
+      const ev = dealMap[p.id];
+      state.roundDealStrength[p.id] = {
+        ...ev,
+        luck: Math.round((ev.power - avgPower) * 100) / 100
+      };
+    });
+
     state.trick = [];
     state.roundPlayedCards = [];
     state.trickResolving = false;
@@ -5470,6 +5691,7 @@
     state.lastTrickWinner = -1;
     state.lastCompletedTrick = null;
     state.lastBidEvent = null;
+    state.bidVerdict = null;
     state.phase = 'bid';
     state.turnSeat = state.roundStarter;
     state.banner = `Contrats — à ${state.players[state.turnSeat].name} d’annoncer`;
@@ -5502,7 +5724,17 @@
       state.phase = 'play';
       state.turnSeat = state.roundStarter;
       const total = state.players.reduce((a, p) => a + p.bid, 0);
-      state.banner = `Total demandé : ${total} pour ${state.cardsPerRound} pli${state.cardsPerRound > 1 ? 's' : ''} • ${state.players[state.turnSeat].name} entame`;
+      const diff = total - state.cardsPerRound;
+      const vMode = diff > 0 ? 'arrache' : 'laisse';
+      state.bidVerdict = {
+        id: state.bidSeq,
+        total,
+        available: state.cardsPerRound,
+        diff,
+        mode: vMode
+      };
+      const tag = vMode === 'arrache' ? '🔥 On se les arrache !' : '🕊️ On se les laisse !';
+      state.banner = `${tag} (${total}/${state.cardsPerRound}) • ${state.players[state.turnSeat].name} entame`;
     } else {
       state.turnSeat = (seat + 1) % state.players.length;
       state.banner = `${state.players[seat].name} demande ${val} • À ${state.players[state.turnSeat].name}`;
@@ -5831,7 +6063,15 @@
         });
       }
 
-      return { id: p.id, name: p.name, seat: seatIdx, bid: p.bid, tricks: p.tricks, delta, total: p.score, exact, streak: p.streak, rankDelta: 0 };
+      const ds = (state.roundDealStrength && state.roundDealStrength[p.id]) || null;
+      return {
+        id: p.id, name: p.name, seat: seatIdx, bid: p.bid, tricks: p.tricks,
+        delta, total: p.score, exact, streak: p.streak, rankDelta: 0,
+        handPower: ds ? ds.power : null,
+        handLuck: ds ? ds.luck : null,
+        trumpsDealt: ds ? ds.trumps : null,
+        acesDealt: ds ? ds.aces : null
+      };
     });
 
     // Compute updated standings & exact rankDelta for every player
@@ -5932,7 +6172,11 @@
           starterSeat: h.starterSeat,
           rows: h.rows.map(r => ({
             id: r.id, name: r.name, seat: r.seat, bid: r.bid, tricks: r.tricks,
-            delta: r.delta, total: r.total, exact: !!r.exact
+            delta: r.delta, total: r.total, exact: !!r.exact,
+            handPower: r.handPower ?? null,
+            handLuck: r.handLuck ?? null,
+            trumpsDealt: r.trumpsDealt ?? null,
+            acesDealt: r.acesDealt ?? null
           }))
         })),
         cutEvents: state.cutEvents.slice(),
@@ -5969,6 +6213,8 @@
     state.trumpSuit = null;
     state.completedMatch = null;
     state.lastCompletedTrick = null;
+    state.bidVerdict = null;
+    state.roundDealStrength = {};
     state.specialEvent = null;
     state.feedEvents = [];
     state.lastDuelAlertRound = -99;
@@ -6603,6 +6849,8 @@
   let lastBidSeenId = 0;
   let activeBidBubble = null; // { id, seat, bid, expiresAt, animated }
   let bidBubbleTimer = null;
+  let lastBidVerdictId = 0;
+  let bidVerdictTimer = null;
   let lastSeenChatId = 0;
   let hasSyncedChat = false;
   let unreadChatCount = 0;
@@ -6639,6 +6887,10 @@
     lastBidSeenId = 0;
     activeBidBubble = null;
     clearTimeout(bidBubbleTimer);
+    lastBidVerdictId = 0;
+    clearTimeout(bidVerdictTimer);
+    if ($('bid-verdict-splash')) $('bid-verdict-splash').className = 'bid-verdict-splash';
+    if ($('bid-verdict-pill')) $('bid-verdict-pill').className = 'bid-verdict-pill';
     lastSeenChatId = 0;
     hasSyncedChat = false;
     unreadChatCount = 0;
@@ -6896,57 +7148,131 @@
 
   function courtArtSVG(card) {
     const s = card.s;
-    const gold = '#cfa032';
-    const goldHi = '#f3d06b';
-    const goldDark = '#946a12';
-    let half = '';
+    const gold = '#d8a62e';
+    const goldHi = '#fae078';
+    const goldDark = '#7d5509';
+    const ink = '#241a14';
+    const skin = '#f7d5b2';
+    const skinShadow = '#e6b88d';
 
+    // Crisp illustrated upright portraits (immediately recognizable King, Queen, Jack!)
+    let portrait = '';
     if (card.r === 13) {
-      // Roi : Royal crown + scepter/blade + regal collar
-      half = `
-        <path d="M35 37L38 25L45 31L50 22L55 31L62 25L65 37Z" fill="${gold}" stroke="${goldDark}" stroke-width="1.1" stroke-linejoin="round"/>
-        <rect x="35" y="37" width="30" height="4.2" rx="1.5" fill="${goldHi}" stroke="${goldDark}" stroke-width="0.9"/>
-        <circle cx="50" cy="21" r="2.1" fill="${goldHi}" stroke="${goldDark}" stroke-width="0.8"/>
-        <circle cx="38" cy="24.5" r="1.5" fill="currentColor"/>
-        <circle cx="62" cy="24.5" r="1.5" fill="currentColor"/>
-        <path d="M31 66C32 51 39 44 50 44C61 44 68 51 69 66Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.3"/>
-        <path d="M40 46L50 61L60 46" fill="none" stroke="${gold}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M27 59L33 43M27 48L34 50" stroke="${goldDark}" stroke-width="1.5" stroke-linecap="round"/>
-        ${pipAt(s, 50, 56, 0.56, 0)}
+      // ROI : Bearded King with golden crown, royal velvet cloak, ermine collar & golden scepter
+      portrait = `
+        <!-- Back royal cloak -->
+        <path d="M21 124 C22 92 31 76 50 76 C69 76 78 92 79 124 Z" fill="currentColor" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- White ermine royal collar -->
+        <path d="M31 82 C36 73 43 71 50 71 C57 71 64 73 69 82 L64 94 C58 89 42 89 36 94 Z" fill="#fffdf7" stroke="${goldDark}" stroke-width="1.3"/>
+        <circle cx="39" cy="82" r="1.2" fill="${ink}"/><circle cx="50" cy="80" r="1.2" fill="${ink}"/><circle cx="61" cy="82" r="1.2" fill="${ink}"/>
+        <!-- Gold shoulder chain -->
+        <path d="M34 94 Q50 105 66 94" fill="none" stroke="${goldHi}" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Golden scepter held upright on the right -->
+        <line x1="74" y1="53" x2="71" y2="119" stroke="${goldDark}" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="74" y1="53" x2="71" y2="119" stroke="${goldHi}" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="74.5" cy="49" r="4.6" fill="${goldHi}" stroke="${goldDark}" stroke-width="1.2"/>
+        <path d="M74.5 41 V45 M72.2 43 H76.8" stroke="${goldDark}" stroke-width="1.3" stroke-linecap="round"/>
+        <!-- Hair behind head -->
+        <path d="M32 49 C30 62 34 72 39 74 L61 74 C66 72 70 62 68 49 Z" fill="#5b3a22" stroke="${ink}" stroke-width="1.3"/>
+        <!-- Face -->
+        <ellipse cx="50" cy="55" rx="14.5" ry="16" fill="${skin}" stroke="${ink}" stroke-width="1.5"/>
+        <!-- Eyes & noble brows -->
+        <path d="M40.5 50.5 Q44 48.5 47 50.5" fill="none" stroke="#4a2e19" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M53 50.5 Q56 48.5 59.5 50.5" fill="none" stroke="#4a2e19" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="44" cy="54" r="1.7" fill="${ink}"/>
+        <circle cx="56" cy="54" r="1.7" fill="${ink}"/>
+        <path d="M50 53.5 L49 58.2 L51.2 58.2" fill="none" stroke="${skinShadow}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Full royal beard & mustache -->
+        <path d="M35.5 57 C36 69 42 77 50 78 C58 77 64 69 64.5 57 C61 62 56 64 50 64 C44 64 39 62 35.5 57 Z" fill="#5b3a22" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M41.5 62.5 Q46 59.5 50 62.5 Q54 59.5 58.5 62.5 Q54 65.5 50 64 Q46 65.5 41.5 62.5 Z" fill="#6e472a" stroke="${ink}" stroke-width="1"/>
+        <!-- Royal Crown -->
+        <path d="M34 42 L31 27 L41 34 L50 22 L59 34 L69 27 L66 42 Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="1.5" stroke-linejoin="round"/>
+        <rect x="33.5" y="40.5" width="33" height="5" rx="2" fill="${gold}" stroke="${goldDark}" stroke-width="1.2"/>
+        <circle cx="50" cy="21" r="2.6" fill="${goldHi}" stroke="${goldDark}" stroke-width="1.1"/>
+        <circle cx="31" cy="26.5" r="2.1" fill="currentColor" stroke="${goldDark}" stroke-width="0.9"/>
+        <circle cx="69" cy="26.5" r="2.1" fill="currentColor" stroke="${goldDark}" stroke-width="0.9"/>
+        <circle cx="50" cy="43" r="1.9" fill="currentColor"/>
+        <!-- Chest Suit Medallion -->
+        <circle cx="50" cy="110" r="10.5" fill="#fffdf7" stroke="${gold}" stroke-width="1.6"/>
+        ${pipAt(s, 50, 110, 0.7, 0)}
       `;
     } else if (card.r === 12) {
-      // Dame : Diadem tiara + fleur-de-lis/rose + regal cape
-      half = `
-        <path d="M36 38C38 29 42 25 45 32C47 26 49 23 50 21C51 23 53 26 55 32C58 25 62 29 64 38Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="1.05" stroke-linejoin="round"/>
-        <path d="M36 38Q50 42 64 38" fill="none" stroke="${goldDark}" stroke-width="1.3"/>
-        <circle cx="50" cy="31" r="2" fill="currentColor"/>
-        <path d="M32 66C34 50 41 44 50 44C59 44 66 50 68 66Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.25"/>
-        <path d="M39 51Q50 45 61 51" fill="none" stroke="${gold}" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="69" cy="48" r="3.4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1"/>
-        <circle cx="69" cy="48" r="1.4" fill="${goldHi}"/>
-        ${pipAt(s, 50, 56, 0.56, 0)}
+      // DAME : Graceful Queen with golden tiara, flowing wavy hair, regal gown, pearl necklace & rose
+      portrait = `
+        <!-- Flowing wavy royal hair (back layer) -->
+        <path d="M32 45 C25 60 26 80 33 88 L67 88 C74 80 75 60 68 45 C65 34 35 34 32 45 Z" fill="#8b4e24" stroke="${ink}" stroke-width="1.5"/>
+        <!-- Regal velvet gown & puffed shoulders -->
+        <path d="M22 124 C23 96 31 80 41 77 L50 82 L59 77 C69 80 77 96 78 124 Z" fill="currentColor" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- White lace neckline & pearl necklace -->
+        <path d="M39 78 Q50 91 61 78 L58 74 Q50 80 42 74 Z" fill="#fffdf7" stroke="${gold}" stroke-width="1.1"/>
+        <circle cx="43.5" cy="80.5" r="1.5" fill="#fff" stroke="${goldDark}" stroke-width="0.6"/>
+        <circle cx="47.8" cy="82.5" r="1.5" fill="#fff" stroke="${goldDark}" stroke-width="0.6"/>
+        <circle cx="52.2" cy="82.5" r="1.5" fill="#fff" stroke="${goldDark}" stroke-width="0.6"/>
+        <circle cx="56.5" cy="80.5" r="1.5" fill="#fff" stroke="${goldDark}" stroke-width="0.6"/>
+        <!-- Neck -->
+        <rect x="46" y="68" width="8" height="9" rx="3" fill="${skin}"/>
+        <!-- Face -->
+        <ellipse cx="50" cy="54" rx="13.5" ry="15" fill="#fae1c8" stroke="${ink}" stroke-width="1.5"/>
+        <!-- Hair bangs framing face -->
+        <path d="M36 51 C37 40 44 37 50 40 C56 37 63 40 64 51 C61 45 55 43 50 44 C45 43 39 45 36 51 Z" fill="#8b4e24" stroke="${ink}" stroke-width="1.2"/>
+        <!-- Eyes, rosy cheeks & smile -->
+        <circle cx="44.5" cy="53.5" r="1.6" fill="${ink}"/>
+        <circle cx="55.5" cy="53.5" r="1.6" fill="${ink}"/>
+        <path d="M41.5 51.5 Q44.5 49.5 47 51.2 M53 51.2 Q55.5 49.5 58.5 51.5" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>
+        <ellipse cx="41.5" cy="58.5" rx="2.6" ry="1.6" fill="#f298a0" opacity="0.65"/>
+        <ellipse cx="58.5" cy="58.5" rx="2.6" ry="1.6" fill="#f298a0" opacity="0.65"/>
+        <path d="M46.5 62 Q50 65.2 53.5 62" fill="none" stroke="#c04754" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Golden Tiara / Diadem -->
+        <path d="M35 42 C37 31 41 27 45 34 C47 26 49 23 50 21 C51 23 53 26 55 34 C59 27 63 31 65 42 Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M35 42 Q50 45.5 65 42" fill="none" stroke="${goldDark}" stroke-width="1.6"/>
+        <circle cx="50" cy="34" r="2.2" fill="currentColor" stroke="${goldDark}" stroke-width="0.8"/>
+        <circle cx="50" cy="21" r="2" fill="#fffdf7" stroke="${goldDark}" stroke-width="0.9"/>
+        <!-- Rose held on the right -->
+        <path d="M72 95 Q74 84 73 75" fill="none" stroke="#1d7a42" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="69.5" cy="86" rx="3.2" ry="1.7" transform="rotate(-25 69.5 86)" fill="#229954"/>
+        <circle cx="73" cy="72" r="5" fill="#e11d48" stroke="#881337" stroke-width="1.1"/>
+        <path d="M70.5 71 Q73 69 75.5 71 Q73 74.5 70.5 72" fill="none" stroke="#fda4af" stroke-width="1.1"/>
+        <!-- Chest Suit Medallion -->
+        <circle cx="50" cy="109" r="10.5" fill="#fffdf7" stroke="${gold}" stroke-width="1.6"/>
+        ${pipAt(s, 50, 109, 0.7, 0)}
       `;
     } else {
-      // Valet : Feathered noble cap + halberd & shield chevron
-      half = `
-        <path d="M35 39C38 29 45 26 57 28C63 29 66 33 65 39Z" fill="currentColor" fill-opacity="0.82" stroke="${goldDark}" stroke-width="1"/>
-        <path d="M56 27C62 21 69 22 71 27C66 26 62 28 59 31Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="0.9"/>
-        <rect x="35" y="37.5" width="30" height="3.2" rx="1.4" fill="${gold}"/>
-        <path d="M32 66C33 52 40 45 50 45C60 45 67 52 68 66Z" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.25"/>
-        <path d="M37 64L50 48L63 64" fill="none" stroke="${gold}" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M29 63V42M29 45L34 49L29 52" fill="${gold}" stroke="${goldDark}" stroke-width="1.1"/>
-        ${pipAt(s, 50, 57, 0.52, 0)}
+      // VALET : Dashing Jack / Knight with feathered beret cap, noble doublet, baldric & steel halberd
+      portrait = `
+        <!-- Steel & gold halberd held upright on the right -->
+        <line x1="74" y1="30" x2="72" y2="120" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+        <path d="M74 26 L79 38 L74 44 L69 38 Z" fill="#cbd5e1" stroke="${ink}" stroke-width="1.2"/>
+        <path d="M74 37 C81 39 81 51 73 53 L73 43 Z" fill="#e2e8f0" stroke="${ink}" stroke-width="1.2"/>
+        <!-- Noble doublet / tunic -->
+        <path d="M22 124 C24 94 32 78 50 78 C68 78 76 94 78 124 Z" fill="currentColor" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- White pleated noble collar -->
+        <path d="M38 79 L44 88 L50 82 L56 88 L62 79 Z" fill="#fffdf7" stroke="${goldDark}" stroke-width="1.1" stroke-linejoin="round"/>
+        <!-- Diagonal gold baldric sash -->
+        <path d="M31 85 L67 123 L60 124 L27 92 Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="1"/>
+        <!-- Neck & youthful face -->
+        <rect x="46" y="69" width="8" height="10" rx="3" fill="${skin}"/>
+        <path d="M34 49 C33 59 35 64 38 66 L62 66 C65 64 67 59 66 49 Z" fill="#4f3320"/>
+        <ellipse cx="50" cy="56" rx="13.5" ry="15" fill="${skin}" stroke="${ink}" stroke-width="1.5"/>
+        <!-- Eyes & confident smirk -->
+        <path d="M41.5 51.5 Q44.5 50 47 51.5 M53 51.5 Q55.5 50 58.5 51.5" fill="none" stroke="#4a2e19" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="44.5" cy="55" r="1.65" fill="${ink}"/>
+        <circle cx="55.5" cy="55" r="1.65" fill="${ink}"/>
+        <path d="M46.5 63.5 Q51 66 55 62.5" fill="none" stroke="#8a4b32" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Sweeping golden ostrich plume feather -->
+        <path d="M55 32 C62 21 75 20 79 27 C72 26 65 29 59 37 Z" fill="${goldHi}" stroke="${goldDark}" stroke-width="1.3" stroke-linejoin="round"/>
+        <!-- Feathered Royal Cap / Beret -->
+        <path d="M32 45 C31 32 41 25 56 27 C64 28 69 34 67 44 Z" fill="currentColor" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M33 43 Q50 47.5 67 43 L66 47.5 Q50 51.5 34 47.5 Z" fill="${gold}" stroke="${goldDark}" stroke-width="1.1"/>
+        <!-- Chest Suit Medallion -->
+        <circle cx="50" cy="110" r="10.5" fill="#fffdf7" stroke="${gold}" stroke-width="1.6"/>
+        ${pipAt(s, 50, 110, 0.7, 0)}
       `;
     }
 
     return `
-      <rect x="23" y="15" width="54" height="116" rx="5.5" fill="rgba(207,160,50,0.08)" stroke="${gold}" stroke-width="1.35"/>
-      <rect x="26" y="18" width="48" height="110" rx="3.5" fill="none" stroke="${gold}" stroke-opacity="0.38" stroke-width="0.8"/>
-      <g>${half}</g>
-      <g transform="rotate(180 50 73)">${half}</g>
-      <line x1="25" y1="73" x2="75" y2="73" stroke="${gold}" stroke-width="1.15" stroke-opacity="0.72"/>
-      <polygon points="50,68 55,73 50,78 45,73" fill="#fffdf6" stroke="${goldDark}" stroke-width="1.1"/>
-      <circle cx="50" cy="73" r="1.7" fill="currentColor"/>
+      <rect x="17" y="16" width="66" height="114" rx="8" fill="#fdf8ec" stroke="${gold}" stroke-width="1.5"/>
+      <rect x="20" y="19" width="60" height="108" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.35" stroke-width="0.9"/>
+      <g>${portrait}</g>
     `;
   }
 
@@ -7209,7 +7535,9 @@
     } else {
       const diff = sumBids - v.cardsPerRound;
       const diffTag = bidsMade === N
-        ? `<span style="color:${diff > 0 ? '#fca5a5' : '#93c5fd'};">(${diff > 0 ? '+' + diff : diff})</span>`
+        ? (diff > 0
+          ? `<span style="color:#fdba74;font-weight:900;">🔥 On se les arrache (+${diff})</span>`
+          : `<span style="color:#7dd3fc;font-weight:900;">🕊️ On se les laisse (${diff})</span>`)
         : `<span style="opacity:.65;">(${bidsMade}/${N})</span>`;
       sumBox.innerHTML = `<span>Total demandé</span><span><strong>${sumBids}</strong> / ${v.cardsPerRound} ${diffTag}</span>`;
     }
@@ -7754,6 +8082,39 @@
       banner.textContent = v.banner;
     }
 
+    // Bid Verdict splash ("ON SE LES ARRACHE !" vs "ON SE LES LAISSE !") + persistent tactical pill
+    const bvPill = $('bid-verdict-pill');
+    if (v.phase === 'play' && v.bidVerdict) {
+      const bv = v.bidVerdict;
+      const isArr = bv.mode === 'arrache';
+      if (bvPill) {
+        bvPill.className = `bid-verdict-pill show mode-${bv.mode}`;
+        bvPill.textContent = isArr
+          ? `🔥 On se les arrache ! (${bv.total}/${bv.available})`
+          : `🕊️ On se les laisse ! (${bv.total}/${bv.available})`;
+      }
+      if (bv.id && bv.id !== lastBidVerdictId) {
+        lastBidVerdictId = bv.id;
+        const sp = $('bid-verdict-splash');
+        if (sp) {
+          $('bv-title').textContent = isArr ? '🔥 ON SE LES ARRACHE !' : '🕊️ ON SE LES LAISSE !';
+          const diffTxt = bv.diff > 0 ? `+${bv.diff}` : `${bv.diff}`;
+          $('bv-counts').textContent = `${bv.total} pli${bv.total > 1 ? 's' : ''} demandé${bv.total > 1 ? 's' : ''} pour ${bv.available} disponible${bv.available > 1 ? 's' : ''} (${diffTxt})`;
+          $('bv-tip').textContent = isArr
+            ? '⚔️ Il n’y en aura pas pour tout le monde — battez-vous pour vos plis !'
+            : '🛡️ Trop de plis libres — évitez de vous faire piéger avec un pli en trop !';
+          sp.className = `bid-verdict-splash mode-${bv.mode}`;
+          void sp.offsetWidth;
+          sp.classList.add('show');
+          playSound('streak');
+          clearTimeout(bidVerdictTimer);
+          bidVerdictTimer = setTimeout(() => { sp.classList.remove('show'); }, 3100);
+        }
+      }
+    } else if (bvPill) {
+      bvPill.className = 'bid-verdict-pill';
+    }
+
     const leadPill = $('lead-suit-pill');
     if (v.phase === 'play' && v.trick.length > 0 && !v.trickResolving) {
       const ls = SUIT_META[v.trick[0].card.s];
@@ -7941,37 +8302,110 @@
       closeModal('modal-round');
     }
 
-    // Game over modal with L'Équipe /10 notes, MVP & awards!
+    // Game over modal with luck-adjusted /10 notes, deep per-player analysis & relevant awards!
     if (v.phase === 'gameOver') {
-      const mNotes = v.completedMatch ? computeMatchNotes(v.completedMatch) : { byId: {}, mvpId: null };
-      let html = `<table class="score-table"><thead><tr><th>Pos.</th><th>Joueur</th><th>Contrats</th><th>Note</th><th>Score</th></tr></thead><tbody>`;
+      const mNotes = v.completedMatch ? computeMatchNotes(v.completedMatch) : { byId: {}, details: {}, mvpId: null };
+      let html = `<table class="score-table"><thead><tr><th>Pos.</th><th>Joueur</th><th>Contrats</th><th>Tirage</th><th>Note /10</th><th>Score</th></tr></thead><tbody>`;
       standings.forEach(p => {
+        const d = mNotes.details[p.id] || {};
         const pct = v.roundList.length ? Math.round((p.exactCount / v.roundList.length) * 100) : 0;
         const n10 = mNotes.byId[p.id];
         const isMvp = mNotes.mvpId === p.id;
         const nCls = isMvp ? 'mvp' : (n10 >= 7.5 ? 'great' : (n10 <= 4.5 ? 'low' : ''));
         const noteHtml = n10 !== undefined ? `<span class="note10-chip ${nCls}">${isMvp ? '⭐ ' : ''}${n10.toFixed(1)}</span>` : '—';
-        html += `<tr><td>${rankIcon(p.rank)} ${formatRank(p.rank)}</td><td><strong>${escapeHtml(p.name)}</strong>${isMvp ? ' <span class="badge badge-gold" style="font-size:9.5px;padding:1px 5px;">MVP</span>' : ''}</td><td style="font-size:12px;">${p.exactCount}/${v.roundList.length} (${pct}%)</td><td>${noteHtml}</td><td class="${p.score >= 0 ? 'delta-pos' : 'delta-neg'}">${p.score} pts</td></tr>`;
+        let luckHtml = '<span style="opacity:.6;">—</span>';
+        if (d.luckPct !== null && d.luckPct !== undefined) {
+          const sign = d.luckPct > 0 ? '+' : '';
+          const lCol = d.luckPct <= -6 ? '#93c5fd' : (d.luckPct >= 6 ? '#fde68a' : 'rgba(248,245,236,0.78)');
+          const lIco = d.luckPct <= -6 ? '🌧️' : (d.luckPct >= 6 ? '🍀' : '⚖️');
+          luckHtml = `<span style="color:${lCol};font-size:11.5px;font-weight:850;">${lIco} ${sign}${d.luckPct}%</span>`;
+        }
+        html += `<tr>
+          <td>${rankIcon(p.rank)} ${formatRank(p.rank)}</td>
+          <td><strong>${escapeHtml(p.name)}</strong>${isMvp ? ' <span class="badge badge-gold" style="font-size:9.5px;padding:1px 5px;">MVP</span>' : ''}</td>
+          <td style="font-size:12px;">${p.exactCount}/${v.roundList.length} (${pct}%)</td>
+          <td>${luckHtml}</td>
+          <td>${noteHtml}</td>
+          <td class="${p.score >= 0 ? 'delta-pos' : 'delta-neg'}">${p.score} pts</td>
+        </tr>`;
       });
       html += `</tbody></table>`;
       $('gameover-body').innerHTML = html;
 
+      // Deep, coherent per-player breakdown cards (luck, accuracy, MAE, merit bonus, key rounds)
+      const bkEl = $('gameover-breakdown');
+      if (bkEl) {
+        bkEl.innerHTML = standings.map(p => {
+          const d = mNotes.details[p.id] || {};
+          const n10 = mNotes.byId[p.id];
+          const isMvp = mNotes.mvpId === p.id;
+          const tags = [];
+          if (d.mae !== undefined) {
+            tags.push(`<span class="go-metric-tag ${d.mae <= 0.45 ? 'good' : (d.mae >= 0.9 ? 'warn' : '')}">📏 Écart moy. ${d.mae.toFixed(2)}</span>`);
+          }
+          if (d.luckPct !== null && d.luckPct !== undefined) {
+            const lCls = d.luckPct <= -6 ? 'luck-bad' : (d.luckPct >= 6 ? 'luck-good' : '');
+            tags.push(`<span class="go-metric-tag ${lCls}">${d.luckLabel} (${d.luckPct > 0 ? '+' : ''}${d.luckPct}%)</span>`);
+          }
+          if (d.meritBonus && Math.abs(d.meritBonus) >= 0.1) {
+            const mSign = d.meritBonus > 0 ? '+' : '';
+            tags.push(`<span class="go-metric-tag ${d.meritBonus > 0 ? 'good' : 'warn'}">${d.meritBonus > 0 ? '🛡️ Bonus mérite' : '⚖️ Ajust. tirage'} ${mSign}${d.meritBonus.toFixed(1)}</span>`);
+          }
+          if (d.weakHands >= 2 && d.weakAcc !== null) {
+            tags.push(`<span class="go-metric-tag ${d.weakAcc >= 60 ? 'good' : ''}">🌧️ Mains faibles : ${d.weakAcc}%</span>`);
+          }
+          if (d.keyRounds >= 2 && d.keyAcc !== null) {
+            tags.push(`<span class="go-metric-tag">🏔️ Grosses manches : ${d.keyAcc}%</span>`);
+          }
+          if (d.acesTotal !== null && d.trumpsTotal !== null) {
+            tags.push(`<span class="go-metric-tag">🃏 ${d.acesTotal} As • ${d.trumpsTotal} Atouts</span>`);
+          }
+          if (p.coupes >= 1) {
+            tags.push(`<span class="go-metric-tag">✂️ ${p.coupes} coupe${p.coupes > 1 ? 's' : ''}${p.surcoupes ? ` (${p.surcoupes} surc.)` : ''}</span>`);
+          }
+          return `
+            <div class="go-pcard ${isMvp ? 'is-mvp' : ''}">
+              <div class="go-pcard-head">
+                <span class="go-pcard-name">${rankIcon(p.rank)} ${escapeHtml(p.name)}</span>
+                <span class="note10-chip ${isMvp ? 'mvp' : (n10 >= 7.5 ? 'great' : (n10 <= 4.5 ? 'low' : ''))}">${n10 !== undefined ? n10.toFixed(1) + '/10' : '—'}</span>
+              </div>
+              <div class="go-pcard-verdict">${escapeHtml(d.verdict || '')}</div>
+              <div class="go-pcard-metrics">${tags.join('')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
       const mvpPlayer = mNotes.mvpId ? v.players.find(p => p.id === mNotes.mvpId) : null;
+      const unluckyHero = v.players
+        .filter(p => mNotes.details[p.id] && mNotes.details[p.id].luckPct !== null && mNotes.details[p.id].luckPct <= -6)
+        .sort((a, b) => (mNotes.byId[b.id] || 0) - (mNotes.byId[a.id] || 0))[0];
+      const bestProno = v.players
+        .slice()
+        .sort((a, b) => {
+          const da = mNotes.details[a.id] || { exactPct: 0, mae: 9 };
+          const db = mNotes.details[b.id] || { exactPct: 0, mae: 9 };
+          return (db.exactPct - da.exactPct) || (da.mae - db.mae);
+        })[0];
       const bestStreakP = v.players.slice().sort((a, b) => b.bestStreak - a.bestStreak)[0];
-      const bestCoupeP = v.players.slice().sort((a, b) => b.coupes - a.coupes)[0];
-      const bestExactP = v.players.slice().sort((a, b) => b.exactCount - a.exactCount)[0];
+      const bestCoupeP = v.players.slice().sort((a, b) => (b.coupes + b.surcoupes * 2) - (a.coupes + a.surcoupes * 2))[0];
       const awards = [];
       if (mvpPlayer) {
-        awards.push(`<div class="award-card" style="border-color:var(--gold);"><div class="award-title">⭐ MVP du match</div><div class="award-winner">${escapeHtml(mvpPlayer.name)}</div><div class="award-stat">Note ${mNotes.byId[mvpPlayer.id].toFixed(1)} / 10</div></div>`);
+        const md = mNotes.details[mvpPlayer.id] || {};
+        awards.push(`<div class="award-card" style="border-color:var(--gold);"><div class="award-title">⭐ MVP du match</div><div class="award-winner">${escapeHtml(mvpPlayer.name)}</div><div class="award-stat">Note ${mNotes.byId[mvpPlayer.id].toFixed(1)}/10${md.meritBonus > 0.15 ? ` (dont +${md.meritBonus.toFixed(1)} mérite)` : ''}</div></div>`);
       }
-      if (bestStreakP && bestStreakP.bestStreak >= 2) {
-        awards.push(`<div class="award-card"><div class="award-title">🔥 Roi de la série</div><div class="award-winner">${escapeHtml(bestStreakP.name)}</div><div class="award-stat">${bestStreakP.bestStreak} d’affilée</div></div>`);
+      if (unluckyHero) {
+        const ud = mNotes.details[unluckyHero.id];
+        awards.push(`<div class="award-card" style="border-color:rgba(96,165,250,0.6);"><div class="award-title">🌧️ Héros malgré le tirage</div><div class="award-winner">${escapeHtml(unluckyHero.name)}</div><div class="award-stat">Tirage ${ud.luckPct}% • Note ${mNotes.byId[unluckyHero.id].toFixed(1)}/10</div></div>`);
       }
-      if (bestCoupeP && bestCoupeP.coupes >= 1) {
-        awards.push(`<div class="award-card"><div class="award-title">✂️ Maître coupeur</div><div class="award-winner">${escapeHtml(bestCoupeP.name)}</div><div class="award-stat">${bestCoupeP.coupes} coupe${bestCoupeP.coupes > 1 ? 's' : ''}</div></div>`);
+      if (bestProno && bestProno.exactCount >= 1) {
+        const bd = mNotes.details[bestProno.id] || {};
+        awards.push(`<div class="award-card"><div class="award-title">🎯 Meilleur pronostiqueur</div><div class="award-winner">${escapeHtml(bestProno.name)}</div><div class="award-stat">${bestProno.exactCount}/${v.roundList.length} • écart ${bd.mae !== undefined ? bd.mae.toFixed(2) : '—'}</div></div>`);
       }
-      if (bestExactP && bestExactP.exactCount >= 1) {
-        awards.push(`<div class="award-card"><div class="award-title">🎯 Sniper</div><div class="award-winner">${escapeHtml(bestExactP.name)}</div><div class="award-stat">${bestExactP.exactCount} contrat${bestExactP.exactCount > 1 ? 's' : ''} exacts</div></div>`);
+      if (bestStreakP && bestStreakP.bestStreak >= 3) {
+        awards.push(`<div class="award-card"><div class="award-title">🔥 Roi de la série</div><div class="award-winner">${escapeHtml(bestStreakP.name)}</div><div class="award-stat">${bestStreakP.bestStreak} victoires d’affilée</div></div>`);
+      } else if (bestCoupeP && bestCoupeP.coupes >= 1) {
+        awards.push(`<div class="award-card"><div class="award-title">✂️ Impact tactique</div><div class="award-winner">${escapeHtml(bestCoupeP.name)}</div><div class="award-stat">${bestCoupeP.coupes} coupe${bestCoupeP.coupes > 1 ? 's' : ''}${bestCoupeP.surcoupes ? ` • ${bestCoupeP.surcoupes} surc.` : ''}</div></div>`);
       }
       $('gameover-awards').innerHTML = awards.join('');
 
@@ -8221,35 +8655,172 @@
     return { cls: '', label: 'Espoir' };
   }
 
-  // L'Équipe-style match rating (/10) + MVP of a single match
+  // Luck-adjusted match rating (/10) + transparent per-player breakdown + MVP
   function computeMatchNotes(matchObj) {
     const players = (matchObj && matchObj.players) || [];
-    const roundsCount = ((matchObj && matchObj.rounds) || []).length || 1;
-    if (!players.length) return { byId: {}, mvpId: null };
+    const rounds = (matchObj && matchObj.rounds) || [];
+    const roundsCount = rounds.length || 1;
+    if (!players.length) return { byId: {}, details: {}, mvpId: null };
     const avgTableScore = players.reduce((a, p) => a + (p.finalScore || 0), 0) / players.length;
-    const maxRank = Math.max(...players.map(p => p.rank || 1));
+
+    // Aggregate per-round objective metrics (errors, bias, hand strength / luck, key rounds, anti-tilt)
+    const agg = {};
+    players.forEach(p => {
+      agg[p.id] = {
+        rounds: 0, exact: 0, absErrSum: 0, biasSum: 0, bigCrashes: 0,
+        powerSum: 0, luckSum: 0, luckRounds: 0,
+        trumpsTotal: 0, acesTotal: 0, hasCardData: false,
+        weakHands: 0, weakExact: 0, strongHands: 0, strongExact: 0,
+        keyRounds: 0, keyExact: 0, ambitiousExact: 0,
+        antiTiltOpp: 0, antiTiltOk: 0, prevExact: null
+      };
+    });
+
+    rounds.forEach(r => {
+      const cCount = r.cardsCount || 1;
+      (r.rows || []).forEach(row => {
+        const a = agg[row.id];
+        if (!a) return;
+        const absErr = Math.abs((row.tricks || 0) - (row.bid || 0));
+        a.rounds += 1;
+        if (row.exact) a.exact += 1;
+        a.absErrSum += absErr;
+        a.biasSum += ((row.bid || 0) - (row.tricks || 0));
+        if (absErr >= 2) a.bigCrashes += 1;
+        if (a.prevExact === false) {
+          a.antiTiltOpp += 1;
+          if (row.exact) a.antiTiltOk += 1;
+        }
+        a.prevExact = !!row.exact;
+
+        if (cCount >= 4) {
+          a.keyRounds += 1;
+          if (row.exact) a.keyExact += 1;
+        }
+        if (row.exact && (row.bid >= 3 || (row.bid === 0 && cCount >= 3))) {
+          a.ambitiousExact += 1;
+        }
+        if (typeof row.handPower === 'number' && typeof row.handLuck === 'number') {
+          a.hasCardData = true;
+          a.powerSum += row.handPower;
+          a.luckSum += row.handLuck;
+          a.luckRounds += 1;
+          a.trumpsTotal += (row.trumpsDealt || 0);
+          a.acesTotal += (row.acesDealt || 0);
+          if (row.handLuck <= -0.22) {
+            a.weakHands += 1;
+            if (row.exact) a.weakExact += 1;
+          } else if (row.handLuck >= 0.22) {
+            a.strongHands += 1;
+            if (row.exact) a.strongExact += 1;
+          }
+        }
+      });
+    });
+
+    const totalAvgPower = Object.values(agg).reduce((s, a) => s + a.powerSum, 0) / Math.max(1, players.length);
     const byId = {};
+    const details = {};
     let bestId = null;
     let bestVal = -1;
 
     players.forEach(p => {
-      const exactPct = ((p.exactCount || 0) / roundsCount) * 100;
-      let note = 5.0;
-      note += (exactPct - 50) * 0.045;
-      if (p.rank === 1) note += 1.15;
-      else if (p.rank === 2) note += 0.45;
-      else if (players.length >= 3 && p.rank === maxRank) note -= 0.65;
-      note += clampNum(((p.finalScore || 0) - avgTableScore) * 0.08, -1.2, 1.4);
-      note += Math.min(0.7, (p.bestStreak || 0) * 0.14);
-      note += Math.min(0.5, (p.coupes || 0) * 0.12 + (p.surcoupes || 0) * 0.25);
-      note = Math.round(clampNum(note, 1.5, 10.0) * 10) / 10;
+      const a = agg[p.id] || {};
+      const rN = a.rounds || roundsCount;
+      const exactCount = a.rounds ? a.exact : (p.exactCount || 0);
+      const exactRate = exactCount / Math.max(1, rN);
+      const exactPct = Math.round(exactRate * 100);
+      const mae = a.rounds ? (a.absErrSum / a.rounds) : Math.max(0, 1 - exactRate);
+      const bias = a.rounds ? (a.biasSum / a.rounds) : 0;
+      const keyAcc = a.keyRounds ? Math.round((a.keyExact / a.keyRounds) * 100) : null;
+      const weakAcc = a.weakHands ? Math.round((a.weakExact / a.weakHands) * 100) : null;
+
+      // Objective Deal Luck Index (% vs table average hand power)
+      let luckPct = null;
+      let luckLabel = '⚖️ Tirage équilibré';
+      let meritBonus = 0;
+      if (a.hasCardData && totalAvgPower > 0.2) {
+        luckPct = Math.round(((a.powerSum - totalAvgPower) / totalAvgPower) * 100);
+        if (luckPct >= 14) luckLabel = '🍀 Tirage royal';
+        else if (luckPct >= 6) luckLabel = '🍀 Bon tirage';
+        else if (luckPct <= -14) luckLabel = '⛈️ Tirage très dur';
+        else if (luckPct <= -6) luckLabel = '🌧️ Tirage difficile';
+
+        if (luckPct < -3) {
+          // Bad draw resilience bonus: higher when player still reads hands accurately or limits errors!
+          const perfFactor = clampNum(0.35 + exactRate * 0.65 + Math.max(0, (0.8 - mae) * 0.35), 0.25, 1.2);
+          meritBonus = clampNum((-luckPct * 0.055) * perfFactor, 0, 1.25);
+          if (a.weakHands >= 2 && (a.weakExact / a.weakHands) >= 0.6) {
+            meritBonus = Math.min(1.4, meritBonus + 0.25);
+          }
+        } else if (luckPct > 8 && exactRate < 0.6) {
+          // Strong cards under-converted: modest downward adjustment
+          meritBonus = -clampNum((luckPct - 6) * 0.032 * (0.65 - exactRate) * 2.2, 0, 0.75);
+        }
+        meritBonus = Math.round(meritBonus * 10) / 10;
+      }
+
+      // 5 coherent skill components (total out of 10)
+      const precisionPts = exactRate * 3.15 + clampNum((1.05 - mae) * 1.05, 0, 1.05); // 0..4.2
+      const scorePts = clampNum(1.0 + ((p.finalScore || 0) - avgTableScore) * 0.055, 0, 2.0); // 0..2.0
+      const keyRate = a.keyRounds ? (a.keyExact / a.keyRounds) : exactRate;
+      const clutchPts = clampNum(
+        keyRate * 0.65 +
+        Math.min(0.45, (a.ambitiousExact || 0) * 0.14) +
+        Math.min(0.4, (p.bestStreak || 0) * 0.09),
+        0, 1.45
+      );
+      const antiTiltRate = a.antiTiltOpp ? (a.antiTiltOk / a.antiTiltOpp) : exactRate;
+      const tacticalPts = clampNum(
+        Math.min(0.45, (p.coupes || 0) * 0.1 + (p.surcoupes || 0) * 0.22) +
+        antiTiltRate * 0.35 +
+        (p.rank === 1 ? 0.35 : (p.rank === 2 ? 0.15 : 0)) -
+        Math.min(0.55, (a.bigCrashes || 0) * 0.16),
+        -0.4, 1.15
+      );
+
+      const rawNote = 1.0 + precisionPts + scorePts + clutchPts + tacticalPts + meritBonus;
+      const note = Math.round(clampNum(rawNote, 1.5, 10.0) * 10) / 10;
+
+      // Coherent 1-line verdict explaining the rating relative to real skill & luck
+      let verdict = 'Partie équilibrée et sérieuse';
+      if (luckPct !== null && luckPct <= -8 && note >= 7.2) {
+        verdict = '🛡️ Héroïque malgré un tirage difficile';
+      } else if (luckPct !== null && luckPct <= -10 && mae <= 0.65) {
+        verdict = '🌧️ Solide et résilient avec peu de jeu';
+      } else if (exactPct >= 75 && mae <= 0.35) {
+        verdict = '🎯 Lecture chirurgicale — très haute maîtrise';
+      } else if (luckPct !== null && luckPct >= 10 && exactPct < 50) {
+        verdict = '🎲 Beau tirage mais trop d’annonces imprécises';
+      } else if (luckPct !== null && luckPct >= 10 && note >= 7.8) {
+        verdict = '👑 A parfaitement exploité un tirage favorable';
+      } else if (bias > 0.35) {
+        verdict = '🤑 Trop gourmand : annonces souvent trop hautes';
+      } else if (bias < -0.35) {
+        verdict = '🐢 Trop prudent : fait souvent plus de plis que prévu';
+      } else if (note >= 7.5) {
+        verdict = '🔥 Très belle partie, régulier et inspiré';
+      } else if (note <= 4.5) {
+        verdict = '📉 Partie compliquée, trop d’écarts sur les contrats';
+      }
+
       byId[p.id] = note;
+      details[p.id] = {
+        note, exactPct, mae, bias,
+        luckPct, luckLabel, meritBonus,
+        weakHands: a.weakHands, weakAcc,
+        keyRounds: a.keyRounds, keyAcc,
+        trumpsTotal: a.hasCardData ? a.trumpsTotal : null,
+        acesTotal: a.hasCardData ? a.acesTotal : null,
+        verdict
+      };
+
       if (note > bestVal || (note === bestVal && bestId && p.finalScore > (players.find(x => x.id === bestId)?.finalScore ?? -999))) {
         bestVal = note;
         bestId = p.id;
       }
     });
-    return { byId, mvpId: bestId };
+    return { byId, details, mvpId: bestId };
   }
 
   // 7-axis Heptagon Radar SVG (supports 1 player OR 2 superimposed players for Duel 1v1!)
@@ -8429,10 +9000,11 @@
     const noteBonus = st.avgMatchNote ? (st.avgMatchNote - 5.5) * 4.5 : 0;
     const domScore = clampNum(Math.round(42 + st.winRate * 0.30 + st.podiumRate * 0.12 + clampNum(st.avgGame * 0.65, -10, 20) + noteBonus), 40, 99);
 
-    // 7th axis: MEN (Mental = Anti-Tilt bounce-back + Last-to-bid under forbidden rule)
+    // 7th axis: MEN (Mental = Anti-Tilt bounce-back + Last-to-bid + Resilience on weak hands)
     const antiTiltPct = st.antiTilt.opp >= 1 ? (st.antiTilt.ok / st.antiTilt.opp) * 100 : st.accuracy;
     const lastBidPct = st.bidOrder.last.n >= 1 ? (st.bidOrder.last.exact / st.bidOrder.last.n) * 100 : st.accuracy;
-    const menScore = clampNum(Math.round(36 + antiTiltPct * 0.36 + lastBidPct * 0.28), 40, 99);
+    const weakHandPct = st.dealQuality && st.dealQuality.weak.n >= 2 ? (st.dealQuality.weak.exact / st.dealQuality.weak.n) * 100 : st.accuracy;
+    const menScore = clampNum(Math.round(35 + antiTiltPct * 0.28 + lastBidPct * 0.20 + weakHandPct * 0.18), 40, 99);
 
     const ratings = { PRE: preScore, PRU: pruScore, AGR: agrScore, CLU: cluScore, REG: regScore, DOM: domScore, MEN: menScore };
     const overall = clampNum(Math.round(
@@ -8492,7 +9064,10 @@
           phases: { early: makeBucket(), mid: makeBucket(), late: makeBucket() },
           sizes: { small: makeBucket(), medium: makeBucket(), large: makeBucket() },
           bids: { zero: makeBucket(), low: makeBucket(), high: makeBucket() },
-          trumps: { S: makeBucket(), H: makeBucket(), D: makeBucket(), C: makeBucket() }
+          trumps: { S: makeBucket(), H: makeBucket(), D: makeBucket(), C: makeBucket() },
+          dealQuality: { weak: makeBucket(), balanced: makeBucket(), strong: makeBucket() },
+          luckPctSum: 0, luckMatches: 0, meritBonusSum: 0,
+          trumpsTotal: 0, acesTotal: 0, cardDataRounds: 0
         };
       }
       return byId[id];
@@ -8581,6 +9156,12 @@
         st.matchNotesSum += note10;
         if (note10 > st.bestMatchNote) st.bestMatchNote = note10;
         if (isMvp) st.mvpCount += 1;
+        const mDet = (mNotes.details && mNotes.details[mp.id]) || null;
+        if (mDet && mDet.luckPct !== null && mDet.luckPct !== undefined) {
+          st.luckPctSum += mDet.luckPct;
+          st.luckMatches += 1;
+          st.meritBonusSum += (mDet.meritBonus || 0);
+        }
         if (mp.finalScore > st.bestScore) st.bestScore = mp.finalScore;
         if (mp.finalScore < st.worstScore) st.worstScore = mp.finalScore;
         if ((mp.bestStreak || 0) > st.bestStreak) st.bestStreak = mp.bestStreak || 0;
@@ -8757,6 +9338,13 @@
           pushBucket(st.sizes[sizeKey], row.exact, row.delta, absErr);
           pushBucket(st.bids[bidKey], row.exact, row.delta, absErr);
           if (tSuit) pushBucket(st.trumps[tSuit], row.exact, row.delta, absErr);
+          if (typeof row.handLuck === 'number') {
+            st.cardDataRounds += 1;
+            st.trumpsTotal += (row.trumpsDealt || 0);
+            st.acesTotal += (row.acesDealt || 0);
+            const dqKey = row.handLuck <= -0.22 ? 'weak' : (row.handLuck >= 0.22 ? 'strong' : 'balanced');
+            pushBucket(st.dealQuality[dqKey], row.exact, row.delta, absErr);
+          }
         });
       });
     });
@@ -8854,8 +9442,12 @@
 
       const antiTiltPct = st.antiTilt.opp ? Math.round((st.antiTilt.ok / st.antiTilt.opp) * 100) : null;
 
+      const avgLuckPct = st.luckMatches ? Math.round(st.luckPctSum / st.luckMatches) : null;
+      const avgMeritBonus = st.luckMatches ? (st.meritBonusSum / st.luckMatches) : 0;
+
       const enriched = Object.assign(st, {
         avgGame, avgMatchNote, avgRound, accuracy, winRate, podiumRate, mae, bias, biasLabel,
+        avgLuckPct, avgMeritBonus,
         avgBid, bidRatio, zeroBidPct, stdDev, regularity,
         meanRaw, meannessPerGame, sufferRaw, sufferPerGame,
         audacityIndex, prudenceLabel,
@@ -9229,13 +9821,28 @@
 
           <div class="kpi-grid">
             <div class="kpi-card"><div class="kpi-val">${st.games}</div><div class="kpi-lbl">Parties</div></div>
-            <div class="kpi-card"><div class="kpi-val pos">${st.avgMatchNote.toFixed(1)}/10</div><div class="kpi-lbl">Note match (⭐${st.mvpCount} MVP)</div></div>
+            <div class="kpi-card"><div class="kpi-val pos">${st.avgMatchNote.toFixed(1)}/10</div><div class="kpi-lbl">Note ajustée (⭐${st.mvpCount} MVP)</div></div>
             <div class="kpi-card"><div class="kpi-val pos">${Math.round(st.winRate)}%</div><div class="kpi-lbl">Victoires (${st.wins})</div></div>
-            <div class="kpi-card"><div class="kpi-val">${st.avgGame.toFixed(1)}</div><div class="kpi-lbl">Moy. / partie</div></div>
             <div class="kpi-card"><div class="kpi-val pos">${Math.round(st.accuracy)}%</div><div class="kpi-lbl">Précision</div></div>
-            <div class="kpi-card"><div class="kpi-val">${st.bestScore}</div><div class="kpi-lbl">Record pts</div></div>
+            <div class="kpi-card"><div class="kpi-val">${st.mae.toFixed(2)}</div><div class="kpi-lbl">Écart moy. (MAE)</div></div>
+            <div class="kpi-card"><div class="kpi-val">${st.avgLuckPct !== null ? ((st.avgLuckPct > 0 ? '+' : '') + st.avgLuckPct + '%') : '—'}</div><div class="kpi-lbl">Indice tirage moy.</div></div>
             <div class="kpi-card"><div class="kpi-val">${st.regularity}/100</div><div class="kpi-lbl">Régularité</div></div>
             <div class="kpi-card"><div class="kpi-val">🔥${st.bestStreak}</div><div class="kpi-lbl">Meilleure série</div></div>
+          </div>
+
+          <div class="analytics-section">
+            <h3>
+              <span>🍀 Résilience &amp; Performance selon la chance du tirage</span>
+              <span style="color:${st.avgMeritBonus >= 0 ? '#86efac' : '#fed7aa'};">${st.luckMatches ? `Ajust. mérite moy. : ${st.avgMeritBonus >= 0 ? '+' : ''}${st.avgMeritBonus.toFixed(1)}/10` : 'Actif dès la prochaine partie'}</span>
+            </h3>
+            <div style="font-size:11.5px;opacity:.78;margin-bottom:8px;">
+              Mesure ton vrai niveau selon la force des cartes reçues (atouts, As, figures) : réussir ses contrats sur un tirage faible bonifie automatiquement ta note /10.
+            </div>
+            ${st.cardDataRounds > 0 ? renderBucketBars([
+              { label: '🌧️ Mains faibles (tirage difficile)', bucket: st.dealQuality.weak, color: 'linear-gradient(90deg, #60a5fa, #34d399)' },
+              { label: '⚖️ Mains équilibrées', bucket: st.dealQuality.balanced },
+              { label: '🍀 Mains fortes (bon tirage)', bucket: st.dealQuality.strong, color: 'linear-gradient(90deg, #facc15, #fb923c)' }
+            ]) : '<div style="font-size:12px;opacity:.7;text-align:center;padding:8px;">Joue une partie pour mesurer ta performance selon le tirage reçu.</div>'}
           </div>
 
           <div class="analytics-section">
@@ -9315,16 +9922,6 @@
                 <div class="rivalry-sub">${st.contractsSabotagedReceived} subis • ${st.poisonGiftsGiven} cadeaux 🎁</div>
               </div>
               <div class="rivalry-box good">
-                <div class="rivalry-lbl">🍀 Porte-bonheur</div>
-                <div class="rivalry-main">${st.luckyCharm ? escapeHtml(st.luckyCharm.name) : '—'}</div>
-                <div class="rivalry-sub">${st.luckyCharm ? `${Math.round(st.luckyCharm.wr)}% vict. avec lui (${st.luckyCharm.games}p)` : 'Pas assez de parties'}</div>
-              </div>
-              <div class="rivalry-box nemesis">
-                <div class="rivalry-lbl">🐈‍⬛ Chat noir</div>
-                <div class="rivalry-main">${st.blackCat ? escapeHtml(st.blackCat.name) : '—'}</div>
-                <div class="rivalry-sub">${st.blackCat ? `${Math.round(st.blackCat.wr)}% vict. avec lui (${st.blackCat.games}p)` : 'Pas assez de parties'}</div>
-              </div>
-              <div class="rivalry-box good">
                 <div class="rivalry-lbl">⚔️ Proie favorite (score)</div>
                 <div class="rivalry-main">${st.bestH2h ? escapeHtml(st.bestH2h.name) : '—'}</div>
                 <div class="rivalry-sub">${st.bestH2h ? `${st.bestH2h.wins}V – ${st.bestH2h.losses}D (${st.bestH2h.avgDiff >= 0 ? '+' : ''}${st.bestH2h.avgDiff.toFixed(1)}p)` : 'Pas de duel'}</div>
@@ -9339,21 +9936,7 @@
           </div>
 
           <div class="analytics-section">
-            <h3>🪑 Petite table vs Grande table familiale</h3>
-            <div class="rivalry-grid">
-              <div class="rivalry-box">
-                <div class="rivalry-lbl">Petite table (3–4 joueurs)</div>
-                <div class="rivalry-sub" style="margin-top:5px;color:#fff;font-weight:750;">${tsSmallTxt}</div>
-              </div>
-              <div class="rivalry-box">
-                <div class="rivalry-lbl">Grande table (5–8 joueurs)</div>
-                <div class="rivalry-sub" style="margin-top:5px;color:#fff;font-weight:750;">${tsLargeTxt}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="analytics-section">
-            <h3>⏱️ Zones de performance &amp; Atouts</h3>
+            <h3>⏱️ Zones clés de performance</h3>
             ${renderBucketBars([
               { label: '🌅 Début (Montée)', bucket: st.phases.early },
               { label: '🏔️ Milieu (Sommet)', bucket: st.phases.mid },
@@ -9361,17 +9944,7 @@
               { label: '🧊 Contrats à 0 (Misère)', bucket: st.bids.zero },
               { label: '🎯 Gros contrats (3+ plis)', bucket: st.bids.high }
             ])}
-            <div style="font-size:11.5px;margin-top:8px;opacity:.85;">Zone forte : <strong>${bestPhaseTxt}</strong> • Atout fétiche : <strong>${bestTrumpTxt}</strong> • Atout maudit : <strong>${worstTrumpTxt}</strong></div>
-          </div>
-
-          <div class="analytics-section">
-            <h3>♠️ Précision par couleur d’atout</h3>
-            ${renderBucketBars([
-              { label: '♠ Pique', bucket: st.trumps.S, color: 'linear-gradient(90deg, #94a3b8, #cbd5e1)' },
-              { label: '♥ Cœur', bucket: st.trumps.H, color: 'linear-gradient(90deg, #ef4444, #f87171)' },
-              { label: '♦ Carreau', bucket: st.trumps.D, color: 'linear-gradient(90deg, #f97316, #fb923c)' },
-              { label: '♣ Trèfle', bucket: st.trumps.C, color: 'linear-gradient(90deg, #10b981, #34d399)' }
-            ])}
+            <div style="font-size:11.5px;margin-top:8px;opacity:.85;">Zone la plus forte : <strong>${bestPhaseTxt}</strong></div>
           </div>
 
           <div class="analytics-section" style="display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-around;font-size:12px;font-weight:750;">
