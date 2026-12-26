@@ -1999,9 +1999,14 @@
 
     .played-card-slot.winning { z-index: 20; }
     .played-card-slot.winning .card {
-      box-shadow: 0 0 0 3px var(--ok), 0 0 26px rgba(46, 204, 113, 0.7);
-      transform: scale(1.12);
+      box-shadow: 0 0 0 3px var(--ok), 0 0 28px rgba(46, 204, 113, 0.75);
+      transform: scale(1.13);
       transition: transform 0.52s cubic-bezier(0.2, 0.9, 0.3, 1.15), box-shadow 0.45s ease;
+      animation: winCardPulse 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes winCardPulse {
+      from { box-shadow: 0 0 0 3px var(--ok), 0 0 18px rgba(46, 204, 113, 0.58); }
+      to { box-shadow: 0 0 0 4px #6ee7b7, 0 0 34px rgba(46, 204, 113, 0.88); }
     }
     .played-card-slot.winning .who-tag {
       background: var(--ok);
@@ -2308,6 +2313,20 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.95),
         0 0 0 1.5px rgba(236, 194, 88, 0.72),
         0 5px 14px rgba(0, 0, 0, 0.4);
+    }
+    .card.trump-outline::after {
+      content: '';
+      position: absolute;
+      inset: -40% -80%;
+      background: linear-gradient(115deg, transparent 40%, rgba(255, 240, 178, 0.32) 50%, transparent 60%);
+      transform: translateX(-100%);
+      animation: trumpShimmer 5.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes trumpShimmer {
+      0%, 72% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
     }
     .trump-star {
       position: absolute;
@@ -3859,6 +3878,116 @@
       .panel { max-width: 470px; }
     }
 
+    /* ---------- CONFETTI OVERLAY, LOBBY PRESETS, SPECTATOR & ANIMATIONS ---------- */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 260;
+      display: none;
+    }
+    .round-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .preset-chip {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .preset-chip small {
+      display: block;
+      font-size: 10px;
+      font-weight: 650;
+      opacity: 0.72;
+      margin-top: 2px;
+    }
+    .preset-chip:hover:not(:disabled) { border-color: var(--gold-dim); background: rgba(236,194,88,0.12); }
+    .preset-chip.active {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, rgba(236, 194, 88, 0.28), rgba(212, 154, 42, 0.16));
+      color: #fffbeb;
+      box-shadow: 0 0 0 2px rgba(236, 194, 88, 0.25);
+    }
+    .preset-chip:disabled { opacity: 0.55; cursor: default; }
+
+    .round-preview-strip {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(0,0,0,0.26);
+      border: 1px solid rgba(236, 194, 88, 0.22);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: rgba(248, 245, 236, 0.88);
+      text-align: center;
+      line-height: 1.4;
+    }
+    .spectator-dock-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.26), rgba(8, 36, 28, 0.85));
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .spectator-dock-bar.show { display: flex; }
+
+    .hud-chip.spec-chip {
+      display: none;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+    .hud-chip.spec-chip.show { display: inline-flex; }
+
+    .stat-insight-banner {
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(236, 194, 88, 0.16), rgba(46, 204, 113, 0.1));
+      border: 1px solid rgba(236, 194, 88, 0.38);
+      font-size: 12.5px;
+      font-weight: 750;
+      color: #fffdf8;
+      margin-bottom: 11px;
+      line-height: 1.45;
+    }
+    .modal-backdrop.show .modal {
+      animation: modalPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .analytics-section {
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .kpi-card {
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(236, 194, 88, 0.42);
+    }
+
     /* ---------- TOAST ---------- */
     .toast {
       position: fixed;
@@ -4029,24 +4158,22 @@
         <div id="lobby-players" class="player-list"></div>
 
         <div id="lobby-options" style="margin-bottom: 14px;">
-          <div class="grid-2">
-            <div>
-              <label class="field-label" for="sel-duration">Durée</label>
-              <select id="sel-duration">
-                <option value="full">Complète (1 → max → 1)</option>
-                <option value="short">Rapide (1 → 5 → 1)</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="sel-peak">Sommet</label>
-              <select id="sel-peak">
-                <option value="1">1 manche au max</option>
-                <option value="2">2 manches au max</option>
-              </select>
-            </div>
+          <label class="field-label" style="margin-bottom:6px;">Format &amp; nombre de manches</label>
+          <div id="lobby-presets" class="round-presets">
+            <button type="button" class="preset-chip" data-preset="express">⚡ Express<small>~5 min</small></button>
+            <button type="button" class="preset-chip" data-preset="medium">🎯 Moyenne<small>~10 min</small></button>
+            <button type="button" class="preset-chip active" data-preset="full">🏔️ Complète<small>~20 min</small></button>
           </div>
-          <div id="lobby-max-info" style="font-size: 12px; color: rgba(248,245,236,0.68); margin-top: 8px; text-align: center;"></div>
+          <div>
+            <label class="field-label" for="sel-rounds">Choisir le nombre exact de manches</label>
+            <select id="sel-rounds"></select>
+          </div>
+          <div id="lobby-max-info" class="round-preview-strip"></div>
         </div>
+        <div id="lobby-spectators-box" style="display:none; margin-bottom:10px; font-size:12px; color:#bae6fd; text-align:center;"></div>
+        <button id="btn-spec-join-play" class="btn btn-success" style="display:none; margin-bottom:8px;">
+          🙋 Rejoindre la prochaine partie comme joueur
+        </button>
 
         <button id="btn-start-game" class="btn btn-success" style="margin-bottom: 8px;">
           ▶️ Lancer la partie
@@ -4069,6 +4196,7 @@
         <span id="hud-round" class="hud-chip gold">Manche 1</span>
         <span id="hud-next" class="hud-chip next-chip">Suiv. —</span>
         <span id="hud-trump" class="trump-badge">Atout ?</span>
+        <span id="hud-spectators" class="hud-chip spec-chip" title="Spectateurs en direct">👀 0</span>
       </div>
       <div class="topbar-group">
         <button id="btn-last-trick" class="icon-btn" title="Voir le dernier pli" style="display:none;">⏮</button>
@@ -4191,6 +4319,9 @@
           </div>
 
           <div id="bid-bar" class="action-bar"></div>
+          <div id="spectator-dock-bar" class="spectator-dock-bar">
+            <span>👀 Mode Spectateur — Tu suis la partie en direct !</span>
+          </div>
           <div id="hand-scroll" class="hand-scroll"></div>
         </div>
       </div>
@@ -4273,9 +4404,10 @@
       <div id="gameover-awards" class="awards-grid"></div>
       <div style="height:14px;"></div>
       <div class="row" style="flex-wrap:wrap;">
-        <button id="btn-gameover-stats" class="btn btn-secondary grow" style="min-width:130px;">📊 Voir les stats</button>
-        <button id="btn-play-again" class="btn btn-primary grow" style="min-width:130px;">🔄 Rejouer</button>
-        <button id="btn-gameover-home" class="btn btn-secondary grow" style="min-width:110px;">Accueil</button>
+        <button id="btn-share-podium" class="btn btn-primary grow" style="min-width:155px;">📸 Partager le podium</button>
+        <button id="btn-gameover-stats" class="btn btn-secondary grow" style="min-width:125px;">📊 Voir les stats</button>
+        <button id="btn-play-again" class="btn btn-success grow" style="min-width:125px;">🔄 Rejouer</button>
+        <button id="btn-gameover-home" class="btn btn-secondary grow" style="min-width:100px;">Accueil</button>
       </div>
     </div>
   </div>
@@ -4445,6 +4577,7 @@
     </form>
   </section>
 
+  <canvas id="confetti-canvas"></canvas>
   <div id="toast" class="toast"></div>
 
 <script>
@@ -4841,14 +4974,47 @@
     });
   }
 
-  function computeRounds(numPlayers, duration, peakCount) {
-    const absMax = Math.max(1, Math.min(10, Math.floor(51 / numPlayers)));
-    const top = duration === 'short' ? Math.min(5, absMax) : absMax;
+  function computeRounds(numPlayers, durationOrOpts, peakCount) {
+    const absMax = Math.max(2, Math.min(10, Math.floor(51 / Math.max(3, numPlayers || 4))));
+    let top = absMax;
+    let peak = Number(peakCount) === 2 ? 2 : 1;
+
+    if (durationOrOpts && typeof durationOrOpts === 'object') {
+      peak = Number(durationOrOpts.peak) === 2 ? 2 : 1;
+      if (Number.isInteger(Number(durationOrOpts.maxCards)) && Number(durationOrOpts.maxCards) >= 2) {
+        top = Math.min(absMax, Math.max(2, Number(durationOrOpts.maxCards)));
+      } else if (durationOrOpts.duration === 'short') {
+        top = Math.min(5, absMax);
+      } else if (durationOrOpts.duration === 'express') {
+        top = Math.min(4, absMax);
+      } else if (durationOrOpts.duration === 'medium') {
+        top = Math.min(6, absMax);
+      } else {
+        top = absMax;
+      }
+    } else if (durationOrOpts === 'short') {
+      top = Math.min(5, absMax);
+    } else if (durationOrOpts === 'express') {
+      top = Math.min(4, absMax);
+    } else if (durationOrOpts === 'medium') {
+      top = Math.min(6, absMax);
+    }
+
     const seq = [];
     for (let i = 1; i < top; i++) seq.push(i);
-    for (let k = 0; k < (peakCount === 2 ? 2 : 1); k++) seq.push(top);
+    for (let k = 0; k < peak; k++) seq.push(top);
     for (let i = top - 1; i >= 1; i--) seq.push(i);
     return seq;
+  }
+
+  function getValidRoundOptions(numPlayers) {
+    const absMax = Math.max(2, Math.min(10, Math.floor(51 / Math.max(3, numPlayers || 4))));
+    const list = [];
+    for (let top = 2; top <= absMax; top++) {
+      list.push({ maxCards: top, peak: 1, rounds: top * 2 - 1 });
+      list.push({ maxCards: top, peak: 2, rounds: top * 2 });
+    }
+    return { absMax, list };
   }
 
   function isLegalCard(card, hand, leadSuit) {
@@ -5003,6 +5169,7 @@
   let peer = null;
   let hostConn = null;
   const guestConns = new Map();
+  const spectatorConns = new Map();
   let heartbeatTimer = null;
   let botTimer = null;
   let trickResolveTimer = null;
@@ -5173,8 +5340,9 @@
     return {
       code,
       phase: 'lobby',
-      options: { duration: 'full', peak: 1 },
+      options: { duration: 'full', peak: 1, maxCards: null },
       players: [makePlayerObj(myId, hostName, false, true, prof ? prof.avatarEmoji : '', prof ? prof.avatarColor : 0)],
+      spectators: [],
       hands: {},
       roundList: [],
       roundIdx: 0,
@@ -5227,10 +5395,16 @@
 
   function sanitizeViewFor(playerId) {
     const s = state;
+    const myIdx = s.players.findIndex(p => p.id === playerId);
+    const isSpectator = myIdx === -1;
     return {
       code: s.code,
       phase: s.phase,
       options: s.options,
+      isSpectator,
+      spectators: (s.spectators || []).filter(sp => sp.connected).map(sp => ({
+        id: sp.id, name: sp.name, avatarEmoji: sp.avatarEmoji || '👀', avatarColor: sp.avatarColor
+      })),
       players: s.players.map((p, i) => ({
         id: p.id,
         name: p.name,
@@ -5253,8 +5427,8 @@
         cardCount: (s.hands[p.id] || []).length,
         seat: i
       })),
-      mySeat: s.players.findIndex(p => p.id === playerId),
-      myHand: sortHand(s.hands[playerId] || [], s.trumpSuit),
+      mySeat: isSpectator ? 0 : myIdx,
+      myHand: isSpectator ? [] : sortHand(s.hands[playerId] || [], s.trumpSuit),
       roundList: s.roundList,
       roundIdx: s.roundIdx,
       cardsPerRound: s.cardsPerRound,
@@ -5470,6 +5644,12 @@
           }
         }
       }
+      for (const sp of (state.spectators || [])) {
+        const conn = spectatorConns.get(sp.id);
+        if (conn && conn.open) {
+          try { conn.send({ type: 'state', view: sanitizeViewFor(sp.id) }); } catch (_) {}
+        }
+      }
     }
     saveActiveSession();
     scheduleBotIfNeeded();
@@ -5558,7 +5738,9 @@
   function hostSendChat(pid, rawText) {
     if (!state) return;
     const p = state.players.find(pl => pl.id === pid);
-    if (!p) return;
+    const sp = !p ? (state.spectators || []).find(x => x.id === pid) : null;
+    const sender = p || sp;
+    if (!sender) return;
     const now = Date.now();
     if (now - (chatRateMap.get(pid) || 0) < 350) return;
     const text = String(rawText || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 140);
@@ -5567,15 +5749,34 @@
     state.chatSeq += 1;
     state.chatMessages.push({
       id: state.chatSeq,
-      playerId: p.id,
-      name: p.name,
-      isBot: !!p.isBot,
-      avatarEmoji: p.avatarEmoji || '',
-      avatarColor: p.avatarColor,
+      playerId: sender.id,
+      name: sp ? `👀 ${sender.name}` : sender.name,
+      isBot: !!sender.isBot,
+      avatarEmoji: sender.avatarEmoji || (sp ? '👀' : ''),
+      avatarColor: sender.avatarColor,
       text,
       ts: now
     });
     if (state.chatMessages.length > 60) state.chatMessages = state.chatMessages.slice(-60);
+    broadcastState();
+  }
+
+  function hostPromoteSpectator(pid) {
+    if (!state || state.phase !== 'lobby') return;
+    if (state.players.length >= 8) {
+      const c = spectatorConns.get(pid);
+      if (c && c.open) try { c.send({ type: 'error', message: 'Table complète (8 joueurs max).' }); } catch (_) {}
+      return;
+    }
+    const idx = (state.spectators || []).findIndex(x => x.id === pid);
+    if (idx === -1) return;
+    const sp = state.spectators[idx];
+    state.spectators.splice(idx, 1);
+    const conn = spectatorConns.get(pid);
+    spectatorConns.delete(pid);
+    state.players.push(makePlayerObj(sp.id, sp.name, false, false, sp.avatarEmoji, sp.avatarColor));
+    if (conn) guestConns.set(pid, conn);
+    toast(`🙋 ${sp.name} rejoint les joueurs pour la prochaine partie !`);
     broadcastState();
   }
 
@@ -5584,7 +5785,7 @@
       toast('Il faut au moins 3 joueurs pour démarrer !');
       return;
     }
-    state.roundList = computeRounds(state.players.length, state.options.duration, Number(state.options.peak));
+    state.roundList = computeRounds(state.players.length, state.options, Number(state.options.peak));
     state.roundIdx = 0;
     state.history = [];
     state.cutEvents = [];
@@ -6528,6 +6729,8 @@
     clearTimeout(specialFxTimer);
     guestConns.forEach(c => { try { c.close(); } catch (_) {} });
     guestConns.clear();
+    spectatorConns.forEach(c => { try { c.close(); } catch (_) {} });
+    spectatorConns.clear();
     if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
     if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
     mode = 'idle';
@@ -6656,12 +6859,24 @@
             broadcastState();
             return;
           }
-          if (state.phase !== 'lobby') {
-            safeRejectConn(conn, { type: 'error', message: 'La partie a déjà commencé.' });
-            return;
-          }
-          if (state.players.length >= 8) {
-            safeRejectConn(conn, { type: 'error', message: 'Table complète (8 joueurs max).' });
+          if (state.phase !== 'lobby' || state.players.length >= 8) {
+            // Welcome latecomers or extra friends as Live Spectators instead of rejecting them!
+            if (!Array.isArray(state.spectators)) state.spectators = [];
+            const prevSpecConn = spectatorConns.get(pid);
+            if (prevSpecConn && prevSpecConn !== conn) { try { prevSpecConn.close(); } catch (_) {} }
+            let spec = state.spectators.find(s => s.id === pid);
+            if (!spec) {
+              spec = { id: pid, name: pname, avatarEmoji: avEmoji || '👀', avatarColor: avColor ?? 0, connected: true };
+              state.spectators.push(spec);
+            } else {
+              spec.name = pname;
+              spec.avatarEmoji = avEmoji || spec.avatarEmoji;
+              if (avColor !== null) spec.avatarColor = avColor;
+              spec.connected = true;
+            }
+            spectatorConns.set(pid, conn);
+            toast(`👀 ${pname} regarde la partie en direct !`);
+            broadcastState();
             return;
           }
           state.players.push(makePlayerObj(pid, pname, false, false, avEmoji, avColor));
@@ -6680,6 +6895,7 @@
           else if (a === 'react') hostReact(playerId, pl.emoji);
           else if (a === 'nudge') hostNudge(playerId);
           else if (a === 'chat') hostSendChat(playerId, pl.text);
+          else if (a === 'joinAsPlayer') hostPromoteSpectator(playerId);
         }
       });
 
@@ -6689,6 +6905,10 @@
           guestConns.delete(playerId);
           const pl = state.players.find(x => x.id === playerId);
           if (pl && !pl.isBot) { pl.connected = false; broadcastState(); }
+        } else if (spectatorConns.get(playerId) === conn) {
+          spectatorConns.delete(playerId);
+          const sp = (state.spectators || []).find(x => x.id === playerId);
+          if (sp) { sp.connected = false; broadcastState(); }
         }
       };
       conn.on('close', handleClose);
@@ -6707,6 +6927,15 @@
           guestConns.delete(pid);
           const pl = state.players.find(x => x.id === pid);
           if (pl && !pl.isBot) { pl.connected = false; broadcastState(); }
+        } else {
+          try { c.send({ type: 'ping' }); } catch (_) {}
+        }
+      });
+      spectatorConns.forEach((c, pid) => {
+        if (!c.open) {
+          spectatorConns.delete(pid);
+          const sp = (state.spectators || []).find(x => x.id === pid);
+          if (sp) { sp.connected = false; broadcastState(); }
         } else {
           try { c.send({ type: 'ping' }); } catch (_) {}
         }
@@ -6844,18 +7073,33 @@
     clearTimeout(reconnectTimer);
     if (mode !== 'guest' || !code || isGuestConnecting) return;
     guestReconnectAttempts += 1;
-    if (guestReconnectAttempts > 4) {
+    if (guestReconnectAttempts > 6) {
       teardownNetwork();
       showScreen('home');
-      showAlert('home-alert', 'Connexion perdue définitivement avec la table. Rejoins à nouveau avec le code.');
+      showAlert('home-alert', 'Connexion perdue avec la table. Rejoins à nouveau avec le code (ta place est conservée !).');
       setConnStatus('Hors-ligne', 'err');
       return;
     }
-    const delay = Math.min(8000, 1800 * guestReconnectAttempts);
+    const delays = [1200, 2200, 3500, 5000, 7000, 9000];
+    const delay = delays[Math.min(delays.length - 1, guestReconnectAttempts - 1)];
     reconnectTimer = setTimeout(() => {
       if (mode === 'guest' && roomCode === code) guestJoinRoom(code, true);
     }, delay);
   }
+
+  // Smooth mobile resume: if returning from another app (e.g. WhatsApp) with a dropped WebRTC channel, reconnect immediately!
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      requestWakeLock();
+      if (mode === 'guest' && roomCode && (!hostConn || !hostConn.open) && !isGuestConnecting) {
+        guestReconnectAttempts = 0;
+        toast('🔄 Reconnexion rapide à la table…', 2000);
+        guestJoinRoom(roomCode, true);
+      } else if (mode === 'host' && peer && peer.disconnected) {
+        try { peer.reconnect(); } catch (_) {}
+      }
+    }
+  });
 
   function startSoloMode() {
     const name = getMyName() || 'Moi';
@@ -7478,22 +7722,68 @@
     });
 
     $('btn-add-bot').style.display = (isHost && view.players.length < 8) ? 'inline-flex' : 'none';
-    $('sel-duration').value = view.options.duration;
-    $('sel-peak').value = String(view.options.peak);
-    $('sel-duration').disabled = !isHost;
-    $('sel-peak').disabled = !isHost;
 
+    // Dynamic round-count picker & presets (choose exact number of rounds before starting!)
     const n = Math.max(3, view.players.length);
-    const rounds = computeRounds(n, view.options.duration, Number(view.options.peak));
-    const peak = Math.max(...rounds);
-    $('lobby-max-info').textContent = `Avec ${n} joueurs : sommet à ${peak} cartes (${rounds.length} manches au total).`;
+    const { absMax, list: validOpts } = getValidRoundOptions(n);
+    const curRounds = computeRounds(n, view.options, Number(view.options.peak));
+    const curTop = Math.max(...curRounds);
+    const curPeak = curRounds.filter(x => x === curTop).length >= 2 ? 2 : 1;
+    const curKey = `${curTop}-${curPeak}`;
+
+    const selRounds = $('sel-rounds');
+    if (selRounds) {
+      const optSig = validOpts.map(o => `${o.maxCards}-${o.peak}`).join(',');
+      if (selRounds.dataset.sig !== optSig) {
+        selRounds.dataset.sig = optSig;
+        selRounds.innerHTML = validOpts.map(o => {
+          const peakTxt = o.peak === 2 ? `1 → ${o.maxCards} → ${o.maxCards} → 1` : `1 → ${o.maxCards} → 1`;
+          const tag = o.maxCards === absMax && o.peak === 1 ? ' ★ Complète' : (o.maxCards === Math.min(4, absMax) && o.peak === 1 ? ' ⚡ Express' : '');
+          return `<option value="${o.maxCards}-${o.peak}">${o.rounds} manches (${peakTxt})${tag}</option>`;
+        }).join('');
+      }
+      selRounds.value = curKey;
+      selRounds.disabled = !isHost;
+    }
+
+    const expTop = Math.min(4, absMax);
+    const medTop = Math.min(6, absMax);
+    document.querySelectorAll('#lobby-presets .preset-chip').forEach(btn => {
+      const pr = btn.getAttribute('data-preset');
+      const targetTop = pr === 'express' ? expTop : (pr === 'medium' ? medTop : absMax);
+      const rCnt = targetTop * 2 - 1;
+      const mins = Math.max(3, Math.round(rCnt * 1.05));
+      const lbl = pr === 'express' ? '⚡ Express' : (pr === 'medium' ? '🎯 Moyenne' : '🏔️ Complète');
+      btn.innerHTML = `${lbl}<small>${rCnt} m. • ~${mins} min</small>`;
+      btn.classList.toggle('active', curPeak === 1 && curTop === targetTop);
+      btn.disabled = !isHost;
+    });
+
+    const estMins = Math.max(3, Math.round(curRounds.length * 1.05));
+    $('lobby-max-info').innerHTML = `<strong>${curRounds.length} manches</strong> (sommet à ${curTop} cartes • ~${estMins} min)<br/><span style="opacity:.76;font-size:10.5px;">${curRounds.join(' → ')}</span>`;
+
+    // Spectators in lobby
+    const specs = Array.isArray(view.spectators) ? view.spectators : [];
+    const specBox = $('lobby-spectators-box');
+    if (specBox) {
+      if (specs.length) {
+        specBox.style.display = 'block';
+        specBox.textContent = `👀 Spectateur${specs.length > 1 ? 's' : ''} : ${specs.map(s => s.name).join(', ')}`;
+      } else {
+        specBox.style.display = 'none';
+      }
+    }
+    const specJoinBtn = $('btn-spec-join-play');
+    if (specJoinBtn) {
+      specJoinBtn.style.display = (view.isSpectator && view.players.length < 8) ? 'inline-flex' : 'none';
+    }
 
     $('btn-start-game').style.display = isHost ? 'inline-flex' : 'none';
     $('btn-start-game').disabled = view.players.length < 3;
     $('btn-start-game').textContent = view.players.length < 3
       ? `Ajoute encore ${3 - view.players.length} joueur(s) ou Bot(s)`
-      : `▶️ Lancer la partie (${view.players.length} joueurs)`;
-    $('lobby-guest-wait').style.display = isHost ? 'none' : 'block';
+      : `▶️ Lancer (${view.players.length} joueurs • ${curRounds.length} manches)`;
+    $('lobby-guest-wait').style.display = (!isHost && !view.isSpectator) ? 'block' : 'none';
   }
 
   function getSeatCoord(relIndex, totalPlayers) {
@@ -7509,9 +7799,10 @@
 
   function getTrickCardCoord(relIndex, totalPlayers) {
     const angle = (Math.PI / 2) + (relIndex / totalPlayers) * Math.PI * 2;
+    const isNarrow = window.innerWidth < 460;
     return {
-      x: 50 + Math.cos(angle) * 26,
-      y: 50 + Math.sin(angle) * 29,
+      x: 50 + Math.cos(angle) * (isNarrow ? 21 : 26),
+      y: 50 + Math.sin(angle) * (isNarrow ? 27 : 29),
       dx: Math.cos(angle),
       dy: Math.sin(angle)
     };
@@ -7731,7 +8022,7 @@
     const grid = $('draw-grid');
     grid.innerHTML = '';
     const me = v.players[mySeat];
-    const canPick = !v.drawOutcome && v.drawEligible.includes(mySeat) && me && !me.drawCard;
+    const canPick = !v.isSpectator && !v.drawOutcome && v.drawEligible.includes(mySeat) && me && !me.drawCard;
     if (!v.drawOutcome) {
       v.drawPoolMask.forEach((avail, i) => {
         if (!avail) return;
@@ -8060,6 +8351,14 @@
     applyDeckPalette();
     $('btn-last-trick').style.display = (v.lastCompletedTrick && v.phase === 'play') ? 'inline-flex' : 'none';
 
+    const specChip = $('hud-spectators');
+    if (specChip) {
+      const sc = Array.isArray(v.spectators) ? v.spectators.length : 0;
+      specChip.classList.toggle('show', sc > 0);
+      specChip.textContent = `👀 ${sc}`;
+      if (sc > 0) specChip.title = `Spectateurs : ${v.spectators.map(s => s.name).join(', ')}`;
+    }
+
     // Trump corner card (only re-render SVG when trump actually changes)
     if (v.trumpCard && v.phase !== 'draw') {
       $('trump-corner').style.display = 'flex';
@@ -8088,7 +8387,7 @@
     if (v.phase !== 'draw') {
       const now = Date.now();
       v.players.forEach((p, idx) => {
-        if (idx === mySeat) return;
+        if (!v.isSpectator && idx === mySeat) return;
         const rel = (idx - mySeat + N) % N;
         const pos = getSeatCoord(rel, N);
         const isTurn = (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === idx;
@@ -8149,14 +8448,18 @@
     }
 
     // Status banner + Lead suit indicator + My-turn bottom dock glow
-    const myTurnNow = (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === mySeat;
+    const myTurnNow = !v.isSpectator && (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === mySeat;
     const dockEl = document.querySelector('.bottom-dock');
     if (dockEl) dockEl.classList.toggle('my-turn-dock', myTurnNow);
+    const specBar = $('spectator-dock-bar');
+    if (specBar) specBar.classList.toggle('show', !!v.isSpectator);
+    if ($('hand-scroll')) $('hand-scroll').style.display = v.isSpectator ? 'none' : 'flex';
+    if ($('btn-react-toggle')) $('btn-react-toggle').style.display = v.isSpectator ? 'none' : 'inline-flex';
     const banner = $('banner-status');
     banner.className = 'banner-status' + (myTurnNow ? ' my-turn' : '') + (v.trickResolving || v.drawOutcome === 'win' ? ' win-banner' : '');
     if (v.phase === 'draw') {
       const me = v.players[mySeat];
-      banner.textContent = (!v.drawOutcome && v.drawEligible.includes(mySeat) && me && !me.drawCard)
+      banner.textContent = (!v.isSpectator && !v.drawOutcome && v.drawEligible.includes(mySeat) && me && !me.drawCard)
         ? 'À toi : retourne une carte face cachée ci-dessous !'
         : v.banner;
     } else if (myTurnNow && v.phase === 'bid') {
@@ -8207,7 +8510,9 @@
 
     // My bottom summary + prominent own contract pill + tactical hint
     const me = v.players[mySeat];
-    if (me) {
+    if (v.isSpectator) {
+      $('my-summary').innerHTML = `<span class="badge" style="background:rgba(56,189,248,0.22);color:#bae6fd;border:1px solid rgba(56,189,248,0.45);">👀 Spectateur</span><span style="font-size:12.5px;opacity:.88;">${escapeHtml(getMyName())} • En direct</span>`;
+    } else if (me) {
       const myRankStr = rankById[me.id] ? `${rankIcon(rankById[me.id])} ${formatRank(rankById[me.id])}` : '';
       let contractHtml = '';
       let hintHtml = '';
@@ -8471,7 +8776,7 @@
             tags.push(`<span class="go-metric-tag">🏔️ Grosses manches : ${d.keyAcc}%</span>`);
           }
           if (d.acesTotal !== null && d.trumpsTotal !== null) {
-            tags.push(`<span class="go-metric-tag">🃏 ${d.acesTotal} As • ${d.trumpsTotal} Atouts</span>`);
+            tags.push(`<span class="go-metric-tag">🃏 ${d.acesTotal} As • ${d.trumpsTotal} Atout${d.trumpsTotal > 1 ? 's' : ''}</span>`);
           }
           if (p.coupes >= 1) {
             tags.push(`<span class="go-metric-tag">✂️ ${p.coupes} coupe${p.coupes > 1 ? 's' : ''}${p.surcoupes ? ` (${p.surcoupes} surc.)` : ''}</span>`);
@@ -8536,6 +8841,7 @@
       if (shownGameOverMatchId !== goId) {
         shownGameOverMatchId = goId;
         openModal('modal-gameover');
+        launchConfetti();
       }
       const rb = $('btn-reopen-summary');
       if (rb) { rb.textContent = '🏆 Classement final'; rb.classList.add('show'); }
@@ -8547,6 +8853,271 @@
         if (v.phase === 'roundEnd') { rb.textContent = '📋 Résultat de la manche'; rb.classList.add('show'); }
         else rb.classList.remove('show');
       }
+    }
+  }
+
+  /* =========================================================
+     CELEBRATORY CONFETTI & WHATSAPP PODIUM PNG SHARE CARD
+     ========================================================= */
+  let confettiAnimId = null;
+  function launchConfetti() {
+    const canvas = $('confetti-canvas');
+    if (!canvas) return;
+    cancelAnimationFrame(confettiAnimId);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.display = 'block';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = ['#ecc258', '#ffe08a', '#34d399', '#f8fafc', '#f87171', '#38bdf8', '#c084fc'];
+    const particles = Array.from({ length: 85 }, () => ({
+      x: W * (0.12 + Math.random() * 0.76),
+      y: -20 - Math.random() * 140,
+      vx: (Math.random() - 0.5) * 4.2,
+      vy: 2.6 + Math.random() * 4.4,
+      w: 6 + Math.random() * 7,
+      h: 4 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.22,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1
+    }));
+
+    const start = performance.now();
+    const tick = now => {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, W, H);
+      let alive = 0;
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.vx *= 0.99;
+        p.rot += p.vr;
+        if (elapsed > 2200) p.alpha = Math.max(0, 1 - (elapsed - 2200) / 950);
+        if (p.alpha > 0.02 && p.y < H + 30) {
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      });
+      if (alive > 0 && elapsed < 3300) {
+        confettiAnimId = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+        canvas.style.display = 'none';
+      }
+    };
+    confettiAnimId = requestAnimationFrame(tick);
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function generateMatchPodiumBlob(matchObj) {
+    const players = ((matchObj && matchObj.players) || []).slice().sort((a, b) => (a.rank - b.rank) || (b.finalScore - a.finalScore));
+    const roundsCount = ((matchObj && matchObj.rounds) || []).length || 1;
+    const mNotes = computeMatchNotes(matchObj);
+
+    const W = 1080;
+    const rowH = 92;
+    const H = Math.max(1060, 440 + players.length * (rowH + 14) + 210);
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Luxury emerald casino felt background
+    const bg = ctx.createRadialGradient(W / 2, H * 0.25, 80, W / 2, H / 2, H * 0.85);
+    bg.addColorStop(0, '#176b4f');
+    bg.addColorStop(0.55, '#0b3c2c');
+    bg.addColorStop(1, '#041912');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Double gold luxury border
+    roundRectPath(ctx, 28, 28, W - 56, H - 56, 36);
+    ctx.strokeStyle = 'rgba(236, 194, 88, 0.72)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    roundRectPath(ctx, 42, 42, W - 84, H - 84, 28);
+    ctx.strokeStyle = 'rgba(236, 194, 88, 0.26)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Header
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 224, 138, 0.55)';
+    ctx.font = '700 28px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('♠   ♥   ♦   ♣', W / 2, 108);
+
+    ctx.fillStyle = '#ffe08a';
+    ctx.font = '900 54px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('🏆 WHIST ASCENSEUR', W / 2, 178);
+
+    const dtStr = new Date(matchObj.playedAt || Date.now()).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+    ctx.fillStyle = 'rgba(248, 245, 236, 0.84)';
+    ctx.font = '700 26px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(`Résultats de la partie • ${roundsCount} manches • ${dtStr}`, W / 2, 224);
+
+    // Column labels
+    let y = 290;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.72)';
+    ctx.font = '800 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('JOUEUR', 96, y);
+    ctx.fillText('CONTRATS', 520, y);
+    ctx.fillText('TIRAGE', 682, y);
+    ctx.fillText('NOTE /10', 816, y);
+    ctx.textAlign = 'right';
+    ctx.fillText('SCORE', W - 88, y);
+
+    y += 20;
+    players.forEach(p => {
+      const d = (mNotes.details && mNotes.details[p.id]) || {};
+      const n10 = mNotes.byId[p.id];
+      const isMvp = mNotes.mvpId === p.id;
+      const isFirst = p.rank === 1;
+
+      roundRectPath(ctx, 68, y, W - 136, rowH, 20);
+      ctx.fillStyle = isFirst ? 'rgba(236, 194, 88, 0.18)' : 'rgba(5, 22, 16, 0.78)';
+      ctx.fill();
+      ctx.strokeStyle = isFirst ? 'rgba(236, 194, 88, 0.78)' : (isMvp ? 'rgba(52, 211, 153, 0.65)' : 'rgba(255,255,255,0.12)');
+      ctx.lineWidth = isFirst ? 2.5 : 1.5;
+      ctx.stroke();
+
+      const cy = y + rowH / 2;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const medal = p.rank === 1 ? '🥇' : (p.rank === 2 ? '🥈' : (p.rank === 3 ? '🥉' : `#${p.rank}`));
+      ctx.font = '800 30px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#ffe08a';
+      ctx.fillText(medal, 92, cy);
+
+      const dispName = `${p.avatarEmoji ? p.avatarEmoji + ' ' : ''}${p.name}${isMvp ? ' ⭐' : ''}`;
+      ctx.fillStyle = '#fffdf8';
+      ctx.font = '900 28px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(dispName.slice(0, 20), 156, cy - 11);
+
+      ctx.fillStyle = 'rgba(248,245,236,0.72)';
+      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText((d.verdict || '').slice(0, 38), 156, cy + 20);
+
+      const pct = Math.round(((p.exactCount || 0) / roundsCount) * 100);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '800 24px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(`${p.exactCount}/${roundsCount} (${pct}%)`, 518, cy);
+
+      let lTxt = '⚖️ —';
+      let lCol = 'rgba(248,245,236,0.75)';
+      if (d.luckPct !== null && d.luckPct !== undefined) {
+        lTxt = `${d.luckPct <= -6 ? '🌧️' : (d.luckPct >= 6 ? '🍀' : '⚖️')} ${d.luckPct > 0 ? '+' : ''}${d.luckPct}%`;
+        lCol = d.luckPct <= -6 ? '#93c5fd' : (d.luckPct >= 6 ? '#fde68a' : '#e2e8f0');
+      }
+      ctx.fillStyle = lCol;
+      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(lTxt, 680, cy);
+
+      // Note pill
+      roundRectPath(ctx, 814, cy - 22, 102, 44, 22);
+      ctx.fillStyle = isMvp ? '#ecc258' : (n10 >= 7.5 ? 'rgba(46, 204, 113, 0.35)' : 'rgba(255,255,255,0.14)');
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isMvp ? '#1f1606' : '#fffdf8';
+      ctx.font = '900 24px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(n10 !== undefined ? n10.toFixed(1) : '—', 865, cy);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = p.finalScore >= 0 ? '#86efac' : '#fca5a5';
+      ctx.font = '900 28px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(`${p.finalScore} pts`, W - 88, cy);
+
+      y += rowH + 14;
+    });
+
+    // Bottom Awards Strip
+    y += 16;
+    const mvpP = mNotes.mvpId ? players.find(p => p.id === mNotes.mvpId) : null;
+    const heroP = players
+      .filter(p => mNotes.details[p.id] && mNotes.details[p.id].luckPct !== null && mNotes.details[p.id].luckPct <= -6)
+      .sort((a, b) => (mNotes.byId[b.id] || 0) - (mNotes.byId[a.id] || 0))[0];
+    const bestStreakP = players.slice().sort((a, b) => (b.bestStreak || 0) - (a.bestStreak || 0))[0];
+
+    const badges = [];
+    if (mvpP) badges.push(`⭐ MVP : ${mvpP.name} (${mNotes.byId[mvpP.id].toFixed(1)}/10)`);
+    if (heroP) badges.push(`🌧️ Héros malgré tirage : ${heroP.name} (${mNotes.details[heroP.id].luckPct}%)`);
+    if (bestStreakP && bestStreakP.bestStreak >= 3) badges.push(`🔥 Série : ${bestStreakP.name} (×${bestStreakP.bestStreak})`);
+
+    if (badges.length) {
+      roundRectPath(ctx, 68, y, W - 136, 78, 18);
+      ctx.fillStyle = 'rgba(236, 194, 88, 0.12)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(236, 194, 88, 0.42)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(badges.join('   •   ').slice(0, 74), W / 2, y + 39);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(248, 245, 236, 0.48)';
+    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText('Whist Ascenseur — Multijoueur en famille', W / 2, H - 68);
+
+    return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  }
+
+  async function shareMatchPodium(matchObj) {
+    if (!matchObj) { toast('Aucun résumé de partie disponible.'); return; }
+    try {
+      const blob = await generateMatchPodiumBlob(matchObj);
+      if (!blob) throw new Error('Génération image impossible');
+      const dateSlug = new Date(matchObj.playedAt || Date.now()).toISOString().slice(0, 10);
+      const file = new File([blob], `whist-podium-${dateSlug}.png`, { type: 'image/png' });
+      const players = (matchObj.players || []).slice().sort((a, b) => a.rank - b.rank);
+      const winner = players[0];
+      const textSummary = `🏆 Whist Ascenseur — Victoire de ${winner ? winner.name : ''} (${winner ? winner.finalScore : 0} pts) !\n` +
+        players.map(p => `${p.rank === 1 ? '🥇' : p.rank === 2 ? '🥈' : p.rank === 3 ? '🥉' : '#' + p.rank} ${p.name} : ${p.finalScore} pts`).join('\n');
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'Podium Whist Ascenseur', text: textSummary, files: [file] });
+        toast('📸 Podium partagé !');
+        return;
+      }
+      // Desktop / fallback: download PNG + copy text summary to clipboard
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `whist-podium-${dateSlug}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      try { await navigator.clipboard.writeText(textSummary); } catch (_) {}
+      toast('📸 Image du podium téléchargée + résumé copié (prêt pour WhatsApp) !', 3400);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      toast('Erreur lors de la création de l’image du podium.');
     }
   }
 
@@ -9898,7 +10469,17 @@
           ? `Manche à 1 carte : <strong>${Math.round((oneCardB.exact / oneCardB.n) * 100)}%</strong> de réussite (${oneCardB.exact}/${oneCardB.n})`
           : '';
 
+        const strengthNote = st.accuracy >= 65
+          ? `Précision solide (${Math.round(st.accuracy)}%)`
+          : (st.regularity >= 70 ? `Bonne régularité (${st.regularity}/100)` : `Combatif (${st.coupes} coupes)`);
+        const improveNote = st.bias > 0.25
+          ? `Annonces un peu trop hautes (+${st.bias.toFixed(2)} pli)`
+          : (st.bias < -0.25 ? `Annonces un peu trop prudentes (${st.bias.toFixed(2)} pli)` : `Écart moyen très propre (${st.mae.toFixed(2)} pli)`);
+
         container.innerHTML = selectorHtml + `
+          <div class="stat-insight-banner">
+            💡 <strong>Bilan joueur :</strong> ${strengthNote} • ${improveNote}${st.avgLuckPct !== null ? ` • Tirage moyen : <strong>${st.avgLuckPct > 0 ? '+' : ''}${st.avgLuckPct}%</strong>` : ''}
+          </div>
           <div class="pro-card-wrap">
             <div class="rating-card ${st.tier.cls} ${st.onFire ? 'on-fire' : ''}">
               ${st.onFire ? '<span class="rc-fire-ribbon">🔥 EN FEU</span>' : ''}
@@ -10080,11 +10661,10 @@
         { k: 'overall', lbl: '⭐ Note /99' },
         { k: 'matchNote', lbl: '📰 Note /10' },
         { k: 'accuracy', lbl: '🎯 Précision' },
+        { k: 'mae', lbl: '📏 Écart MAE' },
         { k: 'avgGame', lbl: '🏆 Moyenne' },
         { k: 'wins', lbl: '👑 Victoires' },
         { k: 'mental', lbl: '🧘 Mental' },
-        { k: 'sabotage', lbl: '💥 Sabotages' },
-        { k: 'meanness', lbl: '😈 Méchanceté' },
         { k: 'bestStreak', lbl: '🔥 Série' }
       ];
       const metricOf = p => {
@@ -10092,10 +10672,9 @@
         if (statsSortKey === 'matchNote') return p.avgMatchNote;
         if (statsSortKey === 'avgGame') return p.games ? p.avgGame : -999;
         if (statsSortKey === 'accuracy') return p.rounds ? p.accuracy : -1;
+        if (statsSortKey === 'mae') return p.rounds ? (10 - p.mae) : -1;
         if (statsSortKey === 'wins') return p.wins;
         if (statsSortKey === 'mental') return p.ratings ? p.ratings.MEN : 0;
-        if (statsSortKey === 'sabotage') return p.contractsSabotagedGiven;
-        if (statsSortKey === 'meanness') return p.meannessPerGame;
         if (statsSortKey === 'bestStreak') return p.bestStreak;
         return p.overall;
       };
@@ -10168,26 +10747,28 @@
               <th>/10</th>
               <th>Part.</th>
               <th>Vict.</th>
-              <th>Moy.</th>
               <th>Préc.</th>
+              <th>Écart</th>
+              <th>Tirage</th>
               <th>MEN</th>
-              <th>Sabot.</th>
               <th>Style</th>
             </tr>
           </thead>
           <tbody>`;
       allShown.forEach(p => {
         const ovrCls = p.overall >= 80 ? 'high' : (p.overall >= 68 ? 'mid' : '');
+        const lTxt = p.avgLuckPct !== null ? `${p.avgLuckPct > 0 ? '+' : ''}${p.avgLuckPct}%` : '—';
+        const lCol = p.avgLuckPct === null ? 'rgba(248,245,236,0.5)' : (p.avgLuckPct <= -5 ? '#93c5fd' : (p.avgLuckPct >= 5 ? '#fde68a' : '#e2e8f0'));
         html += `<tr data-open-prof="${p.id}" style="cursor:pointer;">
           <td><div style="display:flex;align-items:center;gap:6px;">${avatarBadgeHTML(p, 'sm')}<strong>${escapeHtml(p.name)}</strong>${p.onFire ? '🔥' : ''}</div></td>
           <td>${p.overall ? `<span class="ovr-chip ${ovrCls}">${p.overall}</span>` : '<span style="opacity:.45;">—</span>'}</td>
           <td>${p.games ? `<strong>${p.avgMatchNote.toFixed(1)}</strong>` : '—'}</td>
           <td>${p.games}</td>
           <td>${p.wins}</td>
-          <td style="color:var(--gold);font-weight:850;">${p.games ? p.avgGame.toFixed(1) : '—'}</td>
           <td style="color:#86efac;font-weight:850;">${p.rounds ? Math.round(p.accuracy) + '%' : '—'}</td>
+          <td>${p.rounds ? p.mae.toFixed(2) : '—'}</td>
+          <td style="color:${lCol};font-weight:800;">${lTxt}</td>
           <td>${p.ratings ? p.ratings.MEN : '—'}</td>
-          <td style="color:#fca5a5;">${p.contractsSabotagedGiven || '—'}</td>
           <td style="font-size:10.5px;">${p.rounds ? p.prudenceLabel : '—'}</td>
         </tr>`;
       });
@@ -10456,10 +11037,17 @@
                 return `<span class="badge ${p.rank === 1 ? 'badge-gold' : ''}">${rankIcon(p.rank)} ${escapeHtml(p.name)} : ${p.finalScore}${n10 ? ` (${isMvp ? '⭐' : ''}${n10.toFixed(1)})` : ''}</span>`;
               }).join('')}
             </div>
-            ${isOpen ? `<div style="margin-top:6px;">${renderMatchChartSVG(m)}</div>` : ''}
+            ${isOpen ? `<div style="margin-top:8px;">${renderMatchChartSVG(m)}<div style="margin-top:8px;text-align:right;"><button type="button" class="btn btn-secondary btn-sm" data-share-mid="${m.id}">📸 Partager le podium</button></div></div>` : ''}
           </div>`;
         });
         container.innerHTML = html;
+        container.querySelectorAll('[data-share-mid]').forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            const mObj = store.matches.find(x => x.id === btn.getAttribute('data-share-mid'));
+            if (mObj) shareMatchPodium(mObj);
+          };
+        });
         container.querySelectorAll('[data-mid]').forEach(el => {
           el.onclick = () => {
             const id = el.getAttribute('data-mid');
@@ -10694,7 +11282,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     if (k === 's') { e.preventDefault(); renderScoresModal(); openModal('modal-scores'); return; }
     if (k === 'r') { e.preventDefault(); openModal('modal-rules'); return; }
 
-    const myTurnNow = (view.phase === 'bid' || view.phase === 'play') && !view.trickResolving && view.turnSeat === view.mySeat;
+    const myTurnNow = !view.isSpectator && (view.phase === 'bid' || view.phase === 'play') && !view.trickResolving && view.turnSeat === view.mySeat;
     if (view.phase === 'bid' && myTurnNow && /^[0-9]$/.test(e.key)) {
       const val = Number(e.key);
       if (val <= view.cardsPerRound) {
@@ -10817,8 +11405,26 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   };
   $('btn-share-invite').onclick = shareOrCopyInvite;
   $('btn-add-bot').onclick = () => sendAction('addBot');
-  $('sel-duration').onchange = e => sendAction('options', { duration: e.target.value });
-  $('sel-peak').onchange = e => sendAction('options', { peak: Number(e.target.value) });
+  $('sel-rounds').onchange = e => {
+    const [mc, pk] = String(e.target.value || '').split('-').map(Number);
+    if (mc >= 2) sendAction('options', { maxCards: mc, peak: pk === 2 ? 2 : 1, duration: 'custom' });
+  };
+  document.querySelectorAll('#lobby-presets .preset-chip').forEach(btn => {
+    btn.onclick = () => {
+      if (mode !== 'host' && mode !== 'solo') return;
+      const n = Math.max(3, (state && state.players ? state.players.length : 4));
+      const { absMax } = getValidRoundOptions(n);
+      const pr = btn.getAttribute('data-preset');
+      const maxCards = pr === 'express' ? Math.min(4, absMax) : (pr === 'medium' ? Math.min(6, absMax) : absMax);
+      sendAction('options', { duration: pr, maxCards, peak: 1 });
+    };
+  });
+  $('btn-spec-join-play').onclick = () => sendAction('joinAsPlayer');
+  $('btn-share-podium').onclick = () => {
+    if (view && view.completedMatch) shareMatchPodium(view.completedMatch);
+    else if (store.matches.length) shareMatchPodium(store.matches[0]);
+    else toast('Termine d’abord la partie pour partager le podium !');
+  };
   $('btn-start-game').onclick = () => sendAction('start');
   $('btn-leave-lobby').onclick = () => { clearActiveSession(); teardownNetwork(); setConnStatus('Prêt (Multijoueur P2P)', 'warn'); showScreen('home'); };
 
