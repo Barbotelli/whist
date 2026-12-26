@@ -461,11 +461,11 @@
     }
 
     .mobile-board-body {
-      max-height: 132px;
+      max-height: 188px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       border-top: 1px solid rgba(255,255,255,0.08);
-      padding: 3px 8px 6px;
+      padding: 4px 8px 6px;
       transition: max-height 0.25s ease, padding 0.25s ease;
     }
     .mobile-board.collapsed .mobile-board-body {
@@ -943,7 +943,7 @@
       border: 1.5px solid rgba(236, 194, 88, 0.62);
       border-left: 5px solid var(--gold);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(12px);
+      will-change: transform, opacity;
       pointer-events: auto;
       cursor: pointer;
       animation: kahootSlideIn 0.48s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
@@ -1393,7 +1393,7 @@
     /* Viewer's own speech bubble right above their avatar/name in bottom dock */
     .my-chat-bubble {
       position: absolute;
-      left: 12px;
+      left: 84px;
       bottom: calc(100% + 10px);
       max-width: min(260px, 76vw);
       padding: 8px 12px;
@@ -1472,7 +1472,7 @@
       border: 1.5px solid rgba(236, 194, 88, 0.42);
       border-radius: 22px;
       box-shadow: 0 22px 58px rgba(0,0,0,0.78), 0 0 0 1px rgba(255,255,255,0.06) inset;
-      backdrop-filter: blur(14px);
+      will-change: transform;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -1798,21 +1798,21 @@
     .round-splash .rs-title { font-size: 17px; font-weight: 900; color: var(--gold); }
     .round-splash .rs-sub { font-size: 12.5px; font-weight: 700; color: var(--cream); margin-top: 4px; }
 
-    /* Big tactical bid-verdict splash ("ON SE LES ARRACHE !" / "ON SE LES LAISSE !") */
+    /* Big tactical bid-verdict splash ("ON SE LES ARRACHE !" / "ON SE LES LAISSE !") — shown briefly at top after bids */
     .bid-verdict-splash {
       position: absolute;
       left: 50%;
-      top: 48%;
-      transform: translate(-50%, -50%) scale(0.76);
+      top: 23%;
+      transform: translate(-50%, -50%) scale(0.84);
       width: min(92%, 440px);
-      padding: 18px 24px;
-      border-radius: 22px;
+      padding: 16px 22px;
+      border-radius: 20px;
       text-align: center;
       pointer-events: none;
       opacity: 0;
       z-index: 42;
-      backdrop-filter: blur(12px);
-      transition: opacity 0.34s ease, transform 0.42s cubic-bezier(0.2, 0.92, 0.3, 1.15);
+      will-change: transform, opacity;
+      transition: opacity 0.3s ease, transform 0.36s cubic-bezier(0.2, 0.92, 0.3, 1.15);
     }
     .bid-verdict-splash.show {
       opacity: 1;
@@ -4112,7 +4112,6 @@
               <div id="banner-status" class="banner-status">Chargement…</div>
               <div id="turn-timer-wrap" class="turn-timer-wrap"><div id="turn-timer-fill" class="turn-timer-fill"></div></div>
               <div class="status-sub-row">
-                <div id="bid-verdict-pill" class="bid-verdict-pill"></div>
                 <div id="lead-suit-pill" class="lead-suit-pill"></div>
                 <button id="btn-nudge" type="button" class="nudge-btn">🔔 Toc-toc</button>
                 <button id="btn-reopen-summary" type="button" class="reopen-banner-btn">🏆 Voir le classement</button>
@@ -5249,13 +5248,15 @@
      ========================================================= */
   const SESSION_KEY = 'whist_active_session_v1';
 
-  function saveActiveSession() {
+  let saveSessionTimer = null;
+  function flushActiveSessionSave() {
+    clearTimeout(saveSessionTimer);
+    saveSessionTimer = null;
     if (!state || (mode !== 'host' && mode !== 'solo')) return;
     if (state.phase === 'lobby' || state.phase === 'gameOver') {
       clearActiveSession();
       return;
     }
-    // Avoid saving mid-sweep animation frame so restored state is always clean & playable
     if (state.trickResolving || state.drawOutcome) return;
     try {
       const snap = {
@@ -5269,6 +5270,22 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify(snap));
     } catch (_) {}
   }
+
+  function saveActiveSession() {
+    if (!state || (mode !== 'host' && mode !== 'solo')) return;
+    if (state.phase === 'lobby' || state.phase === 'gameOver') {
+      clearTimeout(saveSessionTimer);
+      clearActiveSession();
+      return;
+    }
+    if (state.trickResolving || state.drawOutcome) return;
+    clearTimeout(saveSessionTimer);
+    saveSessionTimer = setTimeout(flushActiveSessionSave, 350);
+  }
+  window.addEventListener('pagehide', flushActiveSessionSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushActiveSessionSave();
+  });
 
   function loadActiveSession() {
     try {
@@ -5725,16 +5742,14 @@
       state.turnSeat = state.roundStarter;
       const total = state.players.reduce((a, p) => a + p.bid, 0);
       const diff = total - state.cardsPerRound;
-      const vMode = diff > 0 ? 'arrache' : 'laisse';
       state.bidVerdict = {
         id: state.bidSeq,
         total,
         available: state.cardsPerRound,
         diff,
-        mode: vMode
+        mode: diff > 0 ? 'arrache' : 'laisse'
       };
-      const tag = vMode === 'arrache' ? '🔥 On se les arrache !' : '🕊️ On se les laisse !';
-      state.banner = `${tag} (${total}/${state.cardsPerRound}) • ${state.players[state.turnSeat].name} entame`;
+      state.banner = `Total demandé : ${total} pour ${state.cardsPerRound} pli${state.cardsPerRound > 1 ? 's' : ''} • ${state.players[state.turnSeat].name} entame`;
     } else {
       state.turnSeat = (seat + 1) % state.players.length;
       state.banner = `${state.players[seat].name} demande ${val} • À ${state.players[state.turnSeat].name}`;
@@ -6851,6 +6866,10 @@
   let bidBubbleTimer = null;
   let lastBidVerdictId = 0;
   let bidVerdictTimer = null;
+  let lastHandRenderKey = '';
+  let lastTrumpCardKey = '';
+  let lastElevatorKey = '';
+  let currentHandContext = { myPlayTurn: false, sortedHand: [], leadSuit: null };
   let lastSeenChatId = 0;
   let hasSyncedChat = false;
   let unreadChatCount = 0;
@@ -6889,8 +6908,10 @@
     clearTimeout(bidBubbleTimer);
     lastBidVerdictId = 0;
     clearTimeout(bidVerdictTimer);
+    lastHandRenderKey = '';
+    lastTrumpCardKey = '';
+    lastElevatorKey = '';
     if ($('bid-verdict-splash')) $('bid-verdict-splash').className = 'bid-verdict-splash';
-    if ($('bid-verdict-pill')) $('bid-verdict-pill').className = 'bid-verdict-pill';
     lastSeenChatId = 0;
     hasSyncedChat = false;
     unreadChatCount = 0;
@@ -7319,9 +7340,14 @@
     return `<svg viewBox="0 0 100 146" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${body}</svg>`;
   }
 
+  const cardHTMLCache = new Map();
   function cardHTML(card, size = 'md', trumpSuit = null, showTrumpStar = false) {
+    const isTrump = !!(trumpSuit && card.s === trumpSuit);
+    const cacheKey = `${card.s}${card.r}|${size}|${isTrump ? 1 : 0}|${showTrumpStar ? 1 : 0}`;
+    const cached = cardHTMLCache.get(cacheKey);
+    if (cached) return cached;
+
     const m = SUIT_META[card.s];
-    const isTrump = trumpSuit && card.s === trumpSuit;
     const rankStr = RANK_LABELS[card.r];
     const rankCls = card.r === 10 ? 'card-rank rank-10' : 'card-rank';
     const cls = [
@@ -7331,12 +7357,14 @@
       size === 'sm' ? 'sm' : '',
       isTrump ? 'trump-outline' : ''
     ].filter(Boolean).join(' ');
-    return `<div class="${cls}">
+    const html = `<div class="${cls}">
       <div class="card-corner top"><span class="${rankCls}">${rankStr}</span></div>
       ${showTrumpStar && isTrump ? '<span class="trump-star" title="Atout">★</span>' : ''}
       <div class="card-art">${cardArtSVG(card, size)}</div>
       <div class="card-corner bot"><span class="${rankCls}">${rankStr}</span></div>
     </div>`;
+    cardHTMLCache.set(cacheKey, html);
+    return html;
   }
 
   function showRoundSplash(roundIdx, totalRounds, cardsCount, trumpSuit, starterName) {
@@ -7502,23 +7530,27 @@
 
     // 2. Desktop right sidebar (and mobile drawer when tapped)
     $('side-round-badge').textContent = v.phase === 'draw' ? 'Tirage' : `M${v.roundIdx + 1}/${rTotal}`;
-    const track = $('elevator-track');
-    track.innerHTML = '';
-    v.roundList.forEach((c, idx) => {
-      const sp = document.createElement('span');
-      let cls = 'elev-step';
-      if (v.phase !== 'draw') {
-        if (idx < v.roundIdx) cls += ' done';
-        else if (idx === v.roundIdx) cls += ' now';
-        else if (idx === v.roundIdx + 1) cls += ' next';
+    const elevKey = `${v.phase === 'draw' ? 'd' : v.roundIdx}|${v.roundList.join(',')}`;
+    if (elevKey !== lastElevatorKey) {
+      lastElevatorKey = elevKey;
+      const track = $('elevator-track');
+      track.innerHTML = '';
+      v.roundList.forEach((c, idx) => {
+        const sp = document.createElement('span');
+        let cls = 'elev-step';
+        if (v.phase !== 'draw') {
+          if (idx < v.roundIdx) cls += ' done';
+          else if (idx === v.roundIdx) cls += ' now';
+          else if (idx === v.roundIdx + 1) cls += ' next';
+        }
+        sp.className = cls;
+        sp.textContent = String(c);
+        track.appendChild(sp);
+      });
+      const activeStep = track.querySelector('.elev-step.now');
+      if (activeStep) {
+        track.scrollLeft = Math.max(0, activeStep.offsetLeft - (track.clientWidth / 2) + (activeStep.clientWidth / 2));
       }
-      sp.className = cls;
-      sp.textContent = String(c);
-      track.appendChild(sp);
-    });
-    const activeStep = track.querySelector('.elev-step.now');
-    if (activeStep) {
-      track.scrollLeft = Math.max(0, activeStep.offsetLeft - (track.clientWidth / 2) + (activeStep.clientWidth / 2));
     }
 
     if (v.phase === 'draw') {
@@ -7535,9 +7567,7 @@
     } else {
       const diff = sumBids - v.cardsPerRound;
       const diffTag = bidsMade === N
-        ? (diff > 0
-          ? `<span style="color:#fdba74;font-weight:900;">🔥 On se les arrache (+${diff})</span>`
-          : `<span style="color:#7dd3fc;font-weight:900;">🕊️ On se les laisse (${diff})</span>`)
+        ? `<span style="color:${diff > 0 ? '#fca5a5' : '#93c5fd'};">(${diff > 0 ? '+' + diff : diff})</span>`
         : `<span style="opacity:.65;">(${bidsMade}/${N})</span>`;
       sumBox.innerHTML = `<span>Total demandé</span><span><strong>${sumBids}</strong> / ${v.cardsPerRound} ${diffTag}</span>`;
     }
@@ -7982,17 +8012,22 @@
     applyDeckPalette();
     $('btn-last-trick').style.display = (v.lastCompletedTrick && v.phase === 'play') ? 'inline-flex' : 'none';
 
-    // Trump corner card
+    // Trump corner card (only re-render SVG when trump actually changes)
     if (v.trumpCard && v.phase !== 'draw') {
       $('trump-corner').style.display = 'flex';
       const tc = $('trump-corner-card');
-      tc.innerHTML = cardHTML(v.trumpCard, 'sm', v.trumpSuit, true);
-      if (isFreshRoundDeal) {
-        tc.classList.remove('trump-flip-anim');
-        void tc.offsetWidth;
-        tc.classList.add('trump-flip-anim');
+      const tKey = `${v.trumpCard.id}|${v.trumpSuit}|${v.roundIdx}`;
+      if (tKey !== lastTrumpCardKey) {
+        lastTrumpCardKey = tKey;
+        tc.innerHTML = cardHTML(v.trumpCard, 'sm', v.trumpSuit, true);
+        if (isFreshRoundDeal) {
+          tc.classList.remove('trump-flip-anim');
+          void tc.offsetWidth;
+          tc.classList.add('trump-flip-anim');
+        }
       }
     } else {
+      lastTrumpCardKey = '';
       $('trump-corner').style.display = 'none';
     }
 
@@ -8082,37 +8117,26 @@
       banner.textContent = v.banner;
     }
 
-    // Bid Verdict splash ("ON SE LES ARRACHE !" vs "ON SE LES LAISSE !") + persistent tactical pill
-    const bvPill = $('bid-verdict-pill');
-    if (v.phase === 'play' && v.bidVerdict) {
+    // Bid Verdict splash ("ON SE LES ARRACHE !" vs "ON SE LES LAISSE !") — shown briefly in big at top right after bids, then disappears cleanly!
+    if (v.phase === 'play' && v.bidVerdict && v.bidVerdict.id && v.bidVerdict.id !== lastBidVerdictId) {
       const bv = v.bidVerdict;
       const isArr = bv.mode === 'arrache';
-      if (bvPill) {
-        bvPill.className = `bid-verdict-pill show mode-${bv.mode}`;
-        bvPill.textContent = isArr
-          ? `🔥 On se les arrache ! (${bv.total}/${bv.available})`
-          : `🕊️ On se les laisse ! (${bv.total}/${bv.available})`;
+      lastBidVerdictId = bv.id;
+      const sp = $('bid-verdict-splash');
+      if (sp) {
+        $('bv-title').textContent = isArr ? '🔥 ON SE LES ARRACHE !' : '🕊️ ON SE LES LAISSE !';
+        const diffTxt = bv.diff > 0 ? `+${bv.diff}` : `${bv.diff}`;
+        $('bv-counts').textContent = `${bv.total} pli${bv.total > 1 ? 's' : ''} demandé${bv.total > 1 ? 's' : ''} pour ${bv.available} disponible${bv.available > 1 ? 's' : ''} (${diffTxt})`;
+        $('bv-tip').textContent = isArr
+          ? '⚔️ Il n’y en aura pas pour tout le monde — battez-vous pour vos plis !'
+          : '🛡️ Trop de plis libres — évitez de vous faire piéger avec un pli en trop !';
+        sp.className = `bid-verdict-splash mode-${bv.mode}`;
+        void sp.offsetWidth;
+        sp.classList.add('show');
+        playSound('streak');
+        clearTimeout(bidVerdictTimer);
+        bidVerdictTimer = setTimeout(() => { sp.classList.remove('show'); }, 2800);
       }
-      if (bv.id && bv.id !== lastBidVerdictId) {
-        lastBidVerdictId = bv.id;
-        const sp = $('bid-verdict-splash');
-        if (sp) {
-          $('bv-title').textContent = isArr ? '🔥 ON SE LES ARRACHE !' : '🕊️ ON SE LES LAISSE !';
-          const diffTxt = bv.diff > 0 ? `+${bv.diff}` : `${bv.diff}`;
-          $('bv-counts').textContent = `${bv.total} pli${bv.total > 1 ? 's' : ''} demandé${bv.total > 1 ? 's' : ''} pour ${bv.available} disponible${bv.available > 1 ? 's' : ''} (${diffTxt})`;
-          $('bv-tip').textContent = isArr
-            ? '⚔️ Il n’y en aura pas pour tout le monde — battez-vous pour vos plis !'
-            : '🛡️ Trop de plis libres — évitez de vous faire piéger avec un pli en trop !';
-          sp.className = `bid-verdict-splash mode-${bv.mode}`;
-          void sp.offsetWidth;
-          sp.classList.add('show');
-          playSound('streak');
-          clearTimeout(bidVerdictTimer);
-          bidVerdictTimer = setTimeout(() => { sp.classList.remove('show'); }, 3100);
-        }
-      }
-    } else if (bvPill) {
-      bvPill.className = 'bid-verdict-pill';
     }
 
     const leadPill = $('lead-suit-pill');
@@ -8198,10 +8222,8 @@
       bidBar.innerHTML = '';
     }
 
-    // Hand (preserves scrollLeft, dynamically adapts card overlap on phones, zero flicker on tap!)
+    // Hand (diff-checked SVG DOM reuse + single delegated click handler = silky smooth, zero lag!)
     const handEl = $('hand-scroll');
-    const prevScrollLeft = isFreshRoundDeal ? 0 : handEl.scrollLeft;
-    handEl.innerHTML = '';
     const sortedHand = sortHand(v.myHand || [], v.trumpSuit);
     const leadSuit = v.trick.length > 0 ? v.trick[0].card.s : null;
     if (!sortedHand.some(c => c.id === selectedCardId)) selectedCardId = null;
@@ -8222,43 +8244,76 @@
     handEl.style.setProperty('--card-overlap', `${overlapPx}px`);
 
     const myPlayTurn = v.phase === 'play' && myTurnNow;
-    sortedHand.forEach((c, idx) => {
-      const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
-      const isSel = myPlayTurn && c.id === selectedCardId;
-      const suitGap = idx > 0 && sortedHand[idx - 1].s !== c.s;
-      const wrap = document.createElement('div');
-      wrap.setAttribute('data-cid', c.id);
-      wrap.className = [
-        'hand-card-wrap',
-        suitGap ? 'suit-gap' : '',
-        isFreshRoundDeal ? 'deal-in' : '',
-        (myPlayTurn && legal) ? 'playable-glow' : '',
-        !legal ? 'illegal' : '',
-        isSel ? 'selected' : ''
-      ].filter(Boolean).join(' ');
-      if (isFreshRoundDeal) wrap.style.animationDelay = `${idx * 105}ms`;
-      wrap.innerHTML = cardHTML(c, 'md', v.trumpSuit, true);
-      wrap.onclick = () => {
-        if (!myPlayTurn) return;
+    currentHandContext = { myPlayTurn, sortedHand, leadSuit };
+
+    const handKey = `${sortedHand.map(c => c.id).join(',')}|${v.trumpSuit || ''}`;
+    if (handKey !== lastHandRenderKey || isFreshRoundDeal) {
+      lastHandRenderKey = handKey;
+      const prevScrollLeft = isFreshRoundDeal ? 0 : handEl.scrollLeft;
+      const frag = document.createDocumentFragment();
+      sortedHand.forEach((c, idx) => {
+        const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
+        const isSel = myPlayTurn && c.id === selectedCardId;
+        const suitGap = idx > 0 && sortedHand[idx - 1].s !== c.s;
+        const wrap = document.createElement('div');
+        wrap.setAttribute('data-cid', c.id);
+        wrap.className = [
+          'hand-card-wrap',
+          suitGap ? 'suit-gap' : '',
+          isFreshRoundDeal ? 'deal-in' : '',
+          (myPlayTurn && legal) ? 'playable-glow' : '',
+          !legal ? 'illegal' : '',
+          isSel ? 'selected' : ''
+        ].filter(Boolean).join(' ');
+        if (isFreshRoundDeal) wrap.style.animationDelay = `${idx * 90}ms`;
+        wrap.innerHTML = cardHTML(c, 'md', v.trumpSuit, true);
+        frag.appendChild(wrap);
+      });
+      handEl.innerHTML = '';
+      handEl.appendChild(frag);
+      if (!isFreshRoundDeal) handEl.scrollLeft = prevScrollLeft;
+    } else {
+      // Zero SVG re-parse! Just update lightweight state classes in place
+      const children = handEl.children;
+      for (let i = 0; i < sortedHand.length && i < children.length; i++) {
+        const c = sortedHand[i];
+        const wrap = children[i];
+        const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
+        const isSel = myPlayTurn && c.id === selectedCardId;
+        wrap.classList.toggle('playable-glow', !!(myPlayTurn && legal));
+        wrap.classList.toggle('illegal', !legal);
+        wrap.classList.toggle('selected', isSel);
+      }
+    }
+
+    if (!handEl._delegatedClickBound) {
+      handEl._delegatedClickBound = true;
+      handEl.addEventListener('click', e => {
+        const wrap = e.target.closest('.hand-card-wrap');
+        if (!wrap) return;
+        const cid = wrap.getAttribute('data-cid');
+        const ctx = currentHandContext;
+        if (!ctx.myPlayTurn) return;
+        const cardObj = ctx.sortedHand.find(x => x.id === cid);
+        if (!cardObj) return;
+        const legal = isLegalCard(cardObj, ctx.sortedHand, ctx.leadSuit);
         if (!legal) {
           playSound('err');
           vibrateSafe([25, 25, 25]);
-          toast(`Tu dois fournir du ${SUIT_META[leadSuit].symbol} ${SUIT_META[leadSuit].name} !`);
+          toast(`Tu dois fournir du ${SUIT_META[ctx.leadSuit].symbol} ${SUIT_META[ctx.leadSuit].name} !`);
           return;
         }
-        if (selectedCardId === c.id) {
+        if (selectedCardId === cardObj.id) {
           selectedCardId = null;
           updateHandSelectionUI();
-          sendAction('play', { cardId: c.id });
+          sendAction('play', { cardId: cardObj.id });
         } else {
-          selectedCardId = c.id;
+          selectedCardId = cardObj.id;
           vibrateSafe([10]);
           updateHandSelectionUI();
         }
-      };
-      handEl.appendChild(wrap);
-    });
-    if (!isFreshRoundDeal) handEl.scrollLeft = prevScrollLeft;
+      });
+    }
 
     const confBtn = $('btn-confirm-play');
     confBtn.onclick = () => {
