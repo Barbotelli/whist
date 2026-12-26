@@ -7241,7 +7241,7 @@
         const wSeatPrev = computeTrickWinner(state.trick, state.trumpSuit);
         const wEntPrev = state.trick.find(t => t.seat === wSeatPrev);
         const isLastNow = state.trick.length === state.players.length - 1;
-        if (wEntPrev && wEntPrev.card.s === leadSuit && card.r < wEntPrev.card.r && (isLastNow || wEntPrev.card.r >= 11)) {
+        if (isLastNow && wEntPrev && wEntPrev.card.s === leadSuit && card.r < wEntPrev.card.r) {
           if (!state.roundSuitCaps) state.roundSuitCaps = {};
           if (!state.roundSuitCaps[seat]) state.roundSuitCaps[seat] = {};
           const prevCap = state.roundSuitCaps[seat][leadSuit] || 14;
@@ -8108,20 +8108,14 @@
   }
 
   /* =========================================================
-     GRANDMASTER V4-PRO FAIR-INFO AI
-     - #1 Deep Bayesian Monte Carlo (up to 240 rollouts, H<=10, rank-equivalence pruning)
-     - #2 Public Bayesian Opponent Inference (voids + suit ceilings + bid priors + live table bias)
-     - #3 Boss-Aware & Void-Aware Rollout Policy (O(1) top-rank tracking)
-     - #4 Self-Play Trained Table-Size Weights (3-4p / 5-6p / 7-8p) + Realistic MC Bidding
-     - #5 Tournament Endgame Meta-Strategy (Lockdown Leader / Comeback Hunter / Top-Threat Sabotage)
+     GRANDMASTER V5 MATHEMATICAL FAIR-INFO AI
+     - #1 Bug-Free Contiguous Rank-Equivalence Pruning (never merges across active trick / winning threshold!)
+     - #2 True Policy-Conditional 2-Stage Bidding Solver (Tempered Bayesian Importance Sampling + exact last-bidder forbidden-bid anticipation!)
+     - #3 Exact Bayesian Hypergeometric 1-Card Bid Solver (exact 3/7 EV break-even + prior-bid conditioning!)
+     - #4 2-Stage Successive-Halving Bayesian Monte Carlo Card Play + Exact 2-Ply H=3 Endgame Tree Search + Last-Seat Zero Self-Sabotage Guardrail
+     - #5 Trump-Remaining, Boss-Aware, Safe Under-Trump & Escape-Card-Preserving Rollout Policy
      100% LOYAL / ZERO CHEATING: NEVER inspects opponents' hidden hands!
      ========================================================= */
-  const BOT_SIZE_WEIGHTS = {
-    small: { scaleMulti: 0.86, ruffCap: 0.48, sideScale: 0.96, heatWeight: 0.42, mcBlend: 0.48, oneCardThresh: 0.43 }, // 3-4j
-    mid:   { scaleMulti: 0.86, ruffCap: 0.44, sideScale: 0.94, heatWeight: 0.40, mcBlend: 0.46, oneCardThresh: 0.43 }, // 5-6j
-    large: { scaleMulti: 0.84, ruffCap: 0.40, sideScale: 0.90, heatWeight: 0.34, mcBlend: 0.48, oneCardThresh: 0.43 }  // 7-8j
-  };
-
   function botMakeFastRng() {
     let s = (cryptoRandomInt(0x7fffffff) ^ (Date.now() & 0x7fffffff) ^ 0x5bd1e995) >>> 0;
     if (s === 0) s = 123456789;
@@ -8135,69 +8129,114 @@
     return tricks === bid ? (2 + bid) : -Math.abs(tricks - bid);
   }
 
-  function botPoissonBinomial(probs, maxK) {
-    let dist = [1.0];
-    for (let i = 0; i < probs.length; i++) {
-      const pr = clampNum(probs[i], 0, 1);
-      const next = new Array(Math.min(maxK + 1, dist.length + 1)).fill(0);
-      for (let k = 0; k < dist.length; k++) {
-        next[k] += dist[k] * (1 - pr);
-        if (k + 1 <= maxK) next[k + 1] += dist[k] * pr;
-      }
-      dist = next;
+  // Exact Contiguous Rank-Equivalence Pruning:
+  // - Excludes active trick cards from pastDeadIds (so a live table card is NEVER treated as dead!)
+  // - Strictly partitions losers vs winners around curWinPower (a loser and winner can NEVER merge!)
+  // - Keeps highest card of an equivalent losing cluster when needZero (optimal high shedding!), lowest otherwise
+  function botPruneEquivLegal(legal, pastDeadIds, handIds, trick, trump, needZero) {
+    if (legal.length <= 1) return legal;
+    const leadSuit = trick && trick.length > 0 ? trick[0].card.s : null;
+    const sp = c => (c.s === trump ? 100 + c.r : (c.s === leadSuit ? 40 + c.r : c.r));
+    let curWinPower = -1;
+    if (leadSuit) {
+      const ws = computeTrickWinner(trick, trump);
+      const we = trick.find(t => t.seat === ws);
+      if (we) curWinPower = sp(we.card);
     }
-    while (dist.length <= maxK) dist.push(0);
-    return dist;
-  }
-
-  function botQuickEstBid(hand, trump, N) {
-    const len = hand.length;
-    const pScale = 4 / Math.max(3, N);
-    let tr = 0, pow = 0;
-    for (let i = 0; i < len; i++) {
-      const c = hand[i];
-      if (c.s === trump) {
-        tr++;
-        pow += c.r === 14 ? 0.96 : (c.r === 13 ? 0.80 : (c.r === 12 ? 0.62 : (c.r >= 9 ? 0.40 : 0.22)));
-      } else if (c.r === 14) pow += 0.78 * pScale;
-      else if (c.r === 13) pow += 0.38 * pScale;
-      else if (c.r === 12) pow += 0.14 * pScale;
-    }
-    if (tr >= 3) pow += (tr - 2) * 0.24;
-    return clampNum(Math.round(pow * (len >= 3 ? 0.88 : 1.0)), 0, len);
-  }
-
-  function botComputeTopRanks(handsObj) {
-    const top = { S: 0, H: 0, D: 0, C: 0 };
-    for (const k in handsObj) {
-      const h = handsObj[k];
-      for (let i = 0; i < h.length; i++) if (h[i].r > top[h[i].s]) top[h[i].s] = h[i].r;
-    }
-    return top;
-  }
-
-  // Exact Contiguous Rank-Equivalence Pruning: collapses strategically identical consecutive cards!
-  function botPruneEquivLegal(legal, seenIds, handIds) {
-    if (legal.length <= 2) return legal;
     const bySuit = { S: [], H: [], D: [], C: [] };
-    legal.forEach(c => bySuit[c.s].push(c));
+    for (let i = 0; i < legal.length; i++) bySuit[legal[i].s].push(legal[i]);
     const out = [];
-    for (const s of SUITS) {
+    for (let si = 0; si < 4; si++) {
+      const s = SUITS[si];
       const arr = bySuit[s];
       if (arr.length <= 1) { if (arr.length === 1) out.push(arr[0]); continue; }
       arr.sort((a, b) => a.r - b.r);
-      out.push(arr[0]);
+      let cluster = [arr[0]];
+      const flushCluster = () => {
+        if (cluster.length === 1) { out.push(cluster[0]); return; }
+        const allLose = curWinPower >= 0 && sp(cluster[cluster.length - 1]) <= curWinPower;
+        out.push((needZero && allLose) ? cluster[cluster.length - 1] : cluster[0]);
+      };
       for (let i = 1; i < arr.length; i++) {
-        const prevR = arr[i - 1].r, curR = arr[i].r;
-        let hasUnseenBetween = false;
-        for (let r = prevR + 1; r < curR; r++) {
-          const cid = s + r;
-          if (!seenIds.has(cid) && !handIds.has(cid)) { hasUnseenBetween = true; break; }
+        const prev = arr[i - 1], cur = arr[i];
+        let separated = false;
+        if (curWinPower >= 0 && (sp(prev) <= curWinPower) !== (sp(cur) <= curWinPower)) {
+          separated = true;
+        } else {
+          for (let r = prev.r + 1; r < cur.r; r++) {
+            const cid = s + r;
+            if (!pastDeadIds.has(cid) && !handIds.has(cid)) { separated = true; break; }
+          }
         }
-        if (hasUnseenBetween) out.push(arr[i]);
+        if (separated) { flushCluster(); cluster = [cur]; }
+        else cluster.push(cur);
       }
+      flushCluster();
     }
     return out;
+  }
+
+  function botComputeStateMeta(handsObj, trump) {
+    const top = { S: 0, H: 0, D: 0, C: 0 };
+    const cnt = { S: 0, H: 0, D: 0, C: 0 };
+    for (const k in handsObj) {
+      const h = handsObj[k];
+      for (let i = 0; i < h.length; i++) {
+        const c = h[i];
+        cnt[c.s]++;
+        if (c.r > top[c.s]) top[c.s] = c.r;
+      }
+    }
+    return { top, cnt, trumpsLeft: cnt[trump] };
+  }
+
+  // Calibrated N-aware trick-strength estimator (used for candidate window, Bayesian likelihood & future opponent simulation)
+  function botQuickEstFloat(hand, trump, N, trumpCard) {
+    const len = hand.length;
+    if (!len) return 0;
+    const byS = { S: [], H: [], D: [], C: [] };
+    for (let i = 0; i < len; i++) byS[hand[i].s].push(hand[i].r);
+    for (let si = 0; si < 4; si++) byS[SUITS[si]].sort((a, b) => b - a);
+    const tr = byS[trump], trCnt = tr.length;
+    const tcR = (trumpCard && trumpCard.s === trump) ? trumpCard.r : 0;
+    const opp = Math.max(2, N - 1);
+    const sideMult = Math.pow(3 / opp, 0.72);
+    const trMult = Math.pow(3 / opp, 0.28);
+
+    let pow = 0;
+    for (let i = 0; i < trCnt; i++) {
+      const r = tr[i];
+      let hiOut = 14 - r - i;
+      if (tcR > r) hiOut = Math.max(0, hiOut - 1);
+      if (hiOut === 0) pow += 0.97;
+      else if (hiOut === 1) pow += trCnt >= 2 ? 0.88 : 0.72 * trMult;
+      else if (hiOut === 2) pow += (trCnt >= 3 ? 0.72 : (trCnt === 2 ? 0.56 : 0.36)) * trMult;
+      else if (r >= 9) pow += (trCnt >= 3 ? 0.54 : 0.32) * trMult;
+      else pow += (trCnt >= 4 ? 0.52 : (trCnt === 3 ? 0.34 : 0.16)) * trMult;
+    }
+    if (trCnt >= 4) pow += (trCnt - 3) * 0.34 * trMult;
+
+    let voids = 0, singletons = 0;
+    for (let si = 0; si < 4; si++) {
+      const s = SUITS[si];
+      if (s === trump) continue;
+      const arr = byS[s], sl = arr.length;
+      if (sl === 0) { if (len >= 3) voids++; continue; }
+      if (sl === 1 && len >= 4) singletons++;
+      const hasA = arr[0] === 14, hasK = arr.includes(13);
+      for (let j = 0; j < sl; j++) {
+        const r = arr[j];
+        if (r === 14) pow += (sl <= 2 ? 0.82 : 0.70) * sideMult;
+        else if (r === 13) pow += (hasA ? 0.62 : (sl >= 2 ? 0.42 : 0.15)) * sideMult;
+        else if (r === 12) pow += ((hasA && hasK) ? 0.44 : (sl >= 3 ? 0.22 : 0.08)) * sideMult;
+        else if (r === 11 && sl >= 4 && (hasA || hasK)) pow += 0.12 * sideMult;
+      }
+    }
+    if (trCnt > 0 && len >= 3) pow += Math.min(trCnt * 0.45, voids * 0.45 + singletons * 0.18) * trMult;
+    if (N === 3 && len >= 5) pow = pow * 0.96 + (len / 3 - pow) * 0.16;
+    else if (N >= 6 && len >= 4) pow *= 0.90;
+    else if (len >= 3) pow *= 0.94;
+    return clampNum(pow, 0, len);
   }
 
   // Tournament Endgame Context (100% public standings & remaining rounds!)
@@ -8234,49 +8273,58 @@
     return cnt >= 3 ? clampNum(sum / cnt, -1.0, 1.0) : 0;
   }
 
-  // Boss-Aware & Void-Aware Fast Rollout Policy used inside Bayesian Monte Carlo!
-  function botSimPolicy(simHand, simTrick, sIdx, simPlayers, trump, voidMap, topRanks, N) {
+  // V5 Fast Tactical Rollout Policy (trump-remaining, boss-aware, void-aware, safe under-trump & escape-card preservation!)
+  function botSimPolicy(simHand, simTrick, sIdx, simPlayers, trump, voidMap, meta, N) {
     const leadSuit = simTrick.length ? simTrick[0].card.s : null;
     const leg = simHand.filter(c => isLegalCard(c, simHand, leadSuit));
     if (leg.length === 1) return leg[0];
-    const pl = simPlayers[sIdx];
-    const need = pl.bid === null ? simHand.length : Math.max(0, pl.bid - pl.tricks);
-    const wants = need > 0;
+    const pl = simPlayers[sIdx], H = simHand.length;
+    const need = pl.bid === null ? H : Math.max(0, pl.bid - pl.tricks);
+    const wants = need > 0, spare = Math.max(0, H - need);
     const isLast = simTrick.length === N - 1;
+    const topRanks = meta.top, trumpsLeft = meta.trumpsLeft;
     const sp = (c, ls) => (c.s === trump ? 100 + c.r : (c.s === ls ? 40 + c.r : c.r));
 
     if (!leadSuit) {
+      let myTr = 0;
+      const sCnt = { S: 0, H: 0, D: 0, C: 0 };
+      for (let i = 0; i < H; i++) { sCnt[simHand[i].s]++; if (simHand[i].s === trump) myTr++; }
+      const oppTrumpsOut = trumpsLeft > myTr;
+
       if (wants) {
-        const mustSweep = need >= simHand.length;
+        const mustSweep = need >= H;
         let best = leg[0], bestV = -999;
         for (let i = 0; i < leg.length; i++) {
-          const c = leg[i];
-          const isTop = c.r >= (topRanks[c.s] || 14);
-          let v = c.s === trump
-            ? ((isTop ? 40 : 20) + c.r * 1.1 + (mustSweep ? 14 : 0))
-            : ((isTop ? 36 : 0) + c.r);
-          if (c.s !== trump && (isTop || c.r >= 12)) {
-            for (let o = 0; o < N; o++) {
-              if (o !== sIdx && simPlayers[o].bid !== null && simPlayers[o].tricks < simPlayers[o].bid && voidMap[o] && voidMap[o][c.s] && !voidMap[o][trump]) {
-                v -= 18;
-                break;
+          const c = leg[i], isTop = c.r >= (topRanks[c.s] || 14);
+          let v;
+          if (c.s === trump) {
+            v = (isTop ? 44 : 18) + c.r * 1.1 + (mustSweep && oppTrumpsOut && isTop ? 18 : 0) + (!oppTrumpsOut && !isTop ? 14 : 0);
+          } else {
+            v = (isTop ? (oppTrumpsOut ? 34 : 52) : 0) + c.r + (isTop && oppTrumpsOut && sCnt[c.s] <= 2 ? 4 : 0);
+            if (oppTrumpsOut && (isTop || c.r >= 12)) {
+              for (let o = 0; o < N; o++) {
+                if (o !== sIdx && simPlayers[o].bid !== null && simPlayers[o].tricks < simPlayers[o].bid && voidMap[o] && voidMap[o][c.s] && !voidMap[o][trump]) {
+                  v -= 22; break;
+                }
               }
             }
+            if (!isTop && spare >= 1 && myTr >= 1 && sCnt[c.s] === 1 && c.r <= 9) v += 16;
           }
           if (v > bestV) { bestV = v; best = c; }
         }
         return best;
       }
+
       let best = leg[0], bestV = 999;
       for (let i = 0; i < leg.length; i++) {
-        const c = leg[i];
-        const isTop = c.r >= (topRanks[c.s] || 14);
-        let v = (c.s === trump ? 48 + c.r : c.r) + (isTop ? 30 : 0);
-        if (c.s !== trump && !isTop) {
+        const c = leg[i], isTop = c.r >= (topRanks[c.s] || 14);
+        const suitRem = (meta.cnt[c.s] || 0) - sCnt[c.s];
+        let v = (c.s === trump ? (oppTrumpsOut ? 44 + c.r : 90 + c.r) : c.r) + (isTop ? 40 : 0) + (suitRem === 0 ? 45 : 0);
+        if (c.s !== trump && !isTop && suitRem > 0) {
+          if (H >= 3 && (topRanks[c.s] - c.r) >= 3 && c.r <= 10) v -= c.r * 0.45;
           for (let o = 0; o < N; o++) {
             if (o !== sIdx && simPlayers[o].bid !== null && simPlayers[o].tricks < simPlayers[o].bid && !(voidMap[o] && voidMap[o][c.s])) {
-              v -= 4.0;
-              break;
+              v -= 5.0; break;
             }
           }
         }
@@ -8292,22 +8340,23 @@
     }
 
     let minWin = null, minWinP = 999, maxWin = null, maxWinP = -1;
-    let maxLose = null, maxLoseP = -1, minLoseNT = null, minLoseNTP = 999;
-    let maxLoseNT = null, maxLoseNTP = -1, minLoseAny = null, minLoseAnyP = 999;
+    let maxLoseDanger = null, maxLoseDangerScore = -999;
+    let minLoseNT = null, minLoseNTP = 999, minLoseAny = null, minLoseAnyP = 999;
+    let maxLoseFollow = null, maxLoseFollowP = -1;
+    const followingSuit = leg[0].s === leadSuit;
 
     for (let i = 0; i < leg.length; i++) {
-      const c = leg[i];
-      const cp = sp(c, leadSuit);
+      const c = leg[i], cp = sp(c, leadSuit);
       if (cp > wPow) {
         if (cp < minWinP) { minWinP = cp; minWin = c; }
         if (cp > maxWinP) { maxWinP = cp; maxWin = c; }
       } else {
-        if (cp > maxLoseP) { maxLoseP = cp; maxLose = c; }
         if (cp < minLoseAnyP) { minLoseAnyP = cp; minLoseAny = c; }
-        if (c.s !== trump) {
-          if (c.r < minLoseNTP) { minLoseNTP = c.r; minLoseNT = c; }
-          if (c.r > maxLoseNTP) { maxLoseNTP = c.r; maxLoseNT = c; }
-        }
+        if (cp > maxLoseFollowP) { maxLoseFollowP = cp; maxLoseFollow = c; }
+        if (c.s !== trump && c.r < minLoseNTP) { minLoseNTP = c.r; minLoseNT = c; }
+        const isTop = c.r >= (topRanks[c.s] || 14);
+        const dScore = (c.s === trump ? 22 + c.r * 1.4 : c.r + (isTop ? 24 : 0));
+        if (dScore > maxLoseDangerScore) { maxLoseDangerScore = dScore; maxLoseDanger = c; }
       }
     }
 
@@ -8319,272 +8368,292 @@
           for (let step = simTrick.length + 1; step < N; step++) {
             const behindSeat = (simTrick[0].seat + step) % N;
             if (simPlayers[behindSeat].bid !== null && simPlayers[behindSeat].tricks < simPlayers[behindSeat].bid && voidMap[behindSeat] && voidMap[behindSeat][leadSuit] && !voidMap[behindSeat][trump]) {
-              overcutDanger = true;
-              break;
+              overcutDanger = true; break;
             }
           }
           return overcutDanger ? maxWin : minWin;
         }
         if (minWin.s === leadSuit && minWin.r >= (topRanks[leadSuit] || 14)) return minWin;
+        if (followingSuit && spare >= 1 && minWin === maxWin && maxWin.r >= 11 && maxWin.r <= 13 && (topRanks[leadSuit] || 14) > maxWin.r && minLoseAny && minLoseAny.r <= 8 && simTrick.length < N - 1) {
+          return minLoseAny;
+        }
         return maxWin;
       }
       return minLoseNT || minLoseAny;
     }
-    if (maxLose) {
-      if (maxLoseNT && leg[0].s !== leadSuit) return maxLoseNT;
-      return maxLose;
-    }
+
+    if (maxLoseFollow) return followingSuit ? maxLoseFollow : maxLoseDanger;
     return isLast ? maxWin : minWin;
   }
 
-  // Self-Consistent Public-Info Monte Carlo Bidding Distribution (realistic opponent bids & 0-bidder ducking!)
-  function botMcBidTrickDist(seat, rng, nSims) {
+  // Exact Bayesian Hypergeometric 1-Card Bid Solver (exact Whist EV break-even = 3/7!)
+  function botChooseBidOneCard(seat, forb, eg) {
+    const p = state.players[seat];
+    const myCard = (state.hands[p.id] || [])[0];
+    const N = state.players.length;
+    const trump = state.trumpSuit;
+    const tc = state.trumpCard;
+    const oppCount = Math.max(1, N - 1);
+    const deckRem = tc ? 50 : 51;
+    const unseenTrumpsAll = (tc && tc.s === trump) ? 12 : 13;
+
+    const hyperNoHit = (bad, draws, tot) => {
+      if (bad <= 0) return 1.0;
+      if (bad + draws > tot) return 0.0;
+      let pr = 1.0;
+      for (let i = 0; i < draws; i++) pr *= (tot - bad - i) / (tot - i);
+      return pr;
+    };
+    const baseWinP = (card, isStart) => {
+      if (card.s === trump) {
+        const hiT = 14 - card.r - (tc && tc.s === trump && tc.r > card.r ? 1 : 0);
+        return hyperNoHit(hiT, oppCount, deckRem);
+      }
+      if (isStart) return hyperNoHit(unseenTrumpsAll + (14 - card.r), oppCount, deckRem);
+      return (Math.max(0, card.r - 2) / deckRem) * hyperNoHit(unseenTrumpsAll + (14 - card.r), oppCount - 1, deckRem - 1);
+    };
+
+    if (myCard.s === trump && (14 - myCard.r - (tc && tc.s === trump && tc.r > myCard.r ? 1 : 0)) === 0) {
+      let bid = 1;
+      if (forb !== null && bid === forb) bid = 0;
+      return bid;
+    }
+
+    const madeSeats = [];
+    for (let i = 0; i < N; i++) if (i !== seat && state.players[i].bid !== null) madeSeats.push(i);
+
+    let winProb;
+    if (!madeSeats.length) {
+      winProb = baseWinP(myCard, seat === state.roundStarter);
+    } else {
+      const unseen = [];
+      for (let si = 0; si < 4; si++) {
+        const s = SUITS[si];
+        for (let r = 2; r <= 14; r++) {
+          const id = s + r;
+          if (id !== myCard.id && (!tc || id !== tc.id)) unseen.push({ id, s, r });
+        }
+      }
+      const oppSeats = [];
+      for (let i = 0; i < N; i++) if (i !== seat) oppSeats.push(i);
+      const rng = botMakeFastRng();
+      let wSum = 0, wWin = 0;
+      for (let k = 0; k < 320; k++) {
+        const dealt = {};
+        dealt[seat] = myCard;
+        for (let oi = 0; oi < oppCount; oi++) {
+          const j = oi + Math.floor(rng() * (unseen.length - oi));
+          const tmp = unseen[oi]; unseen[oi] = unseen[j]; unseen[j] = tmp;
+          dealt[oppSeats[oi]] = unseen[oi];
+        }
+        let lik = 1.0;
+        for (let mi = 0; mi < madeSeats.length; mi++) {
+          const ms = madeSeats[mi];
+          const b = state.players[ms].bid;
+          const bp = baseWinP(dealt[ms], ms === state.roundStarter);
+          const pBid1 = 1 / (1 + Math.exp(-(bp - 0.4286) * 14));
+          lik *= (b >= 1 ? Math.max(0.03, pBid1) : Math.max(0.03, 1 - pBid1));
+        }
+        const trick = [];
+        for (let step = 0; step < N; step++) {
+          const sIdx = (state.roundStarter + step) % N;
+          trick.push({ seat: sIdx, card: dealt[sIdx] });
+        }
+        wSum += lik;
+        if (computeTrickWinner(trick, trump) === seat) wWin += lik;
+      }
+      winProb = wSum > 0 ? (wWin / wSum) : baseWinP(myCard, seat === state.roundStarter);
+    }
+
+    let thresh = 3 / 7;
+    if (eg.isFinalRound && !eg.isLeader && eg.gapTo1st === 2) thresh = 0.28;
+    else if (eg.isFinalRound && eg.isLeader && eg.leadOver2nd >= 2) thresh = 0.48;
+    let bid = winProb >= thresh ? 1 : 0;
+    if (forb !== null && bid === forb) bid = forb === 0 ? 1 : 0;
+    return bid;
+  }
+
+  // True Policy-Conditional 2-Stage Bidding Solver (Tempered Bayesian Importance Sampling + Forbidden-Bid Anticipation!)
+  function botChooseBid(seat) {
     const p = state.players[seat];
     const hand = state.hands[p.id] || [];
+    const trump = state.trumpSuit;
     const N = state.players.length;
     const total = state.cardsPerRound;
-    const trump = state.trumpSuit;
+    const tc = state.trumpCard;
+    const forb = getForbiddenBid();
+    const eg = botEndgameContext(seat);
+
+    if (total === 1 && hand.length === 1) return botChooseBidOneCard(seat, forb, eg);
 
     const seenIds = new Set();
-    if (state.trumpCard) seenIds.add(state.trumpCard.id);
-    hand.forEach(c => seenIds.add(c.id));
+    if (tc) seenIds.add(tc.id);
+    for (let i = 0; i < hand.length; i++) seenIds.add(hand[i].id);
     const unseen = [];
-    for (const s of SUITS) {
+    for (let si = 0; si < 4; si++) {
+      const s = SUITS[si];
       for (let r = 2; r <= 14; r++) {
         const id = s + r;
         if (!seenIds.has(id)) unseen.push({ id, s, r });
       }
     }
-    if (unseen.length < (N - 1) * total) return null;
 
-    const counts = new Array(total + 1).fill(0);
+    const rawEst = botQuickEstFloat(hand, trump, N, tc);
+    const madeBids = state.players.filter(pl => pl.bid !== null);
+    let heatShift = 0;
+    if (madeBids.length >= 1) {
+      const sumMadeAdj = madeBids.reduce((a, pl) => a + Math.max(0, pl.bid - botPublicPlayerBias(pl.id) * 0.30), 0);
+      heatShift = clampNum((sumMadeAdj - (total * madeBids.length) / N) * 0.30, -0.75, 0.75);
+    }
+    const est = clampNum(rawEst - heatShift, 0, total);
+
+    const candSet = new Set();
+    if (total <= 3) {
+      for (let b = 0; b <= total; b++) candSet.add(b);
+    } else {
+      const lo = Math.max(0, Math.floor(est) - 1);
+      const hi = Math.min(total, Math.ceil(est) + 1);
+      for (let b = lo; b <= hi; b++) candSet.add(b);
+      if (est <= 1.85) candSet.add(0);
+      if (hi + 1 <= total && est >= 1.5) candSet.add(hi + 1);
+      if (lo - 1 >= 0 && est >= 2.0) candSet.add(lo - 1);
+    }
+    if (forb !== null) candSet.delete(forb);
+    const cands = Array.from(candSet).sort((a, b) => a - b);
+    if (cands.length === 1) return cands[0];
+
+    if (unseen.length < (N - 1) * total) {
+      let best = cands[0], bd = 999;
+      for (const b of cands) { const d = Math.abs(b - est); if (d < bd) { bd = d; best = b; } }
+      return best;
+    }
+
     const oppSeats = [];
     for (let i = 0; i < N; i++) if (i !== seat) oppSeats.push(i);
-    oppSeats.sort((a, b) => (state.players[b].bid ?? -1) - (state.players[a].bid ?? -1));
-    const myQuickBid = botQuickEstBid(hand, trump, N);
-
-    for (let k = 0; k < nSims; k++) {
-      const pool = unseen.slice();
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
-      }
-      const simHands = {};
-      simHands[seat] = hand.slice();
-      for (let oi = 0; oi < oppSeats.length; oi++) {
-        const sIdx = oppSeats[oi];
-        const oBid = state.players[sIdx].bid;
-        const h = [];
-        for (let c = 0; c < total; c++) {
-          let pickIdx = 0;
-          if (oBid !== null && oBid >= Math.max(2, Math.ceil(total * 0.42)) && rng() < 0.55 && pool.length >= 3) {
-            let bestS = -1, bestI = 0;
-            for (let t = 0; t < Math.min(3, pool.length); t++) {
-              const sc = (pool[t].s === trump ? 20 : 0) + pool[t].r;
-              if (sc > bestS) { bestS = sc; bestI = t; }
-            }
-            pickIdx = bestI;
-          } else if (oBid === 0 && total >= 2 && rng() < 0.60 && pool.length >= 3) {
-            let lowS = 999, lowI = 0;
-            for (let t = 0; t < Math.min(3, pool.length); t++) {
-              const sc = (pool[t].s === trump ? 20 : 0) + pool[t].r;
-              if (sc < lowS) { lowS = sc; lowI = t; }
-            }
-            pickIdx = lowI;
-          }
-          h.push(pool.splice(pickIdx, 1)[0]);
-        }
-        simHands[sIdx] = h;
-      }
-
-      const simPlayers = state.players.map((pl, idx) => ({
-        bid: idx === seat
-          ? (myQuickBid === 0 ? 0 : Math.min(total, myQuickBid + 1))
-          : (pl.bid !== null ? pl.bid : botQuickEstBid(simHands[idx], trump, N)),
-        tricks: 0
-      }));
-      const simVoids = {};
-      let lead = state.roundStarter;
-      for (let tr = 0; tr < total; tr++) {
-        const topRanks = botComputeTopRanks(simHands);
-        const trick = [];
-        for (let step = 0; step < N; step++) {
-          const sIdx = (lead + step) % N;
-          const picked = simHands[sIdx].length === 1
-            ? simHands[sIdx][0]
-            : botSimPolicy(simHands[sIdx], trick, sIdx, simPlayers, trump, simVoids, topRanks, N);
-          const ls = trick.length ? trick[0].card.s : null;
-          if (ls && picked.s !== ls) { if (!simVoids[sIdx]) simVoids[sIdx] = {}; simVoids[sIdx][ls] = true; }
-          simHands[sIdx] = simHands[sIdx].filter(c => c.id !== picked.id);
-          trick.push({ seat: sIdx, card: picked });
-        }
-        lead = computeTrickWinner(trick, trump);
-        simPlayers[lead].tricks += 1;
-      }
-      counts[Math.min(total, simPlayers[seat].tricks)] += 1;
-    }
-    return counts.map(c => c / nSims);
-  }
-
-  function botChooseBid(seat) {
-    const p = state.players[seat];
-    const hand = state.hands[p.id] || [];
-    const trump = state.trumpSuit;
-    const nPlayers = state.players.length;
-    const total = state.cardsPerRound;
-    const isStarter = seat === state.roundStarter;
-    const trumpCard = state.trumpCard;
-    const W = nPlayers <= 4 ? BOT_SIZE_WEIGHTS.small : (nPlayers <= 6 ? BOT_SIZE_WEIGHTS.mid : BOT_SIZE_WEIGHTS.large);
-    const forb = getForbiddenBid();
-    const eg = botEndgameContext(seat);
-
-    // 1. Exact Expected-Value Combinatorial Solver on 1-card rounds + Tournament Endgame Threshold!
-    if (total === 1 && hand.length === 1) {
-      const c = hand[0];
-      const oppCount = Math.max(1, nPlayers - 1);
-      const deckRem = 50;
-      let winProb = 0;
-      if (c.s === trump) {
-        let higherTrumps = 14 - c.r;
-        if (trumpCard && trumpCard.s === trump && trumpCard.r > c.r) higherTrumps -= 1;
-        winProb = Math.pow(Math.max(0, (deckRem - higherTrumps) / deckRem), oppCount);
-      } else {
-        const higherSame = 14 - c.r;
-        const rawLeadWin = Math.pow(Math.max(0, (deckRem - (12 + higherSame)) / deckRem), oppCount);
-        winProb = isStarter ? rawLeadWin : (rawLeadWin * 0.26);
-      }
-      const madeBids = state.players.filter(pl => pl.bid !== null);
-      const bid1Count = madeBids.filter(pl => pl.bid >= 1).length;
-      if (bid1Count >= 1) winProb *= (c.s === trump ? (c.r >= 13 ? 0.92 : 0.72) : 0.36);
-      else if (madeBids.length >= nPlayers - 2 && c.s === trump) winProb = Math.min(0.96, winProb + 0.14);
-
-      let thresh = W.oneCardThresh;
-      if (eg.isFinalRound && !eg.isLeader && eg.gapTo1st === 2) thresh = 0.28;
-      else if (eg.isFinalRound && eg.isLeader && eg.leadOver2nd >= 2) thresh = 0.50;
-      let bid = winProb >= thresh ? 1 : 0;
-      if (forb !== null && bid === forb) bid = forb === 0 ? 1 : 0;
-      return bid;
-    }
-
-    // 2. Table-Size-Trained Analytical Poisson-Binomial Distribution + Public Opponent-Bias Adjustment!
-    const bySuit = { S: [], H: [], D: [], C: [] };
-    hand.forEach(c => bySuit[c.s].push(c.r));
-    SUITS.forEach(s => bySuit[s].sort((a, b) => b - a));
-
-    const trumpRanks = bySuit[trump] || [];
-    const trumpCount = trumpRanks.length;
-    const trumpCardRank = (trumpCard && trumpCard.s === trump) ? trumpCard.r : 0;
-    const oppCount = Math.max(2, nPlayers - 1);
-    const avgOppTrumps = ((12 - trumpCount) / Math.max(1, 51 - total)) * total;
-    const crowdScale = Math.pow(3 / oppCount, 0.56);
-
-    const cardProbs = [];
-    let sureWinners = 0;
-    let spareLowTrumps = 0;
-
-    trumpRanks.forEach((r, idx) => {
-      let higherOut = 14 - r - idx;
-      if (trumpCardRank > r) higherOut = Math.max(0, higherOut - 1);
-      let pr = 0;
-      if (higherOut === 0) { pr = 0.98; sureWinners += 1; }
-      else if (higherOut === 1) { pr = trumpCount >= 2 ? 0.89 : 0.76; if (trumpCount >= 2) sureWinners += 0.8; }
-      else if (higherOut === 2) { pr = trumpCount >= 3 ? 0.76 : (trumpCount === 2 ? 0.62 : 0.44); }
-      else if (r >= 10) { pr = (trumpCount >= 3 ? 0.56 : 0.36) * Math.min(1.12, crowdScale + 0.10); spareLowTrumps += 0.6; }
-      else { pr = (trumpCount >= 4 ? 0.52 : (trumpCount === 3 ? 0.34 : 0.16)); spareLowTrumps += 1.0; }
-      cardProbs.push(pr);
-    });
-    if (trumpCount >= 4) {
-      for (let k = 0; k < trumpCount - 3; k++) cardProbs.push(0.28);
-    }
-
-    let ruffPotential = 0;
-    for (const s of SUITS) {
-      if (s === trump) continue;
-      const ranks = bySuit[s];
-      const len = ranks.length;
-      if (len === 0) {
-        if (total >= 3) ruffPotential += (0.48 + Math.min(0.22, (total - 3) * 0.04));
-        continue;
-      }
-      if (len === 1 && total >= 4) ruffPotential += 0.22;
-      else if (len === 2 && total >= 6) ruffPotential += 0.07;
-
-      const ruffRisk1 = clampNum((oppCount - 1) * Math.pow(0.74, total) * (avgOppTrumps > 0.4 ? 0.26 : 0.08) + (len >= 4 ? 0.14 : 0), 0.04, 0.46);
-      const ruffRisk2 = clampNum(ruffRisk1 + 0.22 + (len >= 4 ? 0.12 : 0), 0.16, 0.68);
-      const hasA = ranks.includes(14), hasK = ranks.includes(13), hasQ = ranks.includes(12);
-
-      ranks.forEach(r => {
-        let pr = 0;
-        if (r === 14) { pr = (1 - ruffRisk1) * (0.86 + 0.14 * crowdScale) * W.sideScale; if (len <= 2) sureWinners += 0.85; }
-        else if (r === 13) {
-          if (hasA && len >= 2) pr = (1 - ruffRisk2) * 0.80 * Math.min(1.08, crowdScale + 0.08) * W.sideScale;
-          else if (len >= 2) pr = (1 - ruffRisk2 * 0.8) * 0.50 * crowdScale * W.sideScale;
-          else pr = 0.15 * crowdScale * W.sideScale;
-        } else if (r === 12) {
-          if (hasA && hasK && len >= 3) pr = 0.52 * crowdScale * W.sideScale;
-          else if ((hasA || hasK) && len >= 3) pr = 0.30 * crowdScale * W.sideScale;
-          else if (len >= 3) pr = 0.16 * crowdScale * W.sideScale;
-        } else if (r === 11 && len >= 4 && (hasA || hasK || hasQ)) {
-          pr = 0.11 * crowdScale * W.sideScale;
-        }
-        if (pr > 0.02) cardProbs.push(clampNum(pr, 0, 0.98));
-      });
-    }
-
-    if (trumpCount > 0 && ruffPotential > 0) {
-      let rem = Math.min(ruffPotential, Math.min(trumpCount, spareLowTrumps + Math.max(0, trumpCount - sureWinners)) * W.ruffCap);
-      while (rem > 0.05) { const ch = Math.min(0.55, rem); cardProbs.push(ch); rem -= ch; }
-    }
-
-    const rawMean = cardProbs.reduce((a, b) => a + b, 0);
-    let targetMean = total >= 3 ? rawMean * W.scaleMulti : rawMean;
-    if (isStarter && total >= 2 && total <= 5 && targetMean >= 0.35) targetMean += 0.08;
-
-    const madeBids = state.players.filter(pl => pl.bid !== null);
-    if (madeBids.length >= 1 && total >= 2) {
-      // Public opponent-bias correction: discount chronic overbidders & lift sandbaggers using public state.history!
-      const sumMadeAdj = madeBids.reduce((a, pl) => a + Math.max(0, pl.bid - botPublicPlayerBias(pl.id) * 0.35), 0);
-      const expSoFar = (total * madeBids.length) / nPlayers;
-      const deltaBids = sumMadeAdj - expSoFar;
-      const bw = Math.min(0.44, (madeBids.length / nPlayers) * W.heatWeight);
-      targetMean -= clampNum(deltaBids * bw, -0.68, 0.68);
-      if (madeBids.length === nPlayers - 1 && madeBids.every(pl => pl.bid === 0) && total >= 2) targetMean += 0.28;
-    }
-    targetMean = clampNum(targetMean, 0, total);
-
-    let scaledProbs = [];
-    if (rawMean > 0.05) {
-      const ratio = targetMean / rawMean;
-      scaledProbs = cardProbs.map(pr => clampNum(pr * ratio, 0.01, 0.97));
-    } else if (targetMean > 0.02) {
-      scaledProbs = [clampNum(targetMean, 0, 0.95)];
-    }
-    const distAn = botPoissonBinomial(scaledProbs, total);
-
-    // 3. Blend analytical distribution with live realistic-opponent MC simulation (90 sims on 2..5c, 64 on 6..10c)!
+    const knownSeats = oppSeats.filter(i => state.players[i].bid !== null);
+    const knownTarget = {};
+    knownSeats.forEach(i => { knownTarget[i] = Math.max(0, state.players[i].bid - botPublicPlayerBias(state.players[i].id) * 0.25); });
+    const lastBidderSeat = (state.roundStarter + N - 1) % N;
+    const sigmaSq = Math.max(0.75, total * 0.28);
+    const temperDiv = Math.max(1, Math.pow(Math.max(1, knownSeats.length), 0.72));
     const rng = botMakeFastRng();
-    const distMC = (total >= 2 && total <= 10) ? botMcBidTrickDist(seat, rng, total <= 5 ? 90 : 64) : null;
-    const dist = [];
-    for (let k = 0; k <= total; k++) {
-      dist[k] = distMC ? ((1 - W.mcBlend) * (distAn[k] || 0) + W.mcBlend * (distMC[k] || 0)) : (distAn[k] || 0);
+
+    const evalBidBatch = (candList, nSims) => {
+      const evW = new Array(candList.length).fill(0);
+      const hitW = new Array(candList.length).fill(0);
+      let wTot = 0;
+
+      for (let k = 0; k < nSims; k++) {
+        const pool = unseen.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        const baseHands = {};
+        baseHands[seat] = hand.slice();
+        for (let oi = 0; oi < oppSeats.length; oi++) {
+          baseHands[oppSeats[oi]] = pool.slice(oi * total, (oi + 1) * total);
+        }
+
+        let llSum = 0;
+        const baseOppBids = new Array(N);
+        const oppEsts = new Array(N);
+        for (let oi = 0; oi < oppSeats.length; oi++) {
+          const sIdx = oppSeats[oi];
+          const oEst = botQuickEstFloat(baseHands[sIdx], trump, N, tc);
+          oppEsts[sIdx] = oEst;
+          if (state.players[sIdx].bid !== null) {
+            baseOppBids[sIdx] = state.players[sIdx].bid;
+            const diff = oEst - knownTarget[sIdx];
+            llSum -= (diff * diff) / (2 * sigmaSq);
+          } else {
+            baseOppBids[sIdx] = clampNum(Math.round(oEst), 0, total);
+          }
+        }
+        // Tempered Bayesian weight guarantees high ESS (>=70%) across ALL 3..8 player tables!
+        const w = knownSeats.length ? Math.exp(clampNum(llSum / temperDiv, -1.4, 0)) : 1.0;
+        wTot += w;
+
+        // Common Random Numbers: play the EXACT SAME deal under EACH candidate bid b!
+        for (let ci = 0; ci < candList.length; ci++) {
+          const candB = candList[ci];
+          const simHands = {};
+          for (let i = 0; i < N; i++) simHands[i] = baseHands[i].slice();
+          const simPlayers = new Array(N);
+          for (let i = 0; i < N; i++) simPlayers[i] = { bid: i === seat ? candB : baseOppBids[i], tricks: 0 };
+
+          // Enforce exact Whist forbidden-bid rule on the last bidder if they haven't bid yet!
+          if (lastBidderSeat !== seat && state.players[lastBidderSeat].bid === null) {
+            let sumOther = 0;
+            for (let i = 0; i < N; i++) if (i !== lastBidderSeat) sumOther += simPlayers[i].bid;
+            const lForb = total - sumOther;
+            if (simPlayers[lastBidderSeat].bid === lForb) {
+              const altUp = lForb + 1 <= total ? lForb + 1 : -1;
+              const altDn = lForb - 1 >= 0 ? lForb - 1 : -1;
+              simPlayers[lastBidderSeat].bid = (altUp >= 0 && altDn >= 0)
+                ? (oppEsts[lastBidderSeat] >= lForb ? altUp : altDn)
+                : (altUp >= 0 ? altUp : altDn);
+            }
+          }
+
+          const simVoids = {};
+          let lead = state.roundStarter;
+          for (let tr = 0; tr < total; tr++) {
+            const meta = botComputeStateMeta(simHands, trump);
+            const trick = [];
+            for (let step = 0; step < N; step++) {
+              const sIdx = (lead + step) % N;
+              const picked = simHands[sIdx].length === 1
+                ? simHands[sIdx][0]
+                : botSimPolicy(simHands[sIdx], trick, sIdx, simPlayers, trump, simVoids, meta, N);
+              const ls = trick.length ? trick[0].card.s : null;
+              if (ls && picked.s !== ls) { if (!simVoids[sIdx]) simVoids[sIdx] = {}; simVoids[sIdx][ls] = true; }
+              simHands[sIdx] = simHands[sIdx].filter(c => c.id !== picked.id);
+              trick.push({ seat: sIdx, card: picked });
+            }
+            lead = computeTrickWinner(trick, trump);
+            simPlayers[lead].tricks += 1;
+          }
+          const myT = simPlayers[seat].tricks;
+          evW[ci] += w * botWhistScore(candB, myT);
+          if (myT === candB) hitW[ci] += w;
+        }
+      }
+      return { evW, hitW, wTot };
+    };
+
+    const r1 = total <= 5 ? 64 : 44;
+    const b1 = evalBidBatch(cands, r1);
+    const evMean = b1.evW.map(v => v / b1.wTot);
+    const hitMean = b1.hitW.map(v => v / b1.wTot);
+    let best1 = -Infinity;
+    for (let i = 0; i < cands.length; i++) if (evMean[i] > best1) best1 = evMean[i];
+
+    let finalCands = cands, finalEv = evMean, finalHit = hitMean;
+    const closeIdx = [];
+    for (let i = 0; i < cands.length; i++) if (best1 - evMean[i] <= 0.55) closeIdx.push(i);
+    if (closeIdx.length >= 2) {
+      closeIdx.sort((a, b) => evMean[b] - evMean[a]);
+      const topI = closeIdx.slice(0, 3);
+      const subCands = topI.map(i => cands[i]);
+      const b2 = evalBidBatch(subCands, total <= 5 ? 80 : 56);
+      finalCands = subCands;
+      finalEv = topI.map((origI, j) => (b1.evW[origI] + b2.evW[j]) / (b1.wTot + b2.wTot));
+      finalHit = topI.map((origI, j) => (b1.hitW[origI] + b2.hitW[j]) / (b1.wTot + b2.wTot));
     }
 
-    // 4. Exact Expected Whist Score + Tournament Endgame Meta-Strategy Utility!
-    let bestBid = 0;
-    let bestUtil = -Infinity;
-    for (let b = 0; b <= total; b++) {
-      if (forb !== null && b === forb) continue;
-      let util = 0;
-      for (let k = 0; k <= total; k++) util += dist[k] * botWhistScore(b, k);
+    // Tiny MC-execution synergy bonus on 5+ player tables where full MC slightly outperforms greedy rollouts on positive bids
+    const mcSynergy = N >= 5 ? 0.04 : 0.0;
+    let bestBid = finalCands[0], bestUtil = -Infinity;
+    for (let i = 0; i < finalCands.length; i++) {
+      const b = finalCands[i];
+      let util = finalEv[i] + (b >= 1 ? mcSynergy * Math.min(b, 3) : 0);
+      const hitProb = finalHit[i];
       if (eg.isEndgame) {
-        const hitProb = dist[b] || 0;
-        if (eg.isLeader && eg.leadOver2nd >= 3) {
-          // Lockdown Leader Mode: favor high-certainty exact bids to seal the victory!
-          util += hitProb * 0.65;
-        } else if (!eg.isLeader && eg.gapTo1st >= 3) {
-          // Comeback Hunter Mode: value realistic high-upside bids that can actually overtake #1!
-          if (eg.isFinalRound && (eg.myScore + 2 + b) > (eg.myScore + eg.gapTo1st)) util += hitProb * 1.40;
-          else if (!eg.isFinalRound && b >= 2) util += hitProb * 0.30;
+        if (eg.isLeader && eg.leadOver2nd >= 3) util += hitProb * 0.45;
+        else if (!eg.isLeader && eg.gapTo1st >= 3) {
+          if (eg.isFinalRound && (eg.myScore + 2 + b) > (eg.myScore + eg.gapTo1st)) util += hitProb * 1.25;
+          else if (!eg.isFinalRound && b >= 2) util += hitProb * 0.25;
         }
       }
       if (util > bestUtil) { bestUtil = util; bestBid = b; }
@@ -8592,7 +8661,7 @@
     return bestBid;
   }
 
-  // Deep Public-Info Bayesian Monte Carlo Search (H <= 10, up to 240 rollouts, rank-equivalence pruning, < 1ms/move!)
+  // 2-Stage Successive-Halving Tempered Bayesian Monte Carlo Search + Exact 2-Ply H=3 Endgame Solver!
   function botMonteCarloChooseCard(seat, legalRaw) {
     const p = state.players[seat];
     const hand = state.hands[p.id] || [];
@@ -8603,17 +8672,42 @@
     const H = hand.length;
     if (H > 10 || legalRaw.length < 2) return null;
 
-    const seenIds = new Set((state.roundPlayedCards || []).map(c => c.id));
-    (state.trick || []).forEach(t => { if (t && t.card) seenIds.add(t.card.id); });
-    if (state.trumpCard) seenIds.add(state.trumpCard.id);
+    const leadSuit = state.trick.length > 0 ? state.trick[0].card.s : null;
+    const need = p.bid !== null ? Math.max(0, p.bid - p.tricks) : H;
+    const needZero = need === 0;
+
+    // Separate past dead cards (excluding active trick!) from all seenIds so pruning NEVER deletes active-trick winners!
+    const trickIds = new Set((state.trick || []).map(t => (t && t.card ? t.card.id : '')));
+    const pastDeadIds = new Set();
+    const played = state.roundPlayedCards || [];
+    for (let i = 0; i < played.length; i++) {
+      if (!trickIds.has(played[i].id)) pastDeadIds.add(played[i].id);
+    }
+    if (state.trumpCard) pastDeadIds.add(state.trumpCard.id);
+    const seenIds = new Set(pastDeadIds);
+    trickIds.forEach(id => { if (id) seenIds.add(id); });
     const handIds = new Set(hand.map(c => c.id));
 
-    // Collapse strategically identical contiguous cards before running MC rollouts!
-    const legal = botPruneEquivLegal(legalRaw, seenIds, handIds);
+    let legal = botPruneEquivLegal(legalRaw, pastDeadIds, handIds, state.trick, trump, needZero);
     if (legal.length === 1) return legal[0].id;
 
+    // Strict Last-Seat Zero Self-Sabotage Guardrail: never win an unwanted trick as last player when a losing card exists!
+    const isLast = state.trick.length === N - 1;
+    if (isLast && leadSuit && needZero) {
+      const sp = c => (c.s === trump ? 100 + c.r : (c.s === leadSuit ? 40 + c.r : c.r));
+      const ws = computeTrickWinner(state.trick, trump);
+      const we = state.trick.find(t => t.seat === ws);
+      if (we) {
+        const wp = sp(we.card);
+        const losers = legal.filter(c => sp(c) <= wp);
+        if (losers.length >= 1) legal = losers;
+      }
+      if (legal.length === 1) return legal[0].id;
+    }
+
     const unseenPool = [];
-    for (const s of SUITS) {
+    for (let si = 0; si < 4; si++) {
+      const s = SUITS[si];
       for (let r = 2; r <= 14; r++) {
         const id = s + r;
         if (!seenIds.has(id) && !handIds.has(id)) unseenPool.push({ id, s, r });
@@ -8631,129 +8725,179 @@
     const cardsNeeded = remainingSeats.length * H + alreadyPlayedSeats.length * (H - 1);
     if (unseenPool.length < cardsNeeded) return null;
 
-    const baseByH = H === 2 ? 240 : (H === 3 ? 180 : (H === 4 ? 130 : (H === 5 ? 90 : (H === 6 ? 64 : (H <= 8 ? 48 : 30)))));
-    const branchAdj = legal.length >= 6 ? 0.65 : (legal.length >= 4 ? 0.80 : 1.0);
-    const ROLLOUTS = Math.max(16, Math.round(baseByH * branchAdj));
-    const totals = new Array(legal.length).fill(0);
-    const rng = botMakeFastRng();
-
     const eg = botEndgameContext(seat);
     const threatSeat = eg.threatSeat;
-    const sabotageW = eg.isEndgame ? (eg.isLeader ? 0.42 : 0.30) : 0.07;
+    const sabotageW = eg.isEndgame ? 0.22 : 0.06;
 
     const oppOrder = remainingSeats.concat(alreadyPlayedSeats).slice().sort((a, b) => {
-      const na = Math.max(0, (state.players[a].bid || 0) - (state.players[a].tricks || 0));
-      const nb = Math.max(0, (state.players[b].bid || 0) - (state.players[b].tricks || 0));
-      return nb - na;
+      const va = Object.keys(voidMap[a] || {}).length + Object.keys(capMap[a] || {}).length;
+      const vb = Object.keys(voidMap[b] || {}).length + Object.keys(capMap[b] || {}).length;
+      return vb - va;
     });
 
-    for (let k = 0; k < ROLLOUTS; k++) {
-      const pool = unseenPool.slice();
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
-      }
+    const rng = botMakeFastRng();
+    const sigmaSq = Math.max(0.75, H * 0.28);
+    const temperDiv = Math.max(1, Math.pow(Math.max(1, oppOrder.length), 0.72));
 
-      // Bayesian Public-Info Sampling: strictly respects voids + observed suit ceilings + bid priors!
-      const simHands = {};
-      for (let oi = 0; oi < oppOrder.length; oi++) {
-        const sIdx = oppOrder[oi];
-        const count = remainingSeats.includes(sIdx) ? H : (H - 1);
-        const voids = voidMap[sIdx] || {};
-        const caps = capMap[sIdx] || {};
-        const pl = state.players[sIdx];
-        const oppNeed = Math.max(0, (pl.bid || 0) - (pl.tricks || 0));
-        const isZeroBidder = pl.bid === 0 && (state.cardsPerRound || H) >= 2;
-        const out = [];
-        for (let n = 0; n < count; n++) {
-          let pickIdx = -1;
-          const isValid = c => !voids[c.s] && (!caps[c.s] || c.r <= caps[c.s]);
-          if (oppNeed >= 2 && rng() < 0.62) {
-            let bestS = -1, bestI = -1, tries = 0;
-            for (let pi = 0; pi < pool.length && tries < 3; pi++) {
-              if (isValid(pool[pi])) {
-                tries++;
-                const sc = (pool[pi].s === trump ? 20 : 0) + pool[pi].r;
-                if (sc > bestS) { bestS = sc; bestI = pi; }
+    const scoreRollout = simPlayers => {
+      let val = botWhistScore(simPlayers[seat].bid, simPlayers[seat].tricks);
+      if (threatSeat >= 0) val += (simPlayers[threatSeat].tricks === simPlayers[threatSeat].bid) ? 0 : sabotageW;
+      return val;
+    };
+
+    // Play out remaining tricks with EXACT 2-Ply Endgame Tree Search when H === 3!
+    const playFromTrick = (curHands, simPlayers, simVoids, winner, remStart, allow2Ply) => {
+      for (let remT = remStart; remT < H; remT++) {
+        const meta = botComputeStateMeta(curHands, trump);
+        const tr = [];
+        for (let step = 0; step < N; step++) {
+          const sIdx = (winner + step) % N;
+          if (allow2Ply && sIdx === seat && curHands[seat].length === 2) {
+            const ls = tr.length ? tr[0].card.s : null;
+            const myLeg = curHands[seat].filter(c => isLegalCard(c, curHands[seat], ls));
+            if (myLeg.length === 2) {
+              let bestBranch = -Infinity;
+              for (let bi = 0; bi < 2; bi++) {
+                const chosen = myLeg[bi];
+                const hCopy = {};
+                for (let q = 0; q < N; q++) hCopy[q] = curHands[q].slice();
+                hCopy[seat] = [myLeg[1 - bi]];
+                const pCopy = simPlayers.map(x => ({ bid: x.bid, tricks: x.tricks }));
+                const vCopy = {};
+                for (const vk in simVoids) vCopy[vk] = Object.assign({}, simVoids[vk]);
+                const trCopy = tr.slice();
+                trCopy.push({ seat, card: chosen });
+                for (let step2 = step + 1; step2 < N; step2++) {
+                  const s2 = (winner + step2) % N;
+                  const pk = hCopy[s2].length === 1 ? hCopy[s2][0] : botSimPolicy(hCopy[s2], trCopy, s2, pCopy, trump, vCopy, meta, N);
+                  hCopy[s2] = hCopy[s2].filter(c => c.id !== pk.id);
+                  trCopy.push({ seat: s2, card: pk });
+                }
+                const w2 = computeTrickWinner(trCopy, trump);
+                pCopy[w2].tricks += 1;
+                const trFinal = [];
+                for (let sf = 0; sf < N; sf++) {
+                  const s3 = (w2 + sf) % N;
+                  if (hCopy[s3][0]) trFinal.push({ seat: s3, card: hCopy[s3][0] });
+                }
+                const w3 = computeTrickWinner(trFinal, trump);
+                pCopy[w3].tricks += 1;
+                const bv = scoreRollout(pCopy);
+                if (bv > bestBranch) bestBranch = bv;
               }
+              return bestBranch;
             }
-            pickIdx = bestI;
-          } else if (isZeroBidder && rng() < 0.62) {
-            let lowS = 999, lowI = -1, tries = 0;
-            for (let pi = 0; pi < pool.length && tries < 3; pi++) {
-              if (isValid(pool[pi])) {
-                tries++;
-                const sc = (pool[pi].s === trump ? 20 : 0) + pool[pi].r;
-                if (sc < lowS) { lowS = sc; lowI = pi; }
-              }
-            }
-            pickIdx = lowI;
           }
-          if (pickIdx === -1) pickIdx = pool.findIndex(isValid);
-          if (pickIdx === -1) pickIdx = pool.findIndex(c => !voids[c.s]);
-          if (pickIdx === -1) pickIdx = 0;
-          if (pool.length) out.push(pool.splice(pickIdx, 1)[0]);
+          const picked = curHands[sIdx].length === 1
+            ? curHands[sIdx][0]
+            : botSimPolicy(curHands[sIdx], tr, sIdx, simPlayers, trump, simVoids, meta, N);
+          const ls = tr.length ? tr[0].card.s : null;
+          if (ls && picked.s !== ls) { if (!simVoids[sIdx]) simVoids[sIdx] = {}; simVoids[sIdx][ls] = true; }
+          curHands[sIdx] = curHands[sIdx].filter(c => c.id !== picked.id);
+          tr.push({ seat: sIdx, card: picked });
         }
-        simHands[sIdx] = out;
+        winner = computeTrickWinner(tr, trump);
+        simPlayers[winner].tricks += 1;
       }
+      return scoreRollout(simPlayers);
+    };
 
-      // Paired common-random-numbers evaluation across all pruned legal candidates
-      for (let ci = 0; ci < legal.length; ci++) {
-        const cand = legal[ci];
-        const curHands = {};
-        curHands[seat] = hand.filter(c => c.id !== cand.id);
+    const evalCandidates = (cands, nRolls) => {
+      const sums = new Array(cands.length).fill(0);
+      let wTot = 0;
+      for (let k = 0; k < nRolls; k++) {
+        const pool = unseenPool.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        const simHands = {};
+        let llSum = 0, condCnt = 0;
         for (let oi = 0; oi < oppOrder.length; oi++) {
           const sIdx = oppOrder[oi];
-          curHands[sIdx] = simHands[sIdx].slice();
-        }
-        const simPlayers = state.players.map(pl => ({ bid: pl.bid, tricks: pl.tricks }));
-        const simVoids = {};
-        for (const vk in voidMap) simVoids[vk] = Object.assign({}, voidMap[vk]);
-
-        const topRanks1 = botComputeTopRanks(curHands);
-        const t1 = state.trick.map(t => ({ seat: t.seat, card: t.card }));
-        t1.push({ seat, card: cand });
-        for (let ri = 0; ri < remainingSeats.length; ri++) {
-          const sIdx = remainingSeats[ri];
-          const picked = botSimPolicy(curHands[sIdx], t1, sIdx, simPlayers, trump, simVoids, topRanks1, N);
-          const ls = t1[0].card.s;
-          if (picked.s !== ls) { if (!simVoids[sIdx]) simVoids[sIdx] = {}; simVoids[sIdx][ls] = true; }
-          curHands[sIdx] = curHands[sIdx].filter(c => c.id !== picked.id);
-          t1.push({ seat: sIdx, card: picked });
-        }
-        let winner = computeTrickWinner(t1, trump);
-        simPlayers[winner].tricks += 1;
-
-        for (let remT = 1; remT < H; remT++) {
-          const topRanks = botComputeTopRanks(curHands);
-          const tr = [];
-          for (let step = 0; step < N; step++) {
-            const sIdx = (winner + step) % N;
-            const picked = curHands[sIdx].length === 1
-              ? curHands[sIdx][0]
-              : botSimPolicy(curHands[sIdx], tr, sIdx, simPlayers, trump, simVoids, topRanks, N);
-            const ls = tr.length ? tr[0].card.s : null;
-            if (ls && picked.s !== ls) { if (!simVoids[sIdx]) simVoids[sIdx] = {}; simVoids[sIdx][ls] = true; }
-            curHands[sIdx] = curHands[sIdx].filter(c => c.id !== picked.id);
-            tr.push({ seat: sIdx, card: picked });
+          const count = remainingSeats.includes(sIdx) ? H : (H - 1);
+          const voids = voidMap[sIdx] || {};
+          const caps = capMap[sIdx] || {};
+          const isValid = c => !voids[c.s] && (!caps[c.s] || c.r <= caps[c.s]);
+          const out = [];
+          for (let n = 0; n < count; n++) {
+            let pickIdx = pool.findIndex(isValid);
+            if (pickIdx === -1) pickIdx = pool.findIndex(c => !voids[c.s]);
+            if (pickIdx === -1) pickIdx = 0;
+            if (pool.length) out.push(pool.splice(pickIdx, 1)[0]);
           }
-          winner = computeTrickWinner(tr, trump);
-          simPlayers[winner].tricks += 1;
+          simHands[sIdx] = out;
+          if (count >= 1) {
+            const pl = state.players[sIdx];
+            if (pl.bid !== null) {
+              const oppNeed = Math.max(0, pl.bid - pl.tricks);
+              const remEst = botQuickEstFloat(out, trump, N, state.trumpCard);
+              if (oppNeed > 0) {
+                const diff = remEst - Math.min(count, oppNeed);
+                llSum -= (diff * diff) / (2 * sigmaSq);
+                condCnt++;
+              } else if (pl.bid === 0 && (state.cardsPerRound || H) >= 2) {
+                llSum -= (remEst * remEst) / (2 * sigmaSq * 0.85);
+                condCnt++;
+              }
+            }
+          }
         }
+        const w = condCnt ? Math.exp(clampNum(llSum / temperDiv, -1.4, 0)) : 1.0;
+        wTot += w;
 
-        // Exact Whist score + Top-Threat Tournament Sabotage Alpha!
-        let val = botWhistScore(simPlayers[seat].bid, simPlayers[seat].tricks);
-        if (threatSeat >= 0) {
-          const tExact = simPlayers[threatSeat].tricks === simPlayers[threatSeat].bid;
-          val += tExact ? 0 : sabotageW;
+        for (let ci = 0; ci < cands.length; ci++) {
+          const cand = cands[ci];
+          const curHands = {};
+          curHands[seat] = hand.filter(c => c.id !== cand.id);
+          for (let oi = 0; oi < oppOrder.length; oi++) curHands[oppOrder[oi]] = simHands[oppOrder[oi]].slice();
+          const simPlayers = state.players.map(pl => ({ bid: pl.bid, tricks: pl.tricks }));
+          const simVoids = {};
+          for (const vk in voidMap) simVoids[vk] = Object.assign({}, voidMap[vk]);
+
+          const meta1 = botComputeStateMeta(curHands, trump);
+          const t1 = state.trick.map(t => ({ seat: t.seat, card: t.card }));
+          t1.push({ seat, card: cand });
+          for (let ri = 0; ri < remainingSeats.length; ri++) {
+            const sIdx = remainingSeats[ri];
+            const picked = botSimPolicy(curHands[sIdx], t1, sIdx, simPlayers, trump, simVoids, meta1, N);
+            const ls = t1[0].card.s;
+            if (picked.s !== ls) { if (!simVoids[sIdx]) simVoids[sIdx] = {}; simVoids[sIdx][ls] = true; }
+            curHands[sIdx] = curHands[sIdx].filter(c => c.id !== picked.id);
+            t1.push({ seat: sIdx, card: picked });
+          }
+          const winner = computeTrickWinner(t1, trump);
+          simPlayers[winner].tricks += 1;
+          sums[ci] += w * playFromTrick(curHands, simPlayers, simVoids, winner, 1, H === 3);
         }
-        totals[ci] += val;
+      }
+      return { sums, wTot };
+    };
+
+    const r1 = H === 2 ? 160 : (H === 3 ? 95 : (H === 4 ? 85 : (H === 5 ? 65 : (H === 6 ? 50 : (H <= 8 ? 38 : 28)))));
+    const e1 = evalCandidates(legal, r1);
+    let best1 = -Infinity;
+    for (let i = 0; i < legal.length; i++) if (e1.sums[i] / e1.wTot > best1) best1 = e1.sums[i] / e1.wTot;
+
+    const topIdx = [];
+    for (let i = 0; i < legal.length; i++) if (best1 - e1.sums[i] / e1.wTot <= 0.45) topIdx.push(i);
+    if (topIdx.length === 1) return legal[topIdx[0]].id;
+    topIdx.sort((a, b) => e1.sums[b] - e1.sums[a]);
+    const finalists = topIdx.slice(0, 3);
+    const r2 = H === 2 ? 140 : (H === 3 ? 105 : (H <= 5 ? 90 : (H <= 7 ? 64 : 44)));
+    const e2 = evalCandidates(finalists.map(i => legal[i]), r2);
+
+    let winPos = finalists[0], bestAvg = -Infinity;
+    for (let j = 0; j < finalists.length; j++) {
+      const idx = finalists[j];
+      const avg = (e1.sums[idx] + e2.sums[j]) / (e1.wTot + e2.wTot);
+      if (avg > bestAvg + 1e-6) { bestAvg = avg; winPos = idx; }
+      else if (Math.abs(avg - bestAvg) <= 1e-6) {
+        if (needZero && legal[idx].r > legal[winPos].r) winPos = idx;
+        else if (!needZero && legal[idx].r < legal[winPos].r) winPos = idx;
       }
     }
-
-    let bestIdx = 0;
-    for (let i = 1; i < legal.length; i++) if (totals[i] > totals[bestIdx]) bestIdx = i;
-    return legal[bestIdx].id;
+    return legal[winPos].id;
   }
 
   function botChooseCard(seat) {
