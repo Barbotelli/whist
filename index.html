@@ -952,15 +952,15 @@
       z-index: 6;
     }
 
-    /* ---------- KAHOOT-STYLE TOP-RIGHT STREAKS & INSIGHTS FEED ---------- */
+    /* ---------- KAHOOT-STYLE TOP-RIGHT STREAKS & INSIGHTS FEED (CALM & PERTINENT) ---------- */
     .kahoot-feed {
       position: fixed;
       top: calc(var(--safe-top) + 96px);
       right: 10px;
-      width: min(335px, calc(100vw - 20px));
+      width: min(304px, calc(100vw - 20px));
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
       z-index: 88;
       pointer-events: none;
     }
@@ -976,17 +976,17 @@
       overflow: hidden;
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 11px 13px 13px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, rgba(14, 24, 44, 0.96) 0%, rgba(10, 34, 27, 0.97) 100%);
-      border: 1.5px solid rgba(236, 194, 88, 0.62);
-      border-left: 5px solid var(--gold);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      gap: 9px;
+      padding: 9px 12px 11px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(12, 22, 40, 0.93) 0%, rgba(9, 30, 24, 0.94) 100%);
+      border: 1.5px solid rgba(236, 194, 88, 0.56);
+      border-left: 4px solid var(--gold);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
       will-change: transform, opacity;
       pointer-events: auto;
       cursor: pointer;
-      animation: kahootSlideIn 0.48s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+      animation: kahootSlideIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.12) forwards;
     }
     .kahoot-card.tone-fire {
       border-color: rgba(255, 122, 47, 0.72);
@@ -2015,8 +2015,137 @@
     }
     .go-metric-tag.good { background: rgba(46, 204, 113, 0.2); color: #86efac; }
     .go-metric-tag.warn { background: rgba(251, 146, 60, 0.2); color: #fed7aa; }
+    .go-metric-tag.bad { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
     .go-metric-tag.luck-bad { background: rgba(96, 165, 250, 0.22); color: #bfdbfe; }
     .go-metric-tag.luck-good { background: rgba(250, 204, 21, 0.2); color: #fef08a; }
+
+    .go-pcard-explain {
+      font-size: 11px;
+      line-height: 1.42;
+      color: rgba(248, 245, 236, 0.84);
+      margin-top: -1px;
+    }
+    .go-pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 10px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .go-pillar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .go-pillar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(248, 245, 236, 0.86);
+    }
+    .go-pillar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .go-pillar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* ---------- DEDICATED AVERAGE RATINGS LEADERBOARD ("⭐ MOYENNE NOTES") ---------- */
+    .ratings-podium {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+      margin: 8px 0 12px;
+    }
+    @media (max-width: 520px) {
+      .ratings-podium { grid-template-columns: 1fr; align-items: stretch; }
+      .podium-slot.pos-1 { order: -1; }
+    }
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      padding: 12px 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s;
+    }
+    .podium-slot:hover { transform: translateY(-2px); border-color: rgba(236, 194, 88, 0.55); }
+    .podium-slot.pos-1 {
+      padding: 16px 10px 14px;
+      background: linear-gradient(155deg, rgba(236, 194, 88, 0.22) 0%, rgba(16, 48, 34, 0.94) 100%);
+      border-color: var(--gold);
+      box-shadow: 0 10px 28px rgba(236, 194, 88, 0.2);
+    }
+    .podium-slot.pos-2 {
+      background: linear-gradient(155deg, rgba(203, 213, 225, 0.14) 0%, rgba(12, 34, 26, 0.92) 100%);
+      border-color: rgba(203, 213, 225, 0.45);
+    }
+    .podium-slot.pos-3 {
+      background: linear-gradient(155deg, rgba(217, 119, 6, 0.15) 0%, rgba(12, 34, 26, 0.92) 100%);
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+    .podium-medal { font-size: 20px; line-height: 1; }
+    .podium-name { font-size: 14px; font-weight: 900; color: #fffdf8; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podium-note { font-size: 22px; font-weight: 950; color: #ffe08a; letter-spacing: -0.4px; line-height: 1.05; }
+    .podium-note small { font-size: 11.5px; font-weight: 800; opacity: 0.72; }
+    .podium-meta { font-size: 10.5px; font-weight: 750; color: rgba(248, 245, 236, 0.76); line-height: 1.3; }
+    .conf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 850;
+      background: rgba(255, 255, 255, 0.09);
+      color: rgba(248, 245, 236, 0.8);
+    }
+    .conf-badge.ok { background: rgba(52, 211, 153, 0.18); color: #86efac; }
+    .formula-details {
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 11px;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: rgba(248, 245, 236, 0.86);
+    }
+    .formula-details summary {
+      cursor: pointer;
+      font-weight: 850;
+      color: #fde68a;
+      list-style: none;
+    }
+    .formula-details summary::-webkit-details-marker { display: none; }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .formula-chip {
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+    }
 
     /* ---------- TRICK ARENA & SLOWER NATURAL CARD PHYSICS ---------- */
     .trick-arena {
@@ -4563,7 +4692,7 @@
         <div id="gameover-highlights" class="highlights-list"></div>
       </div>
       <div class="analytics-section" style="margin-top:10px; margin-bottom:10px;">
-        <h3>🎯 Analyse par joueur (Note ajustée à la chance du tirage)</h3>
+        <h3>🎯 Note objective &amp; Analyse complète par joueur (6 critères mesurés)</h3>
         <div id="gameover-breakdown" class="go-player-cards"></div>
       </div>
       <div class="analytics-section" style="margin-top:10px; margin-bottom:10px;">
@@ -4623,7 +4752,8 @@
         <button class="icon-btn" onclick="closeModal('modal-stats')">✕</button>
       </h2>
       <div id="stats-tabs" class="tabs-bar">
-        <button class="tab-btn active" data-tab="profile">👤 Profil &amp; Note</button>
+        <button class="tab-btn active" data-tab="ratings">⭐ Moyenne Notes</button>
+        <button class="tab-btn" data-tab="profile">👤 Profil &amp; Radar</button>
         <button class="tab-btn" data-tab="compare">📋 Tableau Famille</button>
         <button class="tab-btn" data-tab="duel">⚔️ Duel 1v1</button>
         <button class="tab-btn" data-tab="rivalries">😈 Rivalités &amp; Records</button>
@@ -5042,9 +5172,9 @@
     }
   }
 
-  // Only 100% human-player matches count toward permanent player statistics (AI Bot games are excluded!)
+  // Only 100% human-player matches count toward permanent player statistics (AI Bot games or bot-assisted games are excluded!)
   function isHumanOnlyMatch(match) {
-    if (!match || match.mode === 'solo') return false;
+    if (!match || match.mode === 'solo' || match.hadBotAssist) return false;
     const pls = Array.isArray(match.players) ? match.players : [];
     return pls.length > 0 && !pls.some(p => p.isBot);
   }
@@ -5628,7 +5758,13 @@
       lastCompletedTrick: null,
       lastBidEvent: null,
       bidVerdict: null, // { id, total, available, diff, mode: 'arrache'|'laisse' }
-      roundDealStrength: {}, // pid -> { power, trumps, aces, honors, luck }
+      roundDealStrength: {}, // pid -> { power, trumps, aces, honors, voids, difficulty, luck }
+      roundBidMeta: {},      // pid -> { bidOrder, forbiddenVal, naturalBid, forcedByForbidden, bidCalibErr }
+      roundCardPlay: {},     // pid -> { ch, eco, okErr, shed, duck, sabErr, tCut, sLead, lErr }
+      hadBotAssist: false,
+      trickCounter: 0,
+      lastTrickFeedAt: -99,
+      lastLeaderAlertRound: -99,
       bidSeq: 0,
       specialEvent: null, // { id, type: 'coupe'|'surcoupe', playerName, card, beatenName }
       specialEventSeq: 0,
@@ -5833,6 +5969,11 @@
     if (!Array.isArray(restored.roundPlayedCards)) restored.roundPlayedCards = [];
     if (!Array.isArray(restored.cutEvents)) restored.cutEvents = [];
     if (!Array.isArray(restored.sabotageEvents)) restored.sabotageEvents = [];
+    if (!restored.roundBidMeta || typeof restored.roundBidMeta !== 'object') restored.roundBidMeta = {};
+    if (!restored.roundCardPlay || typeof restored.roundCardPlay !== 'object') restored.roundCardPlay = {};
+    if (typeof restored.trickCounter !== 'number') restored.trickCounter = 0;
+    if (typeof restored.lastTrickFeedAt !== 'number') restored.lastTrickFeedAt = -99;
+    if (typeof restored.lastLeaderAlertRound !== 'number') restored.lastLeaderAlertRound = -99;
 
     if (snap.mode === 'solo') {
       teardownNetwork();
@@ -5959,6 +6100,7 @@
     if (conn) { guestConns.delete(pid); try { conn.close(); } catch (_) {} }
     p.isBot = true;
     p.connected = true;
+    if (state.phase !== 'lobby') state.hadBotAssist = true;
     toast(`${p.name} est remplacé par un Bot IA`);
     broadcastState();
   }
@@ -6055,6 +6197,9 @@
       toast('Il faut au moins 3 joueurs pour démarrer !');
       return;
     }
+    clearTimeout(botTimer);
+    clearTimeout(trickResolveTimer);
+    clearTimeout(trickSweepTimer);
     state.roundList = computeRounds(state.players.length, state.options, Number(state.options.peak));
     state.roundIdx = 0;
     state.history = [];
@@ -6063,6 +6208,14 @@
     state.completedMatch = null;
     state.lastCompletedTrick = null;
     state.lastBidEvent = null;
+    state.bidVerdict = null;
+    state.roundDealStrength = {};
+    state.roundBidMeta = {};
+    state.roundCardPlay = {};
+    state.hadBotAssist = state.players.some(p => p.isBot);
+    state.trickCounter = 0;
+    state.lastTrickFeedAt = -99;
+    state.lastLeaderAlertRound = -99;
     state.specialEvent = null;
     state.feedEvents = [];
     state.lastDuelAlertRound = -99;
@@ -6135,48 +6288,64 @@
     }
   }
 
-  // Objective hand-strength evaluator (expected tricks given dealt hand + trumpSuit + table size)
+  function makeEmptyCardPlay() {
+    return { ch: 0, eco: 0, okErr: 0, shed: 0, duck: 0, sabErr: 0, tCut: 0, sLead: 0, lErr: 0 };
+  }
+
+  // Objective hand-strength & hand-difficulty evaluator (expected tricks + structural ambiguity given dealt hand, trump & table size)
   function evaluateHandStrength(hand, trumpSuit, numPlayers) {
-    if (!hand || !hand.length) return { power: 0, trumps: 0, aces: 0, honors: 0 };
+    if (!hand || !hand.length) return { power: 0, trumps: 0, aces: 0, honors: 0, voids: 0, difficulty: 0 };
     const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
-    let trumps = 0, aces = 0, honors = 0, power = 0;
+    hand.forEach(c => { suitCounts[c.s] = (suitCounts[c.s] || 0) + 1; });
+
+    const trumps = suitCounts[trumpSuit] || 0;
     const pFactor = 4 / Math.max(3, Math.min(8, numPlayers || 4));
+    let aces = 0, honors = 0, power = 0, ambiguous = 0;
 
     hand.forEach(c => {
-      suitCounts[c.s] = (suitCounts[c.s] || 0) + 1;
+      const len = suitCounts[c.s] || 1;
       if (c.r === 14) aces += 1;
       if (c.r >= 11) honors += 1;
       if (c.s === trumpSuit) {
-        trumps += 1;
         if (c.r === 14) power += 0.98;
-        else if (c.r === 13) power += 0.86;
-        else if (c.r === 12) power += 0.72;
-        else if (c.r === 11) power += 0.58;
-        else if (c.r >= 8) power += 0.44;
-        else power += 0.34;
+        else if (c.r === 13) power += trumps >= 2 ? 0.88 : 0.80;
+        else if (c.r === 12) { power += trumps >= 2 ? 0.74 : 0.64; ambiguous += 0.35; }
+        else if (c.r === 11) { power += 0.58; ambiguous += 0.65; }
+        else if (c.r >= 8) { power += 0.42; ambiguous += 0.85; }
+        else { power += 0.30; ambiguous += 0.55; }
       } else {
-        if (c.r === 14) power += 0.76 * pFactor;
-        else if (c.r === 13) power += 0.44 * pFactor;
-        else if (c.r === 12) power += 0.22 * pFactor;
-        else if (c.r === 11) power += 0.09 * pFactor;
+        if (c.r === 14) power += (len <= 2 ? 0.82 : 0.72) * pFactor;
+        else if (c.r === 13) { power += (len >= 2 ? 0.48 : 0.22) * pFactor; ambiguous += 0.85; }
+        else if (c.r === 12) { power += (len >= 3 ? 0.25 : 0.10) * pFactor; ambiguous += 0.75; }
+        else if (c.r === 11) { power += (len >= 4 ? 0.10 : 0.04) * pFactor; ambiguous += 0.45; }
+        else if (c.r === 10) { ambiguous += 0.25; }
       }
     });
 
-    if (hand.length >= 4 && trumps >= 1) {
+    // Long-trump control bonus (3+ trumps create extra forced winners)
+    if (trumps >= 3) power += (trumps - 2) * 0.22;
+
+    let voids = 0;
+    if (hand.length >= 3) {
       let cuts = 0;
       for (const s of SUITS) {
         if (s === trumpSuit) continue;
-        if (suitCounts[s] === 0) cuts += 0.34;
-        else if (suitCounts[s] === 1) cuts += 0.15;
+        if (suitCounts[s] === 0) { voids += 1; cuts += 0.40; }
+        else if (suitCounts[s] === 1 && hand.length >= 4) cuts += 0.17;
       }
-      power += Math.min(cuts, trumps * 0.36);
+      if (trumps >= 1) power += Math.min(cuts, trumps * 0.44);
     }
 
+    const clampedPower = Math.max(0, Math.min(hand.length, power));
+    const difficulty = Math.round(Math.min(1, ambiguous / Math.max(1, hand.length)) * 100) / 100;
+
     return {
-      power: Math.round(power * 100) / 100,
+      power: Math.round(clampedPower * 100) / 100,
       trumps,
       aces,
-      honors
+      honors,
+      voids,
+      difficulty
     };
   }
 
@@ -6188,16 +6357,19 @@
     const deck = makeDeck();
     let ptr = 0;
     state.hands = {};
+    state.roundBidMeta = {};
+    state.roundCardPlay = {};
     state.players.forEach(p => {
       state.hands[p.id] = deck.slice(ptr, ptr + state.cardsPerRound);
       ptr += state.cardsPerRound;
       p.bid = null;
       p.tricks = 0;
+      state.roundCardPlay[p.id] = makeEmptyCardPlay();
     });
     state.trumpCard = deck[ptr] || null;
     state.trumpSuit = state.trumpCard ? state.trumpCard.s : 'S';
 
-    // Measure objective hand strength & relative deal luck for every player on this round
+    // Measure objective hand strength, ambiguity & relative deal luck for every player on this round
     const dealMap = {};
     let powerSum = 0;
     state.players.forEach(p => {
@@ -6247,6 +6419,21 @@
     const forb = getForbiddenBid();
     if (forb !== null && val === forb) return;
 
+    // Capture objective bidding position & forbidden-bid constraint telemetry!
+    const bidOrder = state.players.filter(p => p.bid !== null).length;
+    const ds = (state.roundDealStrength && state.roundDealStrength[pid]) || null;
+    const handPow = ds ? ds.power : 0;
+    const naturalBid = clampNum(Math.round(handPow), 0, state.cardsPerRound);
+    const forcedByForbidden = (forb !== null && naturalBid === forb);
+    if (!state.roundBidMeta) state.roundBidMeta = {};
+    state.roundBidMeta[pid] = {
+      bidOrder,
+      forbiddenVal: forb,
+      naturalBid,
+      forcedByForbidden,
+      bidCalibErr: Math.round(Math.abs(val - handPow) * 100) / 100
+    };
+
     state.players[seat].bid = val;
     state.bidSeq = (state.bidSeq || 0) + 1;
     state.lastBidEvent = { id: state.bidSeq, seat, bid: val };
@@ -6271,6 +6458,89 @@
     broadcastState();
   }
 
+  // Evaluate 100% objective, public-info card-play decisions when player has >= 2 legal options
+  function evaluateCardPlayChoice(pid, seat, card, hand, leadSuit) {
+    if (!state || !hand || hand.length < 2) return;
+    const legal = hand.filter(c => isLegalCard(c, hand, leadSuit));
+    if (legal.length < 2) return;
+    if (!state.roundCardPlay) state.roundCardPlay = {};
+    const cp = state.roundCardPlay[pid] || (state.roundCardPlay[pid] = makeEmptyCardPlay());
+    cp.ch += 1;
+
+    const p = state.players[seat];
+    const trump = state.trumpSuit;
+    const needTricks = p.bid !== null && p.tricks < p.bid;
+    const isLast = state.trick.length === state.players.length - 1;
+    const scorePower = c => (c.s === trump ? 100 + c.r : (c.s === leadSuit ? 40 + c.r : c.r));
+
+    const seenIds = new Set((state.roundPlayedCards || []).map(c => c.id));
+    if (state.trumpCard) seenIds.add(state.trumpCard.id);
+    const myIds = new Set(hand.map(c => c.id));
+    const isBoss = c => {
+      for (let r = c.r + 1; r <= 14; r++) {
+        const cid = c.s + r;
+        if (!seenIds.has(cid) && !myIds.has(cid)) return false;
+      }
+      return true;
+    };
+
+    if (!leadSuit) {
+      // Opening lead decision
+      if (needTricks) {
+        if (isBoss(card) || (card.s === trump && card.r >= 12) || card.r === 14) cp.sLead += 1;
+      } else {
+        const safeLowNonTrumps = legal.filter(c => c.s !== trump && c.r <= 8 && !isBoss(c));
+        if (card.s !== trump && card.r <= 8 && !isBoss(card)) {
+          cp.sLead += 1;
+        } else if (safeLowNonTrumps.length >= 1 && (card.r === 14 || (card.s === trump && card.r >= 13 && isBoss(card)))) {
+          cp.lErr += 1;
+        }
+      }
+      return;
+    }
+
+    const curWinSeat = computeTrickWinner(state.trick, trump);
+    const curWinEntry = state.trick.find(t => t.seat === curWinSeat);
+    if (!curWinEntry) return;
+    const curWinPower = scorePower(curWinEntry.card);
+    const myPower = scorePower(card);
+    const beatsTable = myPower > curWinPower;
+
+    const winners = legal.filter(c => scorePower(c) > curWinPower).sort((a, b) => scorePower(a) - scorePower(b));
+    const losers = legal.filter(c => scorePower(c) <= curWinPower).sort((a, b) => scorePower(b) - scorePower(a));
+
+    if (needTricks) {
+      // Tactical trump cut when needing tricks
+      if (leadSuit !== trump && card.s === trump && beatsTable) {
+        cp.tCut += 1;
+      }
+      // Last-player win economy vs unnecessary overkill
+      if (isLast && beatsTable && winners.length >= 2) {
+        const cheapest = winners[0];
+        if (card.id === cheapest.id || (card.s === cheapest.s && card.r <= cheapest.r + 1)) {
+          cp.eco += 1;
+        } else if ((card.s === trump && cheapest.s !== trump) || (card.r >= 12 && card.r - cheapest.r >= 3)) {
+          cp.okErr += 1;
+        }
+      }
+    } else {
+      // Player ALREADY reached/exceeded contract — strictly wants to avoid taking extra tricks
+      const isTrumpCut = leadSuit !== trump && card.s === trump && beatsTable;
+      if (losers.length > 0 && (isTrumpCut || (isLast && beatsTable))) {
+        // Undeniable self-sabotage: cut unnecessarily or won as last player despite holding a legal losing card!
+        cp.sabErr += 1;
+      } else if (!beatsTable) {
+        if (winners.length > 0) cp.duck += 1;
+        if (losers.length >= 2) {
+          const safeNonTrumps = losers.filter(c => c.s !== trump).sort((a, b) => b.r - a.r);
+          if (safeNonTrumps.length >= 2 && card.id === safeNonTrumps[0].id && card.r >= 9) {
+            cp.shed += 1;
+          }
+        }
+      }
+    }
+  }
+
   function hostPlayCard(pid, cardId) {
     if (state.phase !== 'play' || state.trickResolving) return;
     const seat = state.players.findIndex(p => p.id === pid);
@@ -6282,7 +6552,10 @@
     const leadSuit = state.trick.length > 0 ? state.trick[0].card.s : null;
     if (!isLegalCard(card, hand, leadSuit)) return;
 
-    // Detect COUPE or SURCOUPE BEFORE pushing the card (and log victim for rivalry stats!)
+    // Measure objective card-play quality BEFORE mutating hand/trick!
+    evaluateCardPlayChoice(pid, seat, card, hand, leadSuit);
+
+    // Detect COUPE / SURCOUPE / MÉGA COUPE BEFORE pushing the card (handled cleanly by triggerSpecialFx — no duplicate feed banner!)
     let firedSpecial = null;
     if (leadSuit && leadSuit !== state.trumpSuit && card.s === state.trumpSuit) {
       const prevTrumps = state.trick.filter(t => t.card.s === state.trumpSuit);
@@ -6312,9 +6585,6 @@
           card,
           beatenName: victim ? victim.name : ''
         };
-        if (actor.coupes === 2 || actor.coupes === 3 || actor.coupes === 5) {
-          pushFeedEvent('✂️', `Ciseaux d’or : ${actor.name}`, `${actor.name} a déjà coupé ${actor.coupes} fois dans cette partie — terreur des atouts !`, 'fun');
-        }
       } else {
         const bestPrev = prevTrumps.reduce((best, cur) => (cur.card.r > best.card.r ? cur : best), prevTrumps[0]);
         if (card.r > bestPrev.card.r) {
@@ -6344,11 +6614,6 @@
             card,
             beatenName: victim ? victim.name : ''
           };
-          if (isMegaCoupe) {
-            pushFeedEvent('💀', `LA MÉGA COUPE DE LA MORT QUI TUE !`, `${actor.name} pulvérise ${victim ? victim.name : 'la table'} avec ${cardText(card)} (3e coupe du pli !)`, 'fun');
-          } else {
-            pushFeedEvent('🔥', `SURCOUPE !`, `${actor.name} surcoupe ${victim ? victim.name : ''} avec ${cardText(card)} !`, 'fire');
-          }
         }
       }
     }
@@ -6360,6 +6625,7 @@
     state.lastTrickWinner = -1;
 
     if (state.trick.length === state.players.length) {
+      state.trickCounter = (state.trickCounter || 0) + 1;
       const winnerSeat = computeTrickWinner(state.trick, state.trumpSuit);
       const winPlayer = state.players[winnerSeat];
       const winEntry = state.trick.find(t => t.seat === winnerSeat);
@@ -6389,7 +6655,6 @@
       state.lastTrickWinner = winnerSeat;
       winPlayer.tricks += 1;
 
-      // Live trick-by-trick streaks & funny dynamic micro-events!
       state.players.forEach((pl, sIdx) => {
         if (sIdx === winnerSeat) {
           pl.trickWinStreak = (pl.trickWinStreak || 0) + 1;
@@ -6400,20 +6665,18 @@
         }
       });
 
-      if (wasZero) {
-        winPlayer.zerosBusted = (winPlayer.zerosBusted || 0) + 1;
-        pushFeedEvent('💣', `Zéro pulvérisé !`, `Adieu le zéro parfait ! ${winPlayer.name} vient de se faire piéger sur un pli${poisonedBy ? ` (merci ${poisonedBy.name} !)` : ''} !`, 'cold');
-      } else if (poisonedBy && winPlayer.tricks === winPlayer.bid + 1) {
-        pushFeedEvent('🎁', `Cadeau empoisonné !`, `${poisonedBy.name} fait déborder le contrat de ${winPlayer.name} (${winPlayer.tricks}/${winPlayer.bid}) !`, 'fun');
-      } else if (winPlayer.trickWinStreak >= 3) {
-        pushFeedEvent('🔥', `Série de plis ! (×${winPlayer.trickWinStreak})`, `${winPlayer.name} est sur une série de ${winPlayer.trickWinStreak} plis gagnés d’affilée — personne ne l’arrête !`, 'fire');
-      } else if (winCard && winCard.r <= 4 && firedSpecial !== 'coupe' && firedSpecial !== 'surcoupe') {
-        winPlayer.smallWins = (winPlayer.smallWins || 0) + 1;
-        pushFeedEvent('🐜', `David contre Goliath`, `${winPlayer.name} braque le pli avec un minuscule ${cardText(winCard)} !`, 'fun');
-      } else {
-        const dryPlayer = state.players.find(pl => pl.trickDryStreak === 6 || pl.trickDryStreak === 9 || pl.trickDryStreak === 12);
-        if (dryPlayer) {
-          pushFeedEvent('🏜️', `Traversée du désert`, `${dryPlayer.name} n’a pas remporté un seul pli depuis ${dryPlayer.trickDryStreak} plis consécutifs…`, 'cold');
+      if (wasZero) winPlayer.zerosBusted = (winPlayer.zerosBusted || 0) + 1;
+      if (winCard && winCard.r <= 4 && !firedSpecial) winPlayer.smallWins = (winPlayer.smallWins || 0) + 1;
+
+      // Calm, strictly pertinent mid-trick notifications (min 5 tricks cooldown, never stacked over special FX!)
+      const canTrickFeed = !firedSpecial && (state.trickCounter - (state.lastTrickFeedAt || -99)) >= 5;
+      if (canTrickFeed) {
+        if (wasZero && state.cardsPerRound >= 3) {
+          state.lastTrickFeedAt = state.trickCounter;
+          pushFeedEvent('💣', `Zéro pulvérisé !`, `${winPlayer.name} annoncé à 0 vient de se faire piéger${poisonedBy ? ` par ${poisonedBy.name}` : ''} !`, 'cold');
+        } else if (winPlayer.trickWinStreak === 4 || winPlayer.trickWinStreak === 7) {
+          state.lastTrickFeedAt = state.trickCounter;
+          pushFeedEvent('🔥', `${winPlayer.trickWinStreak} plis d’affilée !`, `${winPlayer.name} enchaîne ${winPlayer.trickWinStreak} plis consécutifs !`, 'fire');
         }
       }
 
@@ -6465,16 +6728,16 @@
     const hadRoundsBefore = state.history.length > 0;
     const curRound = state.roundIdx;
 
-    const rankInsights = [];   // Priority group A: Ranking changes
-    const streakInsights = []; // Priority group B: Win/loss streaks (3+ wins, consecutive losses)
-    const funInsights = [];    // Priority group C: Funny dynamic per-player stats
-    const roundsPlayed = state.history.length + 1;
+    const rankInsights = [];   // Priority group A: Endgame math & major ranking shifts
+    const streakInsights = []; // Priority group B: Exact milestone streaks only (3, 5, 7)
+    const funInsights = [];    // Priority group C: Truly rare extraordinary feats
+    const totalRoundBids = state.players.reduce((acc, pl) => acc + (pl.bid || 0), 0);
+    const roundTension = totalRoundBids - state.cardsPerRound;
 
     const rows = state.players.map((p, seatIdx) => {
       const exact = p.tricks === p.bid;
       const delta = exact ? (2 + p.bid) : -Math.abs(p.tricks - p.bid);
       const prevStreak = p.streak;
-      const prevMissed = p.missedStreak;
 
       p.score += delta;
       p.recentDeltas.push(delta);
@@ -6493,121 +6756,70 @@
         else if (p.tricks > p.bid) p.underbidCount = (p.underbidCount || 0) + 1;
       }
 
-      const last3 = p.recentDeltas.slice(-3);
-      const sumLast3 = last3.reduce((a, b) => a + b, 0);
-      const exactPct = Math.round((p.exactCount / roundsPlayed) * 100);
-
-      // 1. Consecutive wins (ALWAYS fire at 3+ consecutive wins!)
-      if (p.streak >= 3) {
+      // 1. Exact streak milestones ONLY (never repeated every single round!)
+      if (p.streak === 3 || p.streak === 5 || p.streak === 7) {
         p.lastStreakAlertRound = curRound;
-        const ptsTxt = last3.length >= 3 ? ` (+${sumLast3} pts sur ses 3 dernières manches)` : '';
-        const hype = p.streak >= 5 ? ' — absolument inarrêtable' : '';
         streakInsights.push({
-          priority: 115 + p.streak * 6,
+          priority: 112 + p.streak * 6,
           icon: '🔥',
-          title: p.streak >= 5 ? `Inarrêtable : ${p.name} (×${p.streak})` : `Série de victoires : ${p.name} (×${p.streak})`,
-          text: `${p.name} est sur une série de ${p.streak} victoires consécutives${hype}${ptsTxt} !`,
+          title: `Série de victoires : ${p.name} (×${p.streak})`,
+          text: `${p.name} enchaîne ${p.streak} contrats réussis d’affilée !`,
           tone: 'fire'
         });
-      }
-      // 2. Consecutive losses / failed contracts (2+ or 3+ in a row!)
-      else if (p.missedStreak >= 3) {
+      } else if (p.missedStreak === 3 || p.missedStreak === 5) {
         p.lastStreakAlertRound = curRound;
-        const joke = p.missedStreak >= 5
-          ? ' — on appelle une ambulance ! 🚑'
-          : (p.missedStreak === 4 ? ' — la boule de cristal est cassée !' : ' — courage, la roue va tourner !');
         streakInsights.push({
-          priority: 108 + p.missedStreak * 5,
+          priority: 104 + p.missedStreak * 4,
           icon: '🥶',
           title: `Série noire : ${p.name} (×${p.missedStreak})`,
-          text: `${p.name} a perdu ${p.missedStreak} contrats consécutivement${joke}`,
+          text: `${p.name} a manqué ${p.missedStreak} contrats de suite.`,
           tone: 'cold'
         });
-      } else if (p.missedStreak === 2) {
-        streakInsights.push({
-          priority: 72,
-          icon: '😬',
-          title: `Ça glisse pour ${p.name}`,
-          text: `${p.name} a raté 2 contrats consécutivement (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}).`,
-          tone: 'cold'
-        });
-      } else if (prevStreak >= 3 && !exact) {
+      } else if (prevStreak >= 4 && !exact) {
         streakInsights.push({
           priority: 92,
           icon: '💥',
           title: `Série brisée pour ${p.name} !`,
-          text: `Sa série de ${prevStreak} victoires consécutives s’arrête net (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}).`,
+          text: `Sa série de ${prevStreak} victoires d’affilée s’arrête net (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}).`,
           tone: 'cold'
-        });
-      } else if (prevMissed >= 3 && exact) {
-        streakInsights.push({
-          priority: 88,
-          icon: '⚡',
-          title: `Le réveil de ${p.name} !`,
-          text: `${p.name} met fin à sa série de ${prevMissed} défaites consécutives et marque +${delta} pts !`,
-          tone: 'up'
         });
       }
 
-      // 3. Funny dynamic per-player mini-stats
-      if (exact && p.bid === 0 && state.cardsPerRound >= 3) {
-        funInsights.push({
-          priority: 96,
-          icon: '🥷',
-          title: `Ninja du Zéro : ${p.name}`,
-          text: `${p.name} annonce 0 sur ${state.cardsPerRound} cartes et esquive tous les plis (${p.zerosMade} zéro${p.zerosMade > 1 ? 's' : ''} réussi${p.zerosMade > 1 ? 's' : ''}) !`,
-          tone: 'fun'
-        });
-      } else if (exact && p.bid >= 4) {
+      // 2. Truly rare feats only (no routine noise)
+      if (exact && p.bid === 0 && state.cardsPerRound >= 4) {
         funInsights.push({
           priority: 94,
+          icon: '🥷',
+          title: `Ninja du Zéro : ${p.name}`,
+          text: `${p.name} réussit 0 sur ${state.cardsPerRound} cartes sans prendre un seul pli !`,
+          tone: 'fun'
+        });
+      } else if (exact && p.bid >= 5) {
+        funInsights.push({
+          priority: 96,
           icon: '🎯',
           title: `Coup de maître : ${p.name}`,
-          text: `${p.name} valide un énorme contrat de ${p.bid} plis et rafle +${delta} pts !`,
+          text: `${p.name} valide un énorme contrat de ${p.bid} plis (+${delta} pts) !`,
           tone: 'crown'
-        });
-      } else if (!exact && p.bid > p.tricks && p.overbidCount >= 2) {
-        funInsights.push({
-          priority: 84 + p.overbidCount * 2,
-          icon: '🤑',
-          title: `Les yeux plus gros que le ventre`,
-          text: `${p.name} a encore vu trop grand (annoncé ${p.bid}, fait ${p.tricks}) — déjà ${p.overbidCount} fois trop gourmand !`,
-          tone: 'fun'
-        });
-      } else if (!exact && p.tricks > p.bid && p.underbidCount >= 2) {
-        funInsights.push({
-          priority: 82 + p.underbidCount * 2,
-          icon: '🐢',
-          title: `Faux modeste : ${p.name}`,
-          text: `${p.name} fait encore plus de plis que prévu (${p.tricks} au lieu de ${p.bid}) — ${p.underbidCount} fois trop timide !`,
-          tone: 'fun'
-        });
-      } else if (exact && roundsPlayed >= 3 && exactPct >= 75) {
-        funInsights.push({
-          priority: 78,
-          icon: '🧠',
-          title: `Précision chirurgicale`,
-          text: `${p.name} affiche ${exactPct}% de contrats réussis (${p.exactCount}/${roundsPlayed}) — vrai radar à plis !`,
-          tone: 'up'
-        });
-      } else if (last3.length === 3 && sumLast3 >= 11) {
-        funInsights.push({
-          priority: 80,
-          icon: '🚀',
-          title: `Fusée ${p.name}`,
-          text: `Sur ses 3 dernières manches, ${p.name} a empilé +${sumLast3} points !`,
-          tone: 'fire'
         });
       }
 
       const ds = (state.roundDealStrength && state.roundDealStrength[p.id]) || null;
+      const bm = (state.roundBidMeta && state.roundBidMeta[p.id]) || null;
+      const cp = (state.roundCardPlay && state.roundCardPlay[p.id]) || null;
       return {
         id: p.id, name: p.name, seat: seatIdx, bid: p.bid, tricks: p.tricks,
         delta, total: p.score, exact, streak: p.streak, rankDelta: 0,
         handPower: ds ? ds.power : null,
         handLuck: ds ? ds.luck : null,
+        handDiff: ds ? ds.difficulty : null,
         trumpsDealt: ds ? ds.trumps : null,
-        acesDealt: ds ? ds.aces : null
+        acesDealt: ds ? ds.aces : null,
+        voidsDealt: ds ? ds.voids : null,
+        bidOrder: bm ? bm.bidOrder : null,
+        forcedForb: bm ? !!bm.forcedByForbidden : false,
+        bidCalibErr: bm ? bm.bidCalibErr : null,
+        cp: cp ? { ...cp } : null
       };
     });
 
@@ -6621,18 +6833,20 @@
       const rw = rows.find(x => x.id === ns.id);
       if (rw) rw.rankDelta = rDelta;
 
-      if (hadRoundsBefore) {
-        if (ns.rank === 1 && oldR > 1) {
+      // Leader change alert: only from round 3+ and with >= 2 rounds cooldown to prevent early ping-pong spam!
+      if (hadRoundsBefore && curRound >= 2) {
+        if (ns.rank === 1 && oldR > 1 && (curRound - (state.lastLeaderAlertRound ?? -99)) >= 2) {
+          state.lastLeaderAlertRound = curRound;
           rankInsights.push({
-            priority: 110,
+            priority: 108,
             icon: '👑',
             title: `Nouveau leader !`,
-            text: `${ns.name} prend la 1ère place (+${rDelta} place${rDelta > 1 ? 's' : ''}, ${ns.score} pts) !`,
+            text: `${ns.name} prend la tête du classement (${ns.score} pts) !`,
             tone: 'crown'
           });
-        } else if (rDelta >= 2) {
+        } else if (rDelta >= 3 || (state.players.length <= 4 && rDelta >= 2 && ns.rank <= 2)) {
           rankInsights.push({
-            priority: 88 + rDelta * 3,
+            priority: 86 + rDelta * 3,
             icon: '📈',
             title: `Remontada !`,
             text: `${ns.name} grimpe de ${rDelta} places et passe ${formatRank(ns.rank)} !`,
@@ -6642,36 +6856,27 @@
       }
     });
 
-    // Round-level witty anecdotes (only when genuinely notable, never spammy!)
-    if (rows.length >= 4) {
+    // Rare round-level feat (only if 1 lone survivor on a 4+ player table, round 2+)
+    if (rows.length >= 4 && curRound >= 1) {
       const exactRows = rows.filter(r => r.exact);
-      const missedRows = rows.filter(r => !r.exact);
       if (exactRows.length === 1) {
         funInsights.push({
-          priority: 102,
+          priority: 95,
           icon: '🦸',
           title: `Seul survivant !`,
-          text: `${exactRows[0].name} est l’unique joueur à réussir son contrat sur cette manche (+${exactRows[0].delta} pts) !`,
+          text: `${exactRows[0].name} est l’unique joueur à réussir son contrat (+${exactRows[0].delta} pts) !`,
           tone: 'up'
-        });
-      } else if (missedRows.length === 1) {
-        funInsights.push({
-          priority: 97,
-          icon: '😅',
-          title: `Tous à l’arrivée… sauf un !`,
-          text: `Toute la table réussit son contrat sur cette manche, sauf ${missedRows[0].name} (${missedRows[0].delta} pt${Math.abs(missedRows[0].delta) > 1 ? 's' : ''}) !`,
-          tone: 'fun'
         });
       }
     }
 
-    // Smart Endgame Math: exact scenarios when 1, 2 or 3 rounds remain!
+    // Smart Endgame Math: ONLY on the decisive final 1 or 2 rounds!
     const remRounds = state.roundList.slice(curRound + 1);
     const remCount = remRounds.length;
-    if (hadRoundsBefore && remCount >= 1 && remCount <= 3 && newStandings.length >= 2) {
+    if (hadRoundsBefore && remCount >= 1 && remCount <= 2 && newStandings.length >= 2) {
       const top1 = newStandings[0], top2 = newStandings[1];
       const lead = top1.score - top2.score;
-      const safeGainLeader = remCount * 2; // minimum guaranteed if leader hits every remaining contract (even at 0)
+      const safeGainLeader = remCount * 2;
       const realisticMaxChaser = remRounds.reduce((s, c) => s + 2 + Math.min(c, Math.max(1, Math.ceil(c * 0.65))), 0);
       const absMaxChaser = remRounds.reduce((s, c) => s + 2 + c, 0);
 
@@ -6682,7 +6887,7 @@
             priority: 132,
             icon: '🏆',
             title: `Victoire en poche !`,
-            text: `Dernière manche ! ${top1.name} mène de ${lead} pts — la victoire est déjà mathématiquement assurée !`,
+            text: `Dernière manche : ${top1.name} (+${lead} pts) a déjà la victoire assurée !`,
             tone: 'crown'
           });
         } else if (lead >= 2 && (lead + 2) > (2 + lastCards)) {
@@ -6690,7 +6895,7 @@
             priority: 130,
             icon: '🏁',
             title: `Balle de match pour ${top1.name} !`,
-            text: `Dernière manche ! S’il réussit son dernier contrat, ${top1.name} remporte la partie !`,
+            text: `Dernière manche : si ${top1.name} réussit son contrat, la victoire est à lui !`,
             tone: 'crown'
           });
         } else {
@@ -6700,8 +6905,8 @@
             icon: '⚡',
             title: `Finale au couteau !`,
             text: lead === 0
-              ? `Dernière manche ! ${top1.name} et ${top2.name} sont à égalité parfaite (${top1.score} pts) — tout se joue maintenant !`
-              : `Dernière manche ! Il faut ${need} pt${need > 1 ? 's' : ''} de plus à ${top2.name} qu’à ${top1.name} pour remporter la partie !`,
+              ? `Dernière manche : ${top1.name} et ${top2.name} sont à égalité (${top1.score} pts) !`
+              : `Dernière manche : il faut ${need} pt${need > 1 ? 's' : ''} de plus à ${top2.name} qu’à ${top1.name} pour gagner !`,
             tone: 'fire'
           });
         }
@@ -6711,48 +6916,24 @@
             priority: 124,
             icon: '🏁',
             title: `Balle de match (2 manches) !`,
-            text: `${top1.name} a ${lead} pts d’avance : s’il réalise ses 2 prochains contrats, il gagne la partie !`,
+            text: `${top1.name} (+${lead} pts) : 2 contrats réussis et la partie est gagnée !`,
             tone: 'crown'
           });
-        } else if (lead <= absMaxChaser) {
+        } else if (lead <= Math.min(absMaxChaser, 6)) {
           rankInsights.push({
             priority: 118,
             icon: '🎯',
             title: `Sprint final (2 manches) !`,
             text: lead === 0
-              ? `${top1.name} et ${top2.name} sont à égalité (${top1.score} pts) à 2 manches de la fin !`
-              : `Plus que 2 manches ! Il faut ${lead + 1} pts de plus à ${top2.name} qu’à ${top1.name} pour prendre la tête !`,
+              ? `${top1.name} et ${top2.name} à égalité (${top1.score} pts) à 2 manches de la fin !`
+              : `Plus que 2 manches : ${lead + 1} pts d’écart à combler pour ${top2.name} !`,
             tone: 'gold'
           });
         }
-      } else if (remCount === 3 && lead <= 4) {
-        rankInsights.push({
-          priority: 95,
-          icon: '⚔️',
-          title: `Course au titre (3 manches) !`,
-          text: lead === 0
-            ? `Égalité en tête (${top1.score} pts) entre ${top1.name} et ${top2.name} à 3 manches de la fin !`
-            : `Plus que 3 manches : ${top2.name} n’est qu’à ${lead} pt${lead > 1 ? 's' : ''} de ${top1.name} !`,
-          tone: 'gold'
-        });
-      }
-    } else if (hadRoundsBefore && curRound >= Math.floor(state.roundList.length / 2) && (curRound - (state.lastDuelAlertRound ?? -99)) >= 4 && newStandings.length >= 2) {
-      const top1 = newStandings[0], top2 = newStandings[1];
-      if (top1.score - top2.score <= 1 && rankInsights.length === 0) {
-        state.lastDuelAlertRound = curRound;
-        rankInsights.push({
-          priority: 72,
-          icon: '⚔️',
-          title: `Duel au sommet !`,
-          text: top1.score === top2.score
-            ? `${top1.name} et ${top2.name} sont à égalité en tête (${top1.score} pts) !`
-            : `Seulement 1 point sépare ${top1.name} (${top1.score}) et ${top2.name} (${top2.score}) !`,
-          tone: 'gold'
-        });
       }
     }
 
-    // Keep the feed sharp & uncrowded: at most 2 highest-impact insights per round!
+    // Calm & pertinent: AT MOST 1 highest-impact announcement per round (0 on normal rounds!)
     rankInsights.sort((a, b) => b.priority - a.priority);
     streakInsights.sort((a, b) => b.priority - a.priority);
     funInsights.sort((a, b) => b.priority - a.priority);
@@ -6761,13 +6942,17 @@
       streakInsights[0],
       funInsights[0]
     ].filter(Boolean).sort((a, b) => b.priority - a.priority);
-    allCand.slice(0, 2).forEach(ev => pushFeedEvent(ev.icon, ev.title, ev.text, ev.tone));
+    if (allCand.length > 0 && state.roundIdx < state.roundList.length - 1) {
+      const topEv = allCand[0];
+      pushFeedEvent(topEv.icon, topEv.title, topEv.text, topEv.tone);
+    }
 
     state.history.push({
       roundIdx: state.roundIdx,
       cardsCount: state.cardsPerRound,
       trumpSuit: state.trumpSuit,
       starterSeat: state.roundStarter,
+      tension: roundTension,
       rows
     });
     if (state.roundIdx >= state.roundList.length - 1) {
@@ -6779,6 +6964,7 @@
         id: genPermanentId('m_'),
         playedAt: Date.now(),
         mode: mode,
+        hadBotAssist: !!state.hadBotAssist,
         duration: state.options.duration,
         peak: Number(state.options.peak),
         roundList: state.roundList.slice(),
@@ -6800,13 +6986,20 @@
           cardsCount: h.cardsCount,
           trumpSuit: h.trumpSuit,
           starterSeat: h.starterSeat,
+          tension: h.tension ?? 0,
           rows: h.rows.map(r => ({
             id: r.id, name: r.name, seat: r.seat, bid: r.bid, tricks: r.tricks,
             delta: r.delta, total: r.total, exact: !!r.exact,
             handPower: r.handPower ?? null,
             handLuck: r.handLuck ?? null,
+            handDiff: r.handDiff ?? null,
             trumpsDealt: r.trumpsDealt ?? null,
-            acesDealt: r.acesDealt ?? null
+            acesDealt: r.acesDealt ?? null,
+            voidsDealt: r.voidsDealt ?? null,
+            bidOrder: r.bidOrder ?? null,
+            forcedForb: !!r.forcedForb,
+            bidCalibErr: r.bidCalibErr ?? null,
+            cp: r.cp || null
           }))
         })),
         cutEvents: state.cutEvents.slice(),
@@ -6827,6 +7020,9 @@
 
   function hostPlayAgain() {
     if (state.phase !== 'gameOver') return;
+    clearTimeout(botTimer);
+    clearTimeout(trickResolveTimer);
+    clearTimeout(trickSweepTimer);
     state.phase = 'lobby';
     state.players.forEach(p => {
       p.score = 0; p.bid = null; p.tricks = 0; p.drawCard = null;
@@ -6845,6 +7041,12 @@
     state.lastCompletedTrick = null;
     state.bidVerdict = null;
     state.roundDealStrength = {};
+    state.roundBidMeta = {};
+    state.roundCardPlay = {};
+    state.hadBotAssist = false;
+    state.trickCounter = 0;
+    state.lastTrickFeedAt = -99;
+    state.lastLeaderAlertRound = -99;
     state.specialEvent = null;
     state.feedEvents = [];
     state.lastDuelAlertRound = -99;
@@ -7459,10 +7661,10 @@
     }, delay);
   }
 
-  // Smooth mobile resume: if returning from another app (e.g. WhatsApp) with a dropped WebRTC channel, reconnect immediately!
+  // Single unified mobile resume listener (avoids duplicate reconnects when returning from another app!)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-      requestWakeLock();
+      if (mode !== 'idle') requestWakeLock();
       if (mode === 'guest' && roomCode && (!hostConn || !hostConn.open) && !isGuestConnecting) {
         guestReconnectAttempts = 0;
         toast('🔄 Reconnexion rapide à la table…', 2000);
@@ -7488,18 +7690,6 @@
     showAlert('lobby-alert', 'Mode Solo : ajoute ou retire des Bots IA, règle la durée puis lance la partie !');
     broadcastState();
   }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      if (mode !== 'idle') requestWakeLock();
-      if (mode === 'host' && peer && peer.disconnected) {
-        try { peer.reconnect(); } catch (_) {}
-      } else if (mode === 'guest' && roomCode && (!hostConn || !hostConn.open) && !isGuestConnecting) {
-        guestReconnectAttempts = 0;
-        guestJoinRoom(roomCode, true);
-      }
-    }
-  });
 
   /* =========================================================
      RENDERING, SPECIAL FX & KAHOOT FEED
@@ -7761,7 +7951,7 @@
     setTimeout(() => {
       const feed = $('kahoot-feed');
       if (!feed) return;
-      const durMs = (ev.text && ev.text.length > 62) ? 10500 : 9200;
+      const durMs = (ev.text && ev.text.length > 68) ? 6500 : 5600;
       const card = document.createElement('div');
       card.className = `kahoot-card tone-${ev.tone || 'gold'}`;
       card.style.setProperty('--kahoot-dur', `${durMs}ms`);
@@ -7775,11 +7965,10 @@
         <span class="kahoot-close">✕</span>
         <div class="kahoot-progress"><div class="kahoot-progress-fill"></div></div>
       `;
+      // Strict cap: max 1 notification visible at once so the board ALWAYS stays clean!
+      feed.innerHTML = '';
       feed.appendChild(card);
       playSound('streak');
-
-      // Keep max 3 simultaneous cards so streaks & funny stats stay clearly readable
-      while (feed.children.length > 3) feed.removeChild(feed.firstChild);
 
       let closed = false;
       const dismiss = () => {
@@ -8629,13 +8818,18 @@
       triggerSpecialFx(v.specialEvent);
     }
 
-    // Check new Kahoot-style feed events
+    // Check new Kahoot-style feed events (display only the single newest relevant announcement, never a stack!)
     if (Array.isArray(v.feedEvents) && v.feedEvents.length) {
       const newOnes = v.feedEvents.filter(e => e.id > lastSeenFeedId);
       if (newOnes.length) {
         lastSeenFeedId = newOnes[newOnes.length - 1].id;
-        newOnes.slice(-3).forEach((ev, idx) => pushKahootCard(ev, idx * 850));
+        if (v.phase !== 'gameOver') {
+          pushKahootCard(newOnes[newOnes.length - 1], 0);
+        }
       }
+    }
+    if (v.phase === 'gameOver' && $('kahoot-feed')) {
+      $('kahoot-feed').innerHTML = '';
     }
 
     // Check gentle Turn Timer & Toc-toc Nudges
@@ -8875,8 +9069,11 @@
         sp.classList.add('show');
         playSound('streak');
         clearTimeout(bidVerdictTimer);
-        bidVerdictTimer = setTimeout(() => { sp.classList.remove('show'); }, 2800);
+        bidVerdictTimer = setTimeout(() => { sp.classList.remove('show'); }, 2300);
       }
+    } else if (v.phase !== 'play') {
+      const sp = $('bid-verdict-splash');
+      if (sp) sp.classList.remove('show');
     }
 
     const leadPill = $('lead-suit-pill');
@@ -9137,48 +9334,10 @@
       html += `</tbody></table>`;
       $('gameover-body').innerHTML = html;
 
-      // Deep, coherent per-player breakdown cards (luck, accuracy, MAE, merit bonus, key rounds)
+      // Ultra-objective 6-pillar per-player breakdown cards with transparent data-backed explanation
       const bkEl = $('gameover-breakdown');
       if (bkEl) {
-        bkEl.innerHTML = standings.map(p => {
-          const d = mNotes.details[p.id] || {};
-          const n10 = mNotes.byId[p.id];
-          const isMvp = mNotes.mvpId === p.id;
-          const tags = [];
-          if (d.mae !== undefined) {
-            tags.push(`<span class="go-metric-tag ${d.mae <= 0.45 ? 'good' : (d.mae >= 0.9 ? 'warn' : '')}">📏 Écart moy. ${d.mae.toFixed(2)}</span>`);
-          }
-          if (d.luckPct !== null && d.luckPct !== undefined) {
-            const lCls = d.luckPct <= -6 ? 'luck-bad' : (d.luckPct >= 6 ? 'luck-good' : '');
-            tags.push(`<span class="go-metric-tag ${lCls}">${d.luckLabel} (${d.luckPct > 0 ? '+' : ''}${d.luckPct}%)</span>`);
-          }
-          if (d.meritBonus && Math.abs(d.meritBonus) >= 0.1) {
-            const mSign = d.meritBonus > 0 ? '+' : '';
-            tags.push(`<span class="go-metric-tag ${d.meritBonus > 0 ? 'good' : 'warn'}">${d.meritBonus > 0 ? '🛡️ Bonus mérite' : '⚖️ Ajust. tirage'} ${mSign}${d.meritBonus.toFixed(1)}</span>`);
-          }
-          if (d.weakHands >= 2 && d.weakAcc !== null) {
-            tags.push(`<span class="go-metric-tag ${d.weakAcc >= 60 ? 'good' : ''}">🌧️ Mains faibles : ${d.weakAcc}%</span>`);
-          }
-          if (d.keyRounds >= 2 && d.keyAcc !== null) {
-            tags.push(`<span class="go-metric-tag">🏔️ Grosses manches : ${d.keyAcc}%</span>`);
-          }
-          if (d.acesTotal !== null && d.trumpsTotal !== null) {
-            tags.push(`<span class="go-metric-tag">🃏 ${d.acesTotal} As • ${d.trumpsTotal} Atout${d.trumpsTotal > 1 ? 's' : ''}</span>`);
-          }
-          if (p.coupes >= 1) {
-            tags.push(`<span class="go-metric-tag">✂️ ${p.coupes} coupe${p.coupes > 1 ? 's' : ''}${p.surcoupes ? ` (${p.surcoupes} surc.)` : ''}</span>`);
-          }
-          return `
-            <div class="go-pcard ${isMvp ? 'is-mvp' : ''}">
-              <div class="go-pcard-head">
-                <span class="go-pcard-name">${rankIcon(p.rank)} ${escapeHtml(p.name)}</span>
-                <span class="note10-chip ${isMvp ? 'mvp' : (n10 >= 7.5 ? 'great' : (n10 <= 4.5 ? 'low' : ''))}">${n10 !== undefined ? n10.toFixed(1) + '/10' : '—'}</span>
-              </div>
-              <div class="go-pcard-verdict">${escapeHtml(d.verdict || '')}</div>
-              <div class="go-pcard-metrics">${tags.join('')}</div>
-            </div>
-          `;
-        }).join('');
+        bkEl.innerHTML = renderMatchBreakdownCardsHTML(standings, mNotes);
       }
 
       const mvpPlayer = mNotes.mvpId ? v.players.find(p => p.id === mNotes.mvpId) : null;
@@ -9785,38 +9944,182 @@
     return { cls: '', label: 'Espoir' };
   }
 
-  // Luck-adjusted match rating (/10) + transparent per-player breakdown + MVP
+  // Ultra-objective 6-pillar match rating engine (/10) using ALL measurable in-match telemetry:
+  // 1) Precision & Calibration (30%)  2) Real Card-Play Quality (22%)  3) Draw Resilience & Luck (16%)
+  // 4) Position & Forbidden Rule (12%) 5) Tactical Impact, Mental & Clutch (12%) 6) Relative Score & Rank (8%)
+  const RATING_PILLARS_META = [
+    { key: 'precision', short: 'Préc.',  med: 'Précision',     icon: '🎯', label: 'Précision & Calibration', weight: 0.30, desc: 'Contrats exacts pondérés par taille de manche, écart moyen (MAE) et gros contrats.' },
+    { key: 'cardPlay',  short: 'Cartes', med: 'Jeu de cartes', icon: '🃏', label: 'Maîtrise du jeu de cartes', weight: 0.22, desc: 'Économie de carte, défausse intelligente, esquives, coupes utiles, zéro auto-sabotage et surperformance vs tirage.' },
+    { key: 'draw',      short: 'Tirage', med: 'Tirage',        icon: '🍀', label: 'Gestion du tirage & Mérite', weight: 0.16, desc: 'Force réelle des cartes reçues (atouts, As, honneurs, coupes, ambiguïté) vs niveau de réussite.' },
+    { key: 'position',  short: 'Pos.',   med: 'Position',      icon: '🪑', label: 'Position & Contraintes', weight: 0.12, desc: 'Performance en 1er à parler, dernier à parler, règle d’interdiction subie et manches tendues.' },
+    { key: 'tactical',  short: 'Tact.',  med: 'Tactique',      icon: '⚔️', label: 'Tactique, Mental & Clutch', weight: 0.12, desc: 'Fin de partie (descente), rebond Anti-Tilt après échec, sabotages adverses, vols et séries.' },
+    { key: 'result',    short: 'Score',  med: 'Rentabilité',   icon: '🏆', label: 'Rentabilité & Classement', weight: 0.08, desc: 'Écart de score par rapport à la moyenne de la table et classement final.' }
+  ];
+
+  function pillarBarColor(val) {
+    if (val >= 8.0) return 'linear-gradient(90deg, #34d399, #10b981)';
+    if (val >= 6.5) return 'linear-gradient(90deg, #ecc258, #f59e0b)';
+    if (val >= 5.0) return 'linear-gradient(90deg, #60a5fa, #38bdf8)';
+    return 'linear-gradient(90deg, #fb923c, #ef4444)';
+  }
+
+  function renderMatchBreakdownCardsHTML(orderedPlayers, mNotes) {
+    if (!orderedPlayers || !orderedPlayers.length) return '';
+    return orderedPlayers.map(p => {
+      const d = (mNotes && mNotes.details && mNotes.details[p.id]) || {};
+      const n10 = mNotes && mNotes.byId ? mNotes.byId[p.id] : undefined;
+      const isMvp = mNotes && mNotes.mvpId === p.id;
+      const pil = d.pillars || null;
+
+      const tags = [];
+      if (d.mae !== undefined) {
+        tags.push(`<span class="go-metric-tag ${d.mae <= 0.45 ? 'good' : (d.mae >= 0.9 ? 'warn' : '')}">🎯 ${d.exactPct ?? 0}% • MAE ${d.mae.toFixed(2)}</span>`);
+      }
+      if (d.hasCardPlayData && d.cpChoices >= 2) {
+        const cCls = d.cardErrorsCount === 0 ? 'good' : (d.cardErrorsCount >= 2 ? 'bad' : 'warn');
+        tags.push(`<span class="go-metric-tag ${cCls}">🃏 Jeu propre ${d.cleanPlayPct}%${d.cardErrorsCount ? ` (${d.cardErrorsCount} err.)` : ''}</span>`);
+      }
+      if (d.luckPct !== null && d.luckPct !== undefined) {
+        const lCls = d.luckPct <= -6 ? 'luck-bad' : (d.luckPct >= 6 ? 'luck-good' : '');
+        tags.push(`<span class="go-metric-tag ${lCls}">${d.luckLabel} (${d.luckPct > 0 ? '+' : ''}${d.luckPct}%)</span>`);
+      }
+      if (d.acesTotal !== null && d.trumpsTotal !== null) {
+        tags.push(`<span class="go-metric-tag">♠️ ${d.acesTotal} As • ${d.trumpsTotal} Atout${d.trumpsTotal > 1 ? 's' : ''}</span>`);
+      }
+      if (d.forcedForbTotal >= 1) {
+        tags.push(`<span class="go-metric-tag ${d.forcedForbExact >= d.forcedForbTotal ? 'good' : ''}">🚫 Contraint ${d.forcedForbExact}/${d.forcedForbTotal}</span>`);
+      }
+      if (d.antiTiltOpp >= 1 && d.antiTiltPct !== null) {
+        tags.push(`<span class="go-metric-tag ${d.antiTiltPct >= 65 ? 'good' : ''}">🧘 Anti-Tilt ${d.antiTiltPct}%</span>`);
+      }
+      if (d.sabotageGiven >= 1) {
+        tags.push(`<span class="go-metric-tag good">💥 ${d.sabotageGiven} contrat${d.sabotageGiven > 1 ? 's' : ''} saboté${d.sabotageGiven > 1 ? 's' : ''}</span>`);
+      } else if (p.coupes >= 1) {
+        tags.push(`<span class="go-metric-tag">✂️ ${p.coupes} coupe${p.coupes > 1 ? 's' : ''}${p.surcoupes ? ` (${p.surcoupes} surc.)` : ''}</span>`);
+      }
+
+      const pillarsHtml = pil ? `
+        <div class="go-pillars">
+          ${RATING_PILLARS_META.map(pm => {
+            const v = typeof pil[pm.key] === 'number' ? pil[pm.key] : 5.0;
+            const pct = clampNum(Math.round(v * 10), 8, 100);
+            return `
+              <div class="go-pillar-item" title="${pm.label} (${Math.round(pm.weight * 100)}%) : ${pm.desc}">
+                <div class="go-pillar-top">
+                  <span>${pm.icon} ${pm.short}</span>
+                  <span>${v.toFixed(1)}</span>
+                </div>
+                <div class="go-pillar-track"><div class="go-pillar-fill" style="width:${pct}%;background:${pillarBarColor(v)};"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="go-pcard ${isMvp ? 'is-mvp' : ''}">
+          <div class="go-pcard-head">
+            <span class="go-pcard-name">${rankIcon(p.rank)} ${escapeHtml(p.name)}</span>
+            <span class="note10-chip ${isMvp ? 'mvp' : (n10 >= 7.5 ? 'great' : (n10 <= 4.5 ? 'low' : ''))}">${n10 !== undefined ? n10.toFixed(1) + '/10' : '—'}</span>
+          </div>
+          <div class="go-pcard-verdict">${escapeHtml(d.verdict || '')}</div>
+          ${d.explanation ? `<div class="go-pcard-explain">${escapeHtml(d.explanation)}</div>` : ''}
+          ${pillarsHtml}
+          <div class="go-pcard-metrics">${tags.join('')}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function computeMatchNotes(matchObj) {
     const players = (matchObj && matchObj.players) || [];
     const rounds = (matchObj && matchObj.rounds) || [];
     const roundsCount = rounds.length || 1;
     if (!players.length) return { byId: {}, details: {}, mvpId: null };
-    const avgTableScore = players.reduce((a, p) => a + (p.finalScore || 0), 0) / players.length;
+    const nPlayers = players.length;
+    const avgTableScore = players.reduce((a, p) => a + (p.finalScore || 0), 0) / nPlayers;
+    const maxRank = Math.max(...players.map(p => p.rank || 1));
 
-    // Aggregate per-round objective metrics (errors, bias, hand strength / luck, key rounds, anti-tilt)
+    // Precompute round exact lookup to attribute real contract sabotages
+    const roundExactMap = {};
+    rounds.forEach(r => {
+      roundExactMap[r.roundIdx] = {};
+      (r.rows || []).forEach(rw => { roundExactMap[r.roundIdx][rw.id] = !!rw.exact; });
+    });
+
     const agg = {};
     players.forEach(p => {
       agg[p.id] = {
-        rounds: 0, exact: 0, absErrSum: 0, biasSum: 0, bigCrashes: 0,
-        powerSum: 0, luckSum: 0, luckRounds: 0,
+        rounds: 0, exact: 0, wSum: 0, wExact: 0, wAbsErr: 0,
+        absErrSum: 0, biasSum: 0, bigCrashes: 0,
+        powerSum: 0, luckSum: 0, luckRounds: 0, diffSum: 0, diffRounds: 0,
         trumpsTotal: 0, acesTotal: 0, hasCardData: false,
         weakHands: 0, weakExact: 0, strongHands: 0, strongExact: 0,
-        keyRounds: 0, keyExact: 0, ambitiousExact: 0,
-        antiTiltOpp: 0, antiTiltOk: 0, prevExact: null
+        keyRounds: 0, keyExact: 0, lateRounds: 0, lateExact: 0,
+        ambitiousExact: 0, zerosExactBig: 0,
+        antiTiltOpp: 0, antiTiltOk: 0, prevExact: null,
+        posFirstN: 0, posFirstExact: 0,
+        posLastN: 0, posLastExact: 0,
+        forcedForbTotal: 0, forcedForbExact: 0, forcedForbNear: 0,
+        tenseN: 0, tenseExact: 0,
+        bidCalibSum: 0, bidCalibN: 0,
+        outplaySum: 0, outplayN: 0,
+        // Live card-play telemetry
+        hasCardPlayData: false,
+        cpCh: 0, cpEco: 0, cpOkErr: 0, cpShed: 0, cpDuck: 0, cpSabErr: 0, cpTCut: 0, cpSLead: 0, cpLErr: 0,
+        // Defensive / tactical events
+        stealsNeeded: 0, megaCoupes: 0, poisonGiftsGiven: 0, sabotageGiven: 0
       };
     });
 
-    rounds.forEach(r => {
+    const sabDedup = new Set();
+    const creditSabotage = (actorId, victimId, rIdx) => {
+      if (!actorId || !victimId || actorId === victimId || !agg[actorId]) return;
+      const rm = roundExactMap[rIdx];
+      if (!rm || rm[victimId] !== false) return;
+      const k = `${actorId}|${victimId}|${rIdx}`;
+      if (sabDedup.has(k)) return;
+      sabDedup.add(k);
+      agg[actorId].sabotageGiven += 1;
+    };
+
+    (matchObj.cutEvents || []).forEach(ce => {
+      const a = agg[ce.actorId];
+      if (!a) return;
+      if (ce.type === 'megacoupe') a.megaCoupes += 1;
+      if (ce.victimNeededTrick) {
+        a.stealsNeeded += 1;
+        creditSabotage(ce.actorId, ce.victimId, ce.roundIdx);
+      }
+    });
+    (matchObj.sabotageEvents || []).forEach(se => {
+      const a = agg[se.actorId];
+      if (!a) return;
+      a.poisonGiftsGiven += 1;
+      creditSabotage(se.actorId, se.victimId, se.roundIdx);
+    });
+
+    rounds.forEach((r, rPos) => {
       const cCount = r.cardsCount || 1;
-      (r.rows || []).forEach(row => {
+      const rWeight = 1 + 0.12 * Math.min(cCount, 7);
+      const isLate = rPos >= Math.floor((rounds.length * 2) / 3);
+      const hasStarter = Number.isInteger(r.starterSeat) && nPlayers >= 3;
+      const roundTotalBids = (r.rows || []).reduce((s, rw) => s + (rw.bid || 0), 0);
+      const rTension = typeof r.tension === 'number' ? r.tension : (roundTotalBids - cCount);
+      const isTense = Math.abs(rTension) >= 2;
+
+      (r.rows || []).forEach((row, rIdxInRows) => {
         const a = agg[row.id];
         if (!a) return;
         const absErr = Math.abs((row.tricks || 0) - (row.bid || 0));
         a.rounds += 1;
-        if (row.exact) a.exact += 1;
+        a.wSum += rWeight;
+        if (row.exact) { a.exact += 1; a.wExact += rWeight; }
         a.absErrSum += absErr;
+        a.wAbsErr += absErr * rWeight;
         a.biasSum += ((row.bid || 0) - (row.tricks || 0));
         if (absErr >= 2) a.bigCrashes += 1;
+
         if (a.prevExact === false) {
           a.antiTiltOpp += 1;
           if (row.exact) a.antiTiltOk += 1;
@@ -9827,9 +10130,45 @@
           a.keyRounds += 1;
           if (row.exact) a.keyExact += 1;
         }
+        if (isLate) {
+          a.lateRounds += 1;
+          if (row.exact) a.lateExact += 1;
+        }
         if (row.exact && (row.bid >= 3 || (row.bid === 0 && cCount >= 3))) {
           a.ambitiousExact += 1;
         }
+        if (row.exact && row.bid === 0 && cCount >= 3) {
+          a.zerosExactBig += 1;
+        }
+
+        // Positional & table-tension telemetry
+        let bidPos = Number.isInteger(row.bidOrder) ? row.bidOrder : null;
+        if (bidPos === null && hasStarter) {
+          const seatNum = Number.isInteger(row.seat) ? row.seat : rIdxInRows;
+          bidPos = (seatNum - r.starterSeat + nPlayers) % nPlayers;
+        }
+        if (bidPos === 0) {
+          a.posFirstN += 1;
+          if (row.exact) a.posFirstExact += 1;
+        } else if (bidPos === nPlayers - 1) {
+          a.posLastN += 1;
+          if (row.exact) a.posLastExact += 1;
+        }
+        if (row.forcedForb) {
+          a.forcedForbTotal += 1;
+          if (row.exact) a.forcedForbExact += 1;
+          else if (absErr === 1) a.forcedForbNear += 1;
+        }
+        if (isTense) {
+          a.tenseN += 1;
+          if (row.exact) a.tenseExact += 1;
+        }
+        if (typeof row.bidCalibErr === 'number') {
+          a.bidCalibSum += row.bidCalibErr;
+          a.bidCalibN += 1;
+        }
+
+        // Hand strength / draw luck / outplay telemetry
         if (typeof row.handPower === 'number' && typeof row.handLuck === 'number') {
           a.hasCardData = true;
           a.powerSum += row.handPower;
@@ -9837,6 +10176,10 @@
           a.luckRounds += 1;
           a.trumpsTotal += (row.trumpsDealt || 0);
           a.acesTotal += (row.acesDealt || 0);
+          if (typeof row.handDiff === 'number') {
+            a.diffSum += row.handDiff;
+            a.diffRounds += 1;
+          }
           if (row.handLuck <= -0.22) {
             a.weakHands += 1;
             if (row.exact) a.weakExact += 1;
@@ -9844,11 +10187,31 @@
             a.strongHands += 1;
             if (row.exact) a.strongExact += 1;
           }
+          // Outplay: hitting an exact contract that diverged from raw expected hand power (e.g., making 0 with a 1.3-power hand, or making 3 with 1.8 power!)
+          if (row.exact && cCount >= 2) {
+            const divergence = Math.abs((row.tricks || 0) - row.handPower);
+            if (divergence >= 0.55) a.outplaySum += Math.min(1.6, divergence - 0.35);
+            a.outplayN += 1;
+          }
+        }
+
+        // Live card-play choice telemetry
+        if (row.cp && typeof row.cp === 'object') {
+          a.hasCardPlayData = true;
+          a.cpCh += (row.cp.ch || 0);
+          a.cpEco += (row.cp.eco || 0);
+          a.cpOkErr += (row.cp.okErr || 0);
+          a.cpShed += (row.cp.shed || 0);
+          a.cpDuck += (row.cp.duck || 0);
+          a.cpSabErr += (row.cp.sabErr || 0);
+          a.cpTCut += (row.cp.tCut || 0);
+          a.cpSLead += (row.cp.sLead || 0);
+          a.cpLErr += (row.cp.lErr || 0);
         }
       });
     });
 
-    const totalAvgPower = Object.values(agg).reduce((s, a) => s + a.powerSum, 0) / Math.max(1, players.length);
+    const totalAvgPower = Object.values(agg).reduce((s, a) => s + a.powerSum, 0) / Math.max(1, nPlayers);
     const byId = {};
     const details = {};
     let bestId = null;
@@ -9860,15 +10223,63 @@
       const exactCount = a.rounds ? a.exact : (p.exactCount || 0);
       const exactRate = exactCount / Math.max(1, rN);
       const exactPct = Math.round(exactRate * 100);
+      const wExactRate = a.wSum > 0 ? (a.wExact / a.wSum) : exactRate;
       const mae = a.rounds ? (a.absErrSum / a.rounds) : Math.max(0, 1 - exactRate);
+      const wMae = a.wSum > 0 ? (a.wAbsErr / a.wSum) : mae;
       const bias = a.rounds ? (a.biasSum / a.rounds) : 0;
       const keyAcc = a.keyRounds ? Math.round((a.keyExact / a.keyRounds) * 100) : null;
       const weakAcc = a.weakHands ? Math.round((a.weakExact / a.weakHands) * 100) : null;
+      const posFirstAcc = a.posFirstN ? Math.round((a.posFirstExact / a.posFirstN) * 100) : null;
+      const posLastAcc = a.posLastN ? Math.round((a.posLastExact / a.posLastN) * 100) : null;
+      const tenseAcc = a.tenseN ? Math.round((a.tenseExact / a.tenseN) * 100) : null;
+      const antiTiltPct = a.antiTiltOpp ? Math.round((a.antiTiltOk / a.antiTiltOpp) * 100) : null;
 
-      // Objective Deal Luck Index (% vs table average hand power)
+      // ---------- PILLAR 1: PRECISION & CALIBRATION (0..10, weight 30%) ----------
+      const rawPrecision =
+        1.5 +
+        wExactRate * 5.6 +
+        clampNum((1.15 - wMae) * 2.1, 0, 2.4) +
+        Math.min(0.9, (a.ambitiousExact || 0) * 0.30) -
+        Math.min(1.6, (a.bigCrashes || 0) * 0.45);
+      const pPrecision = Math.round(clampNum(rawPrecision, 1.0, 10.0) * 10) / 10;
+
+      // ---------- PILLAR 2: REAL CARD-PLAY MASTERY (0..10, weight 22%) ----------
+      const cardErrorsCount = a.cpOkErr + a.cpSabErr + a.cpLErr;
+      const smartPlaysCount = Math.min(a.cpCh, a.cpEco + a.cpShed + a.cpDuck + a.cpTCut + a.cpSLead);
+      let cleanPlayPct = null;
+      let pCardPlay;
+      if (a.hasCardPlayData && a.cpCh >= 2) {
+        const weightedErr = a.cpOkErr * 1.0 + a.cpSabErr * 1.6 + a.cpLErr * 1.2;
+        const errRate = weightedErr / a.cpCh;
+        const smartScore = a.cpEco * 1.0 + a.cpShed * 0.85 + a.cpDuck * 1.15 + a.cpTCut * 0.95 + a.cpSLead * 0.65;
+        const smartRate = smartScore / a.cpCh;
+        const outplayBonus = a.outplayN ? clampNum((a.outplaySum / Math.max(2, a.outplayN)) * 1.35, 0, 1.25) : 0;
+        cleanPlayPct = Math.round(clampNum(1 - (cardErrorsCount / a.cpCh), 0, 1) * 100);
+        const rawCP =
+          5.6 +
+          clampNum(smartRate * 4.2, 0, 2.95) -
+          clampNum(errRate * 9.2, 0, 4.3) +
+          outplayBonus +
+          Math.min(0.6, (p.surcoupes || 0) * 0.3 + (a.megaCoupes || 0) * 0.45);
+        pCardPlay = Math.round(clampNum(rawCP, 1.0, 10.0) * 10) / 10;
+      } else {
+        // Legacy match fallback (coherent estimate when trick telemetry wasn't saved yet)
+        const rawCP =
+          4.1 +
+          exactRate * 3.1 +
+          Math.min(1.5, (p.coupes || 0) * 0.25 + (p.surcoupes || 0) * 0.5 + a.poisonGiftsGiven * 0.35 + a.stealsNeeded * 0.3) +
+          Math.min(0.8, a.zerosExactBig * 0.4) -
+          Math.min(1.4, a.bigCrashes * 0.35);
+        pCardPlay = Math.round(clampNum(rawCP, 1.5, 9.5) * 10) / 10;
+      }
+
+      // ---------- PILLAR 3: DRAW QUALITY, LUCK & RESILIENCE (0..10, weight 16%) ----------
       let luckPct = null;
       let luckLabel = '⚖️ Tirage équilibré';
       let meritBonus = 0;
+      const execBase = 3.0 + exactRate * 4.2 + clampNum((1.0 - mae) * 1.6, 0, 1.6);
+      let luckAdj = 0;
+      let diffBonus = 0;
       if (a.hasCardData && totalAvgPower > 0.2) {
         luckPct = Math.round(((a.powerSum - totalAvgPower) / totalAvgPower) * 100);
         if (luckPct >= 14) luckLabel = '🍀 Tirage royal';
@@ -9876,73 +10287,142 @@
         else if (luckPct <= -14) luckLabel = '⛈️ Tirage très dur';
         else if (luckPct <= -6) luckLabel = '🌧️ Tirage difficile';
 
-        if (luckPct < -3) {
-          // Bad draw resilience bonus: higher when player still reads hands accurately or limits errors!
-          const perfFactor = clampNum(0.35 + exactRate * 0.65 + Math.max(0, (0.8 - mae) * 0.35), 0.25, 1.2);
-          meritBonus = clampNum((-luckPct * 0.055) * perfFactor, 0, 1.25);
-          if (a.weakHands >= 2 && (a.weakExact / a.weakHands) >= 0.6) {
-            meritBonus = Math.min(1.4, meritBonus + 0.25);
-          }
-        } else if (luckPct > 8 && exactRate < 0.6) {
-          // Strong cards under-converted: modest downward adjustment
-          meritBonus = -clampNum((luckPct - 6) * 0.032 * (0.65 - exactRate) * 2.2, 0, 0.75);
+        if (luckPct < -2) {
+          const perfFactor = clampNum(0.42 + exactRate * 0.72 + Math.max(0, (0.75 - mae) * 0.32), 0.32, 1.25);
+          luckAdj = clampNum((-luckPct * 0.088) * perfFactor, 0, 2.2);
+          if (a.weakHands >= 2 && (a.weakExact / a.weakHands) >= 0.6) luckAdj = Math.min(2.5, luckAdj + 0.4);
+        } else if (luckPct > 5 && exactRate < 0.65) {
+          luckAdj = -clampNum((luckPct - 4) * 0.068 * clampNum((0.72 - exactRate) * 2.1, 0, 1.4), 0, 2.0);
+        } else if (luckPct >= 6 && exactRate >= 0.75) {
+          luckAdj = 0.2;
         }
-        meritBonus = Math.round(meritBonus * 10) / 10;
+        const avgDiff = a.diffRounds ? (a.diffSum / a.diffRounds) : 0;
+        if (avgDiff > 0.32) {
+          diffBonus = clampNum((avgDiff - 0.32) * 1.45 * exactRate, 0, 0.55);
+        }
+        meritBonus = Math.round(clampNum(luckAdj * 0.45, -0.9, 1.2) * 10) / 10;
       }
+      const pDraw = Math.round(clampNum(execBase + luckAdj + diffBonus, 1.0, 10.0) * 10) / 10;
 
-      // 5 coherent skill components (total out of 10)
-      const precisionPts = exactRate * 3.15 + clampNum((1.05 - mae) * 1.05, 0, 1.05); // 0..4.2
-      const scorePts = clampNum(1.0 + ((p.finalScore || 0) - avgTableScore) * 0.055, 0, 2.0); // 0..2.0
+      // ---------- PILLAR 4: POSITION & CONSTRAINTS (0..10, weight 12%) ----------
+      const fRate = a.posFirstN ? (a.posFirstExact / a.posFirstN) : exactRate;
+      const lRate = a.posLastN ? (a.posLastExact / a.posLastN) : exactRate;
+      const tRate = a.tenseN ? (a.tenseExact / a.tenseN) : exactRate;
+      const posBlend = fRate * 0.35 + lRate * 0.40 + tRate * 0.25;
+      const bidCalibAvg = a.bidCalibN ? (a.bidCalibSum / a.bidCalibN) : 0.85;
+      const calibBonus = bidCalibAvg <= 0.65 ? 0.55 : (bidCalibAvg >= 1.35 ? -0.45 : 0);
+      const rawPos =
+        2.3 +
+        posBlend * 6.0 +
+        Math.min(1.6, a.forcedForbExact * 0.85 + a.forcedForbNear * 0.25) +
+        calibBonus;
+      const pPosition = Math.round(clampNum(rawPos, 1.0, 10.0) * 10) / 10;
+
+      // ---------- PILLAR 5: TACTICAL IMPACT, MENTAL & CLUTCH (0..10, weight 12%) ----------
       const keyRate = a.keyRounds ? (a.keyExact / a.keyRounds) : exactRate;
-      const clutchPts = clampNum(
-        keyRate * 0.65 +
-        Math.min(0.45, (a.ambitiousExact || 0) * 0.14) +
-        Math.min(0.4, (p.bestStreak || 0) * 0.09),
-        0, 1.45
-      );
-      const antiTiltRate = a.antiTiltOpp ? (a.antiTiltOk / a.antiTiltOpp) : exactRate;
-      const tacticalPts = clampNum(
-        Math.min(0.45, (p.coupes || 0) * 0.1 + (p.surcoupes || 0) * 0.22) +
-        antiTiltRate * 0.35 +
-        (p.rank === 1 ? 0.35 : (p.rank === 2 ? 0.15 : 0)) -
-        Math.min(0.55, (a.bigCrashes || 0) * 0.16),
-        -0.4, 1.15
-      );
+      const lateRate = a.lateRounds ? (a.lateExact / a.lateRounds) : exactRate;
+      const clutchRate = keyRate * 0.5 + lateRate * 0.5;
+      const antiTiltRate = a.antiTiltOpp ? (a.antiTiltOk / a.antiTiltOpp) : (exactRate >= 0.99 ? 1.0 : exactRate);
+      const defImpact = Math.min(1.75, a.sabotageGiven * 0.55 + a.stealsNeeded * 0.28 + a.poisonGiftsGiven * 0.32 + (p.surcoupes || 0) * 0.35 + a.megaCoupes * 0.45);
+      const rawTactical =
+        2.1 +
+        clutchRate * 3.4 +
+        antiTiltRate * 2.25 +
+        defImpact +
+        Math.min(0.9, (p.bestStreak || 0) * 0.18);
+      const pTactical = Math.round(clampNum(rawTactical, 1.0, 10.0) * 10) / 10;
 
-      const rawNote = 1.0 + precisionPts + scorePts + clutchPts + tacticalPts + meritBonus;
-      const note = Math.round(clampNum(rawNote, 1.5, 10.0) * 10) / 10;
+      // ---------- PILLAR 6: PROFITABILITY & RELATIVE RANK (0..10, weight 8%) ----------
+      const scoreDiff = (p.finalScore || 0) - avgTableScore;
+      const normDiff = clampNum(scoreDiff / Math.max(4, roundsCount * 1.4), -1.5, 1.5);
+      const rankBonus = p.rank === 1 ? 0.9 : (p.rank === 2 ? 0.35 : (p.rank === maxRank && nPlayers >= 4 ? -0.45 : 0));
+      const pResult = Math.round(clampNum(5.4 + normDiff * 2.5 + rankBonus, 1.0, 10.0) * 10) / 10;
 
-      // Coherent 1-line verdict explaining the rating relative to real skill & luck
+      // ---------- WEIGHTED FINAL OBJECTIVE NOTE (/10.0) ----------
+      const rawNote =
+        pPrecision * 0.30 +
+        pCardPlay  * 0.22 +
+        pDraw      * 0.16 +
+        pPosition  * 0.12 +
+        pTactical  * 0.12 +
+        pResult    * 0.08;
+      const note = Math.round(clampNum(rawNote, 1.0, 10.0) * 10) / 10;
+      const pillars = {
+        precision: pPrecision,
+        cardPlay: pCardPlay,
+        draw: pDraw,
+        position: pPosition,
+        tactical: pTactical,
+        result: pResult
+      };
+
+      // Headline verdict
       let verdict = 'Partie équilibrée et sérieuse';
       if (luckPct !== null && luckPct <= -8 && note >= 7.2) {
-        verdict = '🛡️ Héroïque malgré un tirage difficile';
-      } else if (luckPct !== null && luckPct <= -10 && mae <= 0.65) {
-        verdict = '🌧️ Solide et résilient avec peu de jeu';
-      } else if (exactPct >= 75 && mae <= 0.35) {
-        verdict = '🎯 Lecture chirurgicale — très haute maîtrise';
+        verdict = '🛡️ Performance héroïque malgré un tirage difficile';
+      } else if (exactPct >= 75 && pCardPlay >= 7.5 && mae <= 0.35) {
+        verdict = '🎯 Maîtrise chirurgicale : annonces & jeu de carte au sommet';
       } else if (luckPct !== null && luckPct >= 10 && exactPct < 50) {
-        verdict = '🎲 Beau tirage mais trop d’annonces imprécises';
+        verdict = '🎲 Tirage très favorable sous-exploité';
+      } else if (a.hasCardPlayData && cardErrorsCount >= 2 && exactPct < 60) {
+        verdict = '⚠️ Trop d’imprécisions dans le jeu de la carte';
       } else if (luckPct !== null && luckPct >= 10 && note >= 7.8) {
-        verdict = '👑 A parfaitement exploité un tirage favorable';
-      } else if (bias > 0.35) {
-        verdict = '🤑 Trop gourmand : annonces souvent trop hautes';
-      } else if (bias < -0.35) {
-        verdict = '🐢 Trop prudent : fait souvent plus de plis que prévu';
+        verdict = '👑 A converti un beau tirage avec rigueur';
+      } else if (bias > 0.38) {
+        verdict = '🤑 Annonces trop ambitieuses sur l’ensemble du match';
+      } else if (bias < -0.38) {
+        verdict = '🐢 Trop prudent : trop de plis pris au-dessus du contrat';
       } else if (note >= 7.5) {
         verdict = '🔥 Très belle partie, régulier et inspiré';
       } else if (note <= 4.5) {
-        verdict = '📉 Partie compliquée, trop d’écarts sur les contrats';
+        verdict = '📉 Partie compliquée, trop d’écarts cumulés';
       }
+
+      // Data-backed objective explanation citing real match metrics!
+      const parts = [];
+      parts.push(`Précision ${exactPct}% (écart ${mae.toFixed(2)})`);
+      if (a.hasCardPlayData && a.cpCh >= 2) {
+        const cpStr = cardErrorsCount === 0
+          ? `jeu de carte sans faute (${cleanPlayPct}% propre${smartPlaysCount >= 2 ? `, ${smartPlaysCount} coups justes` : ''})`
+          : `jeu de carte à ${cleanPlayPct}% (${cardErrorsCount} erreur${cardErrorsCount > 1 ? 's' : ''} sur ${a.cpCh} choix)`;
+        parts.push(cpStr);
+      }
+      if (luckPct !== null) {
+        if (luckPct <= -6) parts.push(`tirage dur (${luckPct}%, ${a.acesTotal} As / ${a.trumpsTotal} Atouts)`);
+        else if (luckPct >= 6) parts.push(`tirage favorable (+${luckPct}%, ${a.acesTotal} As / ${a.trumpsTotal} Atouts)`);
+        else parts.push(`tirage neutre (${a.acesTotal} As / ${a.trumpsTotal} Atouts)`);
+      }
+      if (a.forcedForbTotal >= 1) {
+        parts.push(`${a.forcedForbExact}/${a.forcedForbTotal} réussi${a.forcedForbExact > 1 ? 's' : ''} sous règle d’interdiction`);
+      } else if (a.posLastN >= 2 && posLastAcc !== null) {
+        parts.push(`${posLastAcc}% en dernier à parler`);
+      }
+      if (a.sabotageGiven >= 1) {
+        parts.push(`${a.sabotageGiven} contrat${a.sabotageGiven > 1 ? 's' : ''} adverse${a.sabotageGiven > 1 ? 's' : ''} saboté${a.sabotageGiven > 1 ? 's' : ''}`);
+      } else if (a.antiTiltOpp >= 2 && antiTiltPct !== null) {
+        parts.push(`Anti-Tilt ${antiTiltPct}%`);
+      }
+      const explanation = parts.join(' • ') + '.';
 
       byId[p.id] = note;
       details[p.id] = {
-        note, exactPct, mae, bias,
+        note, pillars, exactPct, mae, bias,
         luckPct, luckLabel, meritBonus,
         weakHands: a.weakHands, weakAcc,
         keyRounds: a.keyRounds, keyAcc,
         trumpsTotal: a.hasCardData ? a.trumpsTotal : null,
         acesTotal: a.hasCardData ? a.acesTotal : null,
-        verdict
+        hasCardPlayData: a.hasCardPlayData,
+        cpChoices: a.cpCh,
+        cleanPlayPct,
+        smartPlaysCount,
+        cardErrorsCount,
+        sabotageGiven: a.sabotageGiven,
+        forcedForbTotal: a.forcedForbTotal,
+        forcedForbExact: a.forcedForbExact,
+        posFirstAcc, posLastAcc, tenseAcc,
+        antiTiltPct, antiTiltOpp: a.antiTiltOpp,
+        verdict, explanation
       };
 
       if (note > bestVal || (note === bestVal && bestId && p.finalScore > (players.find(x => x.id === bestId)?.finalScore ?? -999))) {
@@ -9951,6 +10431,62 @@
       }
     });
     return { byId, details, mvpId: bestId };
+  }
+
+  // Multi-player /10 Rating Trajectory SVG for the "⭐ Moyenne Notes" tab
+  function renderRatingsEvolutionSVG(rankedPlayers) {
+    const withHist = (rankedPlayers || []).filter(p => p.scoreHistory && p.scoreHistory.length >= 2).slice(0, 6);
+    if (!withHist.length) {
+      return '<div style="font-size:12px;opacity:.7;text-align:center;padding:10px;">Joue au moins 2 parties entre humains pour visualiser l’évolution des notes /10 !</div>';
+    }
+    const maxLen = Math.max(...withHist.map(p => p.scoreHistory.length));
+    const W = 560, H = 190;
+    const padL = 34, padR = 18, padT = 16, padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const xOf = (i, len) => padL + (len <= 1 ? plotW / 2 : (i / (len - 1)) * plotW);
+    const yOf = v => padT + ((10 - clampNum(v, 1, 10)) / 9) * plotH;
+
+    let grid = '';
+    [2, 4, 6, 8, 10].forEach(val => {
+      const y = yOf(val);
+      grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${val === 6 ? 'rgba(236,194,88,0.24)' : 'rgba(255,255,255,0.09)'}" ${val === 6 ? 'stroke-dasharray="4 4"' : ''} stroke-width="1"/>`;
+      grid += `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="rgba(248,245,236,0.6)" font-size="9.5" font-weight="700">${val}</text>`;
+    });
+
+    let paths = '';
+    const legend = [];
+    withHist.forEach((p, pIdx) => {
+      const col = CHART_COLORS[pIdx % CHART_COLORS.length];
+      const hist = p.scoreHistory.slice(-15);
+      const d = hist.map((h, i) => `${i === 0 ? 'M' : 'L'}${xOf(i, hist.length).toFixed(1)},${yOf(h.note10).toFixed(1)}`).join(' ');
+      paths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      hist.forEach((h, i) => {
+        const r = i === hist.length - 1 ? 4.2 : 2.6;
+        paths += `<circle cx="${xOf(i, hist.length).toFixed(1)}" cy="${yOf(h.note10).toFixed(1)}" r="${r}" fill="${col}" stroke="#082018" stroke-width="1.2"><title>${escapeHtml(p.name)} • Partie #${i + 1} : ${h.note10.toFixed(1)}/10 (${h.score} pts)</title></circle>`;
+      });
+      legend.push(`<span class="legend-item"><span class="legend-swatch" style="background:${col};"></span>${escapeHtml(p.name)} (${p.avgMatchNote.toFixed(2)})</span>`);
+    });
+
+    const step = Math.max(1, Math.ceil(Math.min(15, maxLen) / 8));
+    let xLbls = '';
+    const count = Math.min(15, maxLen);
+    for (let i = 0; i < count; i++) {
+      if (i === 0 || i === count - 1 || i % step === 0) {
+        xLbls += `<text x="${xOf(i, count).toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="rgba(248,245,236,0.55)" font-size="9.5" font-weight="700">#${i + 1}</text>`;
+      }
+    }
+
+    return `
+      <div class="chart-box">
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+          ${grid}
+          ${xLbls}
+          ${paths}
+        </svg>
+        <div class="chart-legend">${legend.join('')}</div>
+      </div>
+    `;
   }
 
   // 7-axis Heptagon Radar SVG (supports 1 player OR 2 superimposed players for Duel 1v1!)
@@ -10165,7 +10701,9 @@
           isFamily: !!sp.isFamily,
           games: 0, wins: 0, podiums: 0, lastPlaces: 0,
           totalScore: 0, bestScore: -Infinity, worstScore: Infinity,
-          matchNotesSum: 0, bestMatchNote: 0, mvpCount: 0,
+          matchNotesSum: 0, bestMatchNote: 0, worstMatchNote: Infinity, mvpCount: 0,
+          pillarSums: { precision: 0, cardPlay: 0, draw: 0, position: 0, tactical: 0, result: 0 },
+          pillarCount: 0,
           rounds: 0, exactRounds: 0,
           totalBid: 0, totalCardsDealt: 0,
           overbidMisses: 0, underbidMisses: 0,
@@ -10285,8 +10823,18 @@
         st.totalScore += mp.finalScore;
         st.matchNotesSum += note10;
         if (note10 > st.bestMatchNote) st.bestMatchNote = note10;
+        if (note10 < st.worstMatchNote) st.worstMatchNote = note10;
         if (isMvp) st.mvpCount += 1;
         const mDet = (mNotes.details && mNotes.details[mp.id]) || null;
+        if (mDet && mDet.pillars) {
+          st.pillarSums.precision += mDet.pillars.precision;
+          st.pillarSums.cardPlay += mDet.pillars.cardPlay;
+          st.pillarSums.draw += mDet.pillars.draw;
+          st.pillarSums.position += mDet.pillars.position;
+          st.pillarSums.tactical += mDet.pillars.tactical;
+          st.pillarSums.result += mDet.pillars.result;
+          st.pillarCount += 1;
+        }
         if (mDet && mDet.luckPct !== null && mDet.luckPct !== undefined) {
           st.luckPctSum += mDet.luckPct;
           st.luckMatches += 1;
@@ -10575,9 +11123,34 @@
       const avgLuckPct = st.luckMatches ? Math.round(st.luckPctSum / st.luckMatches) : null;
       const avgMeritBonus = st.luckMatches ? (st.meritBonusSum / st.luckMatches) : 0;
 
+      // Career averages of the 6 objective rating pillars + rating consistency/trend
+      const pc = st.pillarCount || 0;
+      const avgPillars = pc > 0 ? {
+        precision: Math.round((st.pillarSums.precision / pc) * 10) / 10,
+        cardPlay:  Math.round((st.pillarSums.cardPlay / pc) * 10) / 10,
+        draw:      Math.round((st.pillarSums.draw / pc) * 10) / 10,
+        position:  Math.round((st.pillarSums.position / pc) * 10) / 10,
+        tactical:  Math.round((st.pillarSums.tactical / pc) * 10) / 10,
+        result:    Math.round((st.pillarSums.result / pc) * 10) / 10
+      } : null;
+      const noteVals = st.scoreHistory.map(h => h.note10).filter(v => typeof v === 'number');
+      const last3Notes = noteVals.slice(-3);
+      const recentNoteAvg = last3Notes.length ? (last3Notes.reduce((a, b) => a + b, 0) / last3Notes.length) : avgMatchNote;
+      const noteTrendDiff = noteVals.length >= 3 ? (recentNoteAvg - avgMatchNote) : 0;
+      let noteStdDev = 0;
+      if (noteVals.length >= 2) {
+        const nv = noteVals.reduce((acc, x) => acc + Math.pow(x - avgMatchNote, 2), 0) / noteVals.length;
+        noteStdDev = Math.sqrt(nv);
+      }
+      const strongestPillar = avgPillars
+        ? RATING_PILLARS_META.slice().sort((a, b) => (avgPillars[b.key] || 0) - (avgPillars[a.key] || 0))[0]
+        : null;
+
       const enriched = Object.assign(st, {
         avgGame, avgMatchNote, avgRound, accuracy, winRate, podiumRate, mae, bias, biasLabel,
-        avgLuckPct, avgMeritBonus,
+        avgLuckPct, avgMeritBonus, avgPillars, strongestPillar,
+        recentNoteAvg, noteTrendDiff, noteStdDev,
+        worstMatchNote: st.games ? st.worstMatchNote : 0,
         avgBid, bidRatio, zeroBidPct, stdDev, regularity,
         meanRaw, meannessPerGame, sufferRaw, sufferPerGame,
         audacityIndex, prudenceLabel,
@@ -10817,15 +11390,15 @@
   /* =========================================================
      MASSIVE STATS, NOTES, DUEL 1V1, RIVALRIES & RECORDS HUB
      ========================================================= */
-  let statsActiveTab = 'profile';
+  let statsActiveTab = 'ratings';
   let statsSelectedProfileId = null;
-  let statsIncludeBots = false;
   let statsSortKey = 'overall';
+  let ratingsFilterMinGames = 1; // 1 = Tous, 3 = Confirmés (3+ parties)
   let duelIdA = FAMILY_PRESETS[0].id;
   let duelIdB = FAMILY_PRESETS[1].id;
   let expandedMatchId = null;
 
-  function openStatsHub(tab = 'profile', profileId = null) {
+  function openStatsHub(tab = 'ratings', profileId = null) {
     statsActiveTab = tab;
     statsSelectedProfileId = profileId || store.activeProfileId;
     document.querySelectorAll('#stats-tabs .tab-btn').forEach(b => {
@@ -10841,7 +11414,181 @@
     const humanMatches = (store.matches || []).filter(isHumanOnlyMatch);
     const analytics = computeAllAnalytics(humanMatches, store.profiles, false);
 
-    if (statsActiveTab === 'profile') {
+    if (statsActiveTab === 'ratings') {
+      const allFamily = analytics.list.filter(p => p.isFamily || p.games > 0);
+      const rankedActive = allFamily
+        .filter(p => p.games >= ratingsFilterMinGames)
+        .sort((a, b) => (b.avgMatchNote - a.avgMatchNote) || (b.games - a.games) || (b.overall - a.overall) || a.name.localeCompare(b.name));
+      const anyGamesCount = allFamily.filter(p => p.games > 0).length;
+      const confirmedCount = allFamily.filter(p => p.games >= 3).length;
+      const unranked = allFamily
+        .filter(p => p.games < ratingsFilterMinGames)
+        .sort((a, b) => (b.games - a.games) || a.name.localeCompare(b.name));
+
+      let html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <span style="font-size:12.5px;opacity:.88;">🏆 <strong>Qui est le meilleur joueur ?</strong> Classement par note moyenne /10 (<strong>${humanMatches.length}</strong> partie${humanMatches.length > 1 ? 's' : ''})</span>
+          <span class="badge" style="font-size:10.5px;">👥 100% humains (Bots IA exclus)</span>
+        </div>
+        <div class="sort-bar" style="margin-bottom:8px;">
+          <button type="button" class="sort-pill ${ratingsFilterMinGames === 1 ? 'active' : ''}" data-rfilter="1">👥 Tous les classés (${anyGamesCount})</button>
+          <button type="button" class="sort-pill ${ratingsFilterMinGames === 3 ? 'active' : ''}" data-rfilter="3">✓ Confirmés 3+ parties (${confirmedCount})</button>
+        </div>
+      `;
+
+      if (!rankedActive.length) {
+        html += `
+          <div class="analytics-section" style="text-align:center;padding:24px 14px;">
+            <div style="font-size:30px;margin-bottom:6px;">⭐</div>
+            <div style="font-size:15px;font-weight:900;color:var(--gold);">${ratingsFilterMinGames >= 3 && anyGamesCount > 0 ? 'Aucun joueur n’a encore atteint 3 parties entre humains' : 'Aucune partie 100 % humains enregistrée'}</div>
+            <div style="font-size:12.5px;opacity:.78;margin-top:6px;line-height:1.48;">
+              ${ratingsFilterMinGames >= 3 && anyGamesCount > 0
+                ? 'Clique sur « Tous les classés » ci-dessus pour voir les notes provisoires, ou joue encore quelques parties en famille !'
+                : 'Dès la première partie entre humains, chaque joueur reçoit une note objective sur 10 basée sur 6 critères mesurés (précision, jeu de cartes, tirage, position, tactique, score) et sa moyenne s’affiche ici !'}
+            </div>
+          </div>
+        `;
+      } else {
+        // Podium Top 3 (visual layout: 2nd left, 1st center elevated, 3rd right on desktop; 1st-2nd-3rd on mobile)
+        const top3 = rankedActive.slice(0, 3);
+        const podiumOrder = top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3;
+        const podiumRanks = top3.length === 3 ? [2, 1, 3] : top3.map((_, i) => i + 1);
+
+        html += `<div class="ratings-podium">`;
+        podiumOrder.forEach((p, idx) => {
+          const rk = podiumRanks[idx];
+          const medal = rk === 1 ? '👑' : (rk === 2 ? '🥈' : '🥉');
+          const confHtml = p.games >= 3
+            ? `<span class="conf-badge ok">✓ Confirmé (${p.games}p)</span>`
+            : `<span class="conf-badge">⏳ Calibrage (${p.games}p)</span>`;
+          const bestPilTxt = p.strongestPillar && p.avgPillars
+            ? `${p.strongestPillar.icon} Point fort : ${p.strongestPillar.short} ${p.avgPillars[p.strongestPillar.key].toFixed(1)}`
+            : '';
+          html += `
+            <div class="podium-slot pos-${rk}" data-open-prof="${p.id}">
+              <div class="podium-medal">${medal}</div>
+              <div class="who-av" style="width:${rk === 1 ? 52 : 44}px;height:${rk === 1 ? 52 : 44}px;font-size:${rk === 1 ? 24 : 20}px;background:${getAvatarBg(p.id, false, p.avatarColor)};border-color:${rk === 1 ? 'var(--gold)' : 'rgba(255,255,255,0.4)'};">${getAvatarLabel(p)}</div>
+              <div class="podium-name">${escapeHtml(p.name)}</div>
+              <div class="podium-note">${p.avgMatchNote.toFixed(2)}<small>/10</small></div>
+              ${confHtml}
+              <div class="podium-meta">⭐ ${p.mvpCount} MVP • Record ${p.bestMatchNote.toFixed(1)}/10${bestPilTxt ? `<br/>${bestPilTxt}` : ''}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+
+        // Complete Leaderboard Table with ALL 6 Average Pillar Sub-Scores!
+        html += `<div class="analytics-section" style="overflow-x:auto;padding:8px;">
+          <h3>⭐ Moyenne des notes /10 &amp; détail des 6 critères (clique sur un joueur)</h3>
+          <table class="score-table" style="font-size:11.5px;margin:4px 0;">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Joueur</th>
+                <th>Moy. /10</th>
+                <th title="Précision & Calibration (30%)">🎯 Préc.</th>
+                <th title="Maîtrise du jeu de cartes (22%)">🃏 Cartes</th>
+                <th title="Gestion du tirage & Résilience (16%)">🍀 Tirage</th>
+                <th title="Position & Contraintes (12%)">🪑 Pos.</th>
+                <th title="Tactique, Mental & Clutch (12%)">⚔️ Tact.</th>
+                <th title="Rentabilité & Classement (8%)">🏆 Score</th>
+                <th>Min–Max</th>
+                <th>Tend.</th>
+                <th>Part.</th>
+              </tr>
+            </thead>
+            <tbody>`;
+        rankedActive.forEach((p, idx) => {
+          const rk = idx + 1;
+          const ap = p.avgPillars;
+          const nCls = rk === 1 ? 'mvp' : (p.avgMatchNote >= 7.5 ? 'great' : (p.avgMatchNote <= 4.8 ? 'low' : ''));
+          const tStr = p.games < 3
+            ? '<span style="opacity:.5;">—</span>'
+            : (p.noteTrendDiff >= 0.25 ? `<span style="color:#86efac;font-weight:850;">↗ +${p.noteTrendDiff.toFixed(1)}</span>`
+              : (p.noteTrendDiff <= -0.25 ? `<span style="color:#fca5a5;font-weight:850;">↘ ${p.noteTrendDiff.toFixed(1)}</span>`
+                : '<span style="opacity:.7;">→</span>'));
+          const fmtP = k => ap ? ap[k].toFixed(1) : '—';
+          html += `<tr data-open-prof="${p.id}" style="cursor:pointer;">
+            <td><strong>${rankIcon(rk)}</strong></td>
+            <td><div style="display:flex;align-items:center;gap:6px;">${avatarBadgeHTML(p, 'sm')}<strong>${escapeHtml(p.name)}</strong>${p.mvpCount ? `<span style="font-size:10px;color:#fde68a;" title="${p.mvpCount}× MVP">⭐${p.mvpCount}</span>` : ''}</div></td>
+            <td><span class="note10-chip ${nCls}">${p.avgMatchNote.toFixed(2)}</span></td>
+            <td>${fmtP('precision')}</td>
+            <td>${fmtP('cardPlay')}</td>
+            <td>${fmtP('draw')}</td>
+            <td>${fmtP('position')}</td>
+            <td>${fmtP('tactical')}</td>
+            <td>${fmtP('result')}</td>
+            <td style="font-size:10.5px;opacity:.82;">${p.worstMatchNote.toFixed(1)}–${p.bestMatchNote.toFixed(1)}</td>
+            <td>${tStr}</td>
+            <td>${p.games}</td>
+          </tr>`;
+        });
+        unranked.forEach(p => {
+          html += `<tr data-open-prof="${p.id}" style="cursor:pointer;opacity:.55;">
+            <td>—</td>
+            <td><div style="display:flex;align-items:center;gap:6px;">${avatarBadgeHTML(p, 'sm')}<span>${escapeHtml(p.name)}</span></div></td>
+            <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            <td>${p.games}</td>
+          </tr>`;
+        });
+        html += `</tbody></table></div>`;
+
+        // Visual comparison bars (ultra-readable on smartphones!)
+        html += `<div class="analytics-section">
+          <h3>📊 Comparaison visuelle des moyennes /10</h3>
+          <div class="stat-bars">
+            ${rankedActive.map((p, idx) => {
+              const pct = clampNum(Math.round(p.avgMatchNote * 10), 10, 100);
+              return `
+                <div class="stat-bar-row" data-open-prof="${p.id}" style="cursor:pointer;">
+                  <div class="stat-bar-top">
+                    <span>${rankIcon(idx + 1)} <strong>${escapeHtml(p.name)}</strong> <span style="opacity:.7;font-size:10.5px;">(${p.games}p • ${Math.round(p.accuracy)}% préc.)</span></span>
+                    <span style="color:#ffe08a;">${p.avgMatchNote.toFixed(2)} / 10</span>
+                  </div>
+                  <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%;background:${pillarBarColor(p.avgMatchNote)};"></div></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>`;
+
+        // Multi-player /10 Rating Trajectory Chart
+        html += `<div class="analytics-section">
+          <h3>📈 Évolution des notes /10 au fil des parties</h3>
+          ${renderRatingsEvolutionSVG(rankedActive)}
+        </div>`;
+      }
+
+      // Transparent collapsible explanation of the 6-pillar formula
+      html += `
+        <details class="formula-details">
+          <summary>📖 Comment est calculée la note objective sur 10 ? (cliquer pour voir les 6 critères)</summary>
+          <div style="margin-top:6px;opacity:.9;">
+            Chaque note de partie est calculée automatiquement à partir des données réelles mesurées sur chaque pli et chaque manche, pour refléter le <strong>vrai niveau de jeu</strong> indépendamment de la chance :
+          </div>
+          <div class="formula-grid">
+            ${RATING_PILLARS_META.map(pm => `
+              <div class="formula-chip">
+                <strong>${pm.icon} ${pm.label} (${Math.round(pm.weight * 100)}%)</strong><br/>
+                <span style="opacity:.82;">${pm.desc}</span>
+              </div>
+            `).join('')}
+          </div>
+        </details>
+      `;
+
+      container.innerHTML = html;
+      container.querySelectorAll('[data-rfilter]').forEach(btn => {
+        btn.onclick = () => {
+          ratingsFilterMinGames = Number(btn.getAttribute('data-rfilter')) || 1;
+          renderStatsHub();
+        };
+      });
+      container.querySelectorAll('[data-open-prof]').forEach(el => {
+        el.onclick = () => openStatsHub('profile', el.getAttribute('data-open-prof'));
+      });
+
+    } else if (statsActiveTab === 'profile') {
       const playersList = analytics.list.slice().sort((a, b) => (b.isFamily ? 1 : 0) - (a.isFamily ? 1 : 0) || b.games - a.games || b.overall - a.overall);
       if (!statsSelectedProfileId || !analytics.byId[statsSelectedProfileId]) {
         statsSelectedProfileId = store.activeProfileId;
@@ -10960,7 +11707,7 @@
 
           <div class="kpi-grid">
             <div class="kpi-card"><div class="kpi-val">${st.games}</div><div class="kpi-lbl">Parties</div></div>
-            <div class="kpi-card"><div class="kpi-val pos">${st.avgMatchNote.toFixed(1)}/10</div><div class="kpi-lbl">Note ajustée (⭐${st.mvpCount} MVP)</div></div>
+            <div class="kpi-card"><div class="kpi-val pos">${st.avgMatchNote.toFixed(2)}/10</div><div class="kpi-lbl">Moy. objective (⭐${st.mvpCount} MVP)</div></div>
             <div class="kpi-card"><div class="kpi-val pos">${Math.round(st.winRate)}%</div><div class="kpi-lbl">Victoires (${st.wins})</div></div>
             <div class="kpi-card"><div class="kpi-val pos">${Math.round(st.accuracy)}%</div><div class="kpi-lbl">Précision</div></div>
             <div class="kpi-card"><div class="kpi-val">${st.mae.toFixed(2)}</div><div class="kpi-lbl">Écart moy. (MAE)</div></div>
@@ -10968,6 +11715,30 @@
             <div class="kpi-card"><div class="kpi-val">${st.regularity}/100</div><div class="kpi-lbl">Régularité</div></div>
             <div class="kpi-card"><div class="kpi-val">🔥${st.bestStreak}</div><div class="kpi-lbl">Meilleure série</div></div>
           </div>
+
+          ${st.avgPillars ? `
+          <div class="analytics-section">
+            <h3>
+              <span>⭐ Détail moyen de la note /10 (6 critères mesurés)</span>
+              <span style="color:#ffe08a;">${st.avgMatchNote.toFixed(2)} / 10</span>
+            </h3>
+            <div class="go-pillars" style="margin-top:4px;">
+              ${RATING_PILLARS_META.map(pm => {
+                const v = st.avgPillars[pm.key] ?? 5.0;
+                const pct = clampNum(Math.round(v * 10), 8, 100);
+                return `
+                  <div class="go-pillar-item" title="${pm.label} (${Math.round(pm.weight * 100)}%) : ${pm.desc}">
+                    <div class="go-pillar-top">
+                      <span>${pm.icon} ${pm.med} (${Math.round(pm.weight * 100)}%)</span>
+                      <span>${v.toFixed(1)}/10</span>
+                    </div>
+                    <div class="go-pillar-track"><div class="go-pillar-fill" style="width:${pct}%;background:${pillarBarColor(v)};"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          ` : ''}
 
           <div class="analytics-section">
             <h3>
@@ -11090,8 +11861,8 @@
             <span>🏆 Podiums : <strong>${st.podiums}/${st.games}</strong></span>
             <span>👑 Grands Chelems : <strong>${st.grandChelems}</strong></span>
             <span>🎯 Plus gros contrat : <strong>${st.maxExactBid >= 0 ? st.maxExactBid + ' plis' : '—'}</strong></span>
-            <span>🔥 Meilleure manche : <strong>+${st.bestRoundDelta}</strong></span>
-            <span>💥 Pire manche : <strong>${st.worstRoundDelta}</strong></span>
+            <span>🔥 Meilleure manche : <strong>${st.bestRoundDelta >= 0 ? '+' : ''}${st.bestRoundDelta}</strong></span>
+            <span>💥 Pire manche : <strong>${st.worstRoundDelta >= 0 ? '+' : ''}${st.worstRoundDelta}</strong></span>
           </div>
         `;
       }
@@ -11216,8 +11987,6 @@
       html += `</tbody></table></div>`;
 
       container.innerHTML = html;
-      const chk = $('cmp-bots-chk');
-      if (chk) chk.onchange = e => { statsIncludeBots = e.target.checked; renderStatsHub(); };
       container.querySelectorAll('[data-sort]').forEach(b => {
         b.onclick = () => { statsSortKey = b.getAttribute('data-sort'); renderStatsHub(); };
       });
@@ -11448,8 +12217,6 @@
       }
 
       container.innerHTML = html;
-      const chk = $('riv-bots-chk');
-      if (chk) chk.onchange = e => { statsIncludeBots = e.target.checked; renderStatsHub(); };
       container.querySelectorAll('[data-open-prof]').forEach(tr => {
         tr.onclick = () => openStatsHub('profile', tr.getAttribute('data-open-prof'));
       });
@@ -11476,7 +12243,7 @@
                 return `<span class="badge ${p.rank === 1 ? 'badge-gold' : ''}">${rankIcon(p.rank)} ${escapeHtml(p.name)} : ${p.finalScore}${n10 ? ` (${isMvp ? '⭐' : ''}${n10.toFixed(1)})` : ''}</span>`;
               }).join('')}
             </div>
-            ${isOpen ? `<div style="margin-top:8px;">${renderMatchChartSVG(m)}<div style="margin-top:8px;text-align:right;"><button type="button" class="btn btn-secondary btn-sm" data-share-mid="${m.id}">📸 Partager le podium</button></div></div>` : ''}
+            ${isOpen ? `<div style="margin-top:8px;">${renderMatchChartSVG(m)}<div class="go-player-cards" style="margin-top:8px;">${renderMatchBreakdownCardsHTML(sortedP, mNotes)}</div><div style="margin-top:8px;text-align:right;"><button type="button" class="btn btn-secondary btn-sm" data-share-mid="${m.id}">📸 Partager le podium</button></div></div>` : ''}
           </div>`;
         });
         container.innerHTML = html;
@@ -11699,14 +12466,15 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   document.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName || '').toLowerCase();
     if (e.key === 'Escape') {
+      if (chatOpen) { setChatOpen(false); return; }
+      if ($('side-panel') && $('side-panel').classList.contains('open')) { setSideOpen(false); return; }
+      const pop = $('react-popover');
+      if (pop && pop.classList.contains('show')) { pop.classList.remove('show'); return; }
       const openModals = document.querySelectorAll('.modal-backdrop.show');
       if (openModals.length) {
         openModals.forEach(m => m.classList.remove('show'));
         return;
       }
-      if (chatOpen) { setChatOpen(false); return; }
-      const pop = $('react-popover');
-      if (pop && pop.classList.contains('show')) { pop.classList.remove('show'); return; }
       if (selectedCardId) { selectedCardId = null; updateHandSelectionUI(); return; }
       return;
     }
@@ -11760,7 +12528,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
 
   // "Qui êtes-vous ?" screen events
   $('btn-switch-who').onclick = () => showScreen('who');
-  $('btn-who-stats').onclick = () => openStatsHub('compare');
+  $('btn-who-stats').onclick = () => openStatsHub('ratings');
   $('btn-who-guest').onclick = () => {
     const nid = genPermanentId('p_');
     const col = Object.keys(store.profiles).length % AVATAR_GRADIENTS.length;
@@ -11823,7 +12591,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   // Stats & History Hub events
   $('btn-open-stats').onclick = () => openStatsHub('profile', store.activeProfileId);
   $('cloud-pill').onclick = () => openStatsHub('cloud');
-  $('btn-gameover-stats').onclick = () => { closeModal('modal-gameover'); openStatsHub('compare'); };
+  $('btn-gameover-stats').onclick = () => { closeModal('modal-gameover'); openStatsHub('ratings'); };
   document.querySelectorAll('#stats-tabs .tab-btn').forEach(btn => {
     btn.onclick = () => {
       statsActiveTab = btn.getAttribute('data-tab');
@@ -11860,8 +12628,9 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   });
   $('btn-spec-join-play').onclick = () => sendAction('joinAsPlayer');
   $('btn-share-podium').onclick = () => {
+    const humanFallback = (store.matches || []).find(isHumanOnlyMatch);
     if (view && view.completedMatch) shareMatchPodium(view.completedMatch);
-    else if (store.matches.length) shareMatchPodium(store.matches[0]);
+    else if (humanFallback) shareMatchPodium(humanFallback);
     else toast('Termine d’abord la partie pour partager le podium !');
   };
   $('btn-start-game').onclick = () => sendAction('start');
@@ -11885,13 +12654,6 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   ['modal-profile', 'modal-stats', 'modal-scores', 'modal-last-trick', 'modal-rules', 'modal-menu', 'modal-gameover', 'modal-install'].forEach(mid => {
     const el = $(mid);
     if (el) el.addEventListener('click', e => { if (e.target === el) closeModal(mid); });
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (chatOpen) setChatOpen(false);
-      else if ($('side-panel').classList.contains('open')) setSideOpen(false);
-      else ['modal-profile', 'modal-stats', 'modal-scores', 'modal-last-trick', 'modal-rules', 'modal-menu', 'modal-install'].forEach(closeModal);
-    }
   });
 
   // iOS / Android virtual keyboard handling via visualViewport so Chat Drawer stays visible above keyboard!
