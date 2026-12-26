@@ -2249,8 +2249,9 @@
       align-items: center;
       align-self: flex-start;
       min-width: 15px;
+      gap: 1.5px;
       font-size: 16px;
-      line-height: 0.95;
+      line-height: 0.94;
       letter-spacing: -0.04em;
     }
     .card-rank {
@@ -2262,9 +2263,26 @@
       letter-spacing: -0.1em;
       font-size: 0.88em;
     }
+    .card-pip-sm {
+      display: inline-flex;
+      width: 11px;
+      height: 11px;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-pip-sm svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
     .card.sm .card-corner {
       min-width: 13px;
-      font-size: 14.5px;
+      font-size: 14px;
+      gap: 1px;
+    }
+    .card.sm .card-pip-sm {
+      width: 9.5px;
+      height: 9.5px;
     }
     .card-corner.bot {
       align-self: flex-end;
@@ -2321,14 +2339,19 @@
     /* ---------- BOTTOM DOCK (MY SUMMARY + TACTICAL HINT + REACTIONS + BID + HAND) ---------- */
     .bottom-dock {
       flex-shrink: 0;
-      background: linear-gradient(180deg, rgba(5, 20, 15, 0.5) 0%, rgba(4, 17, 12, 0.98) 22%);
-      border-top: 1px solid rgba(236, 194, 88, 0.2);
-      padding: 6px 8px 8px;
+      background: linear-gradient(180deg, rgba(5, 20, 15, 0.56) 0%, rgba(4, 17, 12, 0.98) 22%);
+      border-top: 1.5px solid rgba(236, 194, 88, 0.22);
+      padding: 7px 10px calc(8px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       gap: 6px;
       z-index: 15;
       position: relative;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .bottom-dock.my-turn-dock {
+      border-top-color: rgba(236, 194, 88, 0.72);
+      box-shadow: 0 -6px 24px rgba(236, 194, 88, 0.16);
     }
 
     .dock-top {
@@ -2420,17 +2443,18 @@
     }
 
     .bid-btn {
-      min-width: 42px;
-      height: 42px;
-      padding: 0 11px;
-      border-radius: 11px;
-      border: 1.5px solid rgba(255,255,255,0.22);
-      background: rgba(255,255,255,0.11);
+      min-width: 46px;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.24);
+      background: rgba(255,255,255,0.12);
       color: #fff;
-      font-size: 16px;
-      font-weight: 850;
+      font-size: 17px;
+      font-weight: 900;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
     .bid-btn:active:not(:disabled) { transform: scale(0.92); }
     .bid-btn:hover:not(:disabled) { background: var(--gold); color: #1f1606; border-color: var(--gold); }
@@ -2471,7 +2495,8 @@
     .hand-card-wrap:last-child { margin-right: auto; }
     .hand-card-wrap.suit-gap { margin-left: calc(var(--card-overlap, -10px) + 12px); }
     .hand-card-wrap .card { width: 76px; height: 112px; padding: 4.5px 5px; border-radius: 11px; }
-    .hand-card-wrap .card .card-corner { min-width: 16px; font-size: 17.5px; }
+    .hand-card-wrap .card .card-corner { min-width: 16px; font-size: 17px; }
+    .hand-card-wrap .card .card-pip-sm { width: 12px; height: 12px; }
     .hand-card-wrap.playable-glow .card {
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.95),
@@ -3229,6 +3254,12 @@
       border-bottom: 1px solid rgba(255,255,255,0.12);
       scrollbar-width: none;
     }
+    @media (min-width: 640px) {
+      .tabs-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+    }
     .tabs-bar::-webkit-scrollbar { display: none; }
     .tab-btn {
       padding: 7px 12px;
@@ -3532,16 +3563,18 @@
 
       /* Dock ergonomics */
       .bottom-dock {
-        padding: 5px 6px calc(6px + var(--safe-bottom) * 0.2);
-        gap: 5px;
+        padding: 6px 8px calc(8px + var(--safe-bottom));
+        gap: 6px;
       }
+      .dock-actions .icon-btn { width: 38px; height: 38px; font-size: 16px; }
       .my-summary { font-size: 12px; gap: 5px; }
       .hand-scroll {
-        padding: 23px 8px 5px;
+        padding: 23px 10px 5px;
         min-height: 124px;
       }
-      .hand-card-wrap .card { width: 68px; height: 100px; padding: 4px 4.5px; border-radius: 10px; }
-      .hand-card-wrap .card .card-corner { min-width: 15px; font-size: 16px; }
+      .hand-card-wrap .card { width: 68px; height: 100px; padding: 4px 4px; border-radius: 10px; }
+      .hand-card-wrap .card .card-corner { min-width: 15px; font-size: 15.5px; }
+      .hand-card-wrap .card .card-pip-sm { width: 11px; height: 11px; }
       .hand-card-wrap.selected { transform: translateY(-16px) scale(1.05); }
 
       /* Kahoot feed sits below topbar + mobile board strip */
@@ -3772,11 +3805,11 @@
 
       /* Smooth hover elevation on desktop cards & buttons */
       .hand-card-wrap:not(.illegal):hover {
-        transform: translateY(-14px) scale(1.04);
+        transform: translateY(-11px) scale(1.04);
         z-index: 25;
       }
       .hand-card-wrap.selected:hover {
-        transform: translateY(-22px) scale(1.08);
+        transform: translateY(-18px) scale(1.07);
         z-index: 30;
       }
 
@@ -3813,11 +3846,13 @@
       .side-panel { width: 312px; }
       .kahoot-feed { right: 326px; width: 360px; }
       .chat-drawer { right: 326px; width: 410px; }
-      .hand-card-wrap .card { width: 86px; height: 126px; padding: 5px 6px; border-radius: 12px; }
-      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 19.5px; }
+      .hand-card-wrap .card { width: 86px; height: 126px; padding: 5px 5.5px; border-radius: 12px; }
+      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 19px; }
+      .hand-card-wrap .card .card-pip-sm { width: 13.5px; height: 13.5px; }
       .hand-scroll { min-height: 156px; padding-top: 28px; }
       .played-card-slot .card.sm { width: 70px; height: 102px; padding: 4px 5px; border-radius: 10px; }
-      .played-card-slot .card.sm .card-corner { min-width: 15px; font-size: 17px; }
+      .played-card-slot .card.sm .card-corner { min-width: 15px; font-size: 16.5px; }
+      .played-card-slot .card.sm .card-pip-sm { width: 11px; height: 11px; }
       .trump-corner .card.sm { width: 62px; height: 90px; }
       .trump-corner .lbl { font-size: 10.5px; padding: 2px 8px; }
       .who-grid { max-width: 820px; gap: 14px; }
@@ -4360,7 +4395,8 @@
       </h2>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button id="menu-share" class="btn btn-primary">📤 Partager le code / lien</button>
-        <button id="menu-4color" class="btn btn-secondary">🎨 Cartes 4 couleurs : Désactivé</button>
+        <button id="menu-4color" class="btn btn-secondary">🎨 Cartes 4 couleurs : Classique</button>
+        <button id="menu-onetap" class="btn btn-secondary">⚡ Jeu en 1 clic : Désactivé</button>
         <button id="menu-stats" class="btn btn-secondary" style="border-color: var(--gold-dim); color: #fde68a;">📊 Statistiques &amp; Notes</button>
         <button id="menu-rules" class="btn btn-secondary">📖 Règles du jeu</button>
         <div id="menu-host-controls" style="display:none;">
@@ -4368,7 +4404,7 @@
           <div id="menu-replace-list" style="display:flex; flex-direction:column; gap:6px;"></div>
         </div>
         <div class="kbd-hint">
-          Raccourcis PC : <span class="kbd-tag">0–9</span> Annoncer • <span class="kbd-tag">Entrée</span> Jouer • <span class="kbd-tag">C</span> Chat • <span class="kbd-tag">S</span> Scores
+          Raccourcis PC : <span class="kbd-tag">0–9</span> Annoncer • <span class="kbd-tag">←/→</span> Choisir • <span class="kbd-tag">Entrée</span> Jouer • <span class="kbd-tag">C</span> Chat • <span class="kbd-tag">S</span> Scores • <span class="kbd-tag">Échap</span> Fermer
         </div>
         <button id="menu-leave" class="btn btn-danger" style="margin-top:6px;">Quitter la partie</button>
       </div>
@@ -4876,6 +4912,7 @@
      ========================================================= */
   let soundOn = localStorage.getItem('whist_sound') !== '0';
   let fourColorOn = localStorage.getItem('whist_4color') === '1';
+  let oneTapPlayOn = localStorage.getItem('whist_onetap') === '1';
   let audioCtx = null;
 
   function applyDeckPalette() {
@@ -4892,6 +4929,12 @@
       menuBtn.textContent = fourColorOn
         ? '🎨 Cartes 4 couleurs : Activé (♥ ♦ ♣ ♠)'
         : '🎨 Cartes 4 couleurs : Classique (Rouge / Noir)';
+    }
+    const oneTapBtn = document.getElementById('menu-onetap');
+    if (oneTapBtn) {
+      oneTapBtn.textContent = oneTapPlayOn
+        ? '⚡ Jeu en 1 clic : Activé (rapide)'
+        : '⚡ Jeu en 1 clic : Désactivé (confirmation)';
     }
   }
   applyDeckPalette();
@@ -7214,8 +7257,8 @@
         <circle cx="69" cy="26.5" r="2.1" fill="currentColor" stroke="${goldDark}" stroke-width="0.9"/>
         <circle cx="50" cy="43" r="1.9" fill="currentColor"/>
         <!-- Chest Suit Medallion -->
-        <circle cx="50" cy="110" r="10.5" fill="#fffdf7" stroke="${gold}" stroke-width="1.6"/>
-        ${pipAt(s, 50, 110, 0.7, 0)}
+        <circle cx="50" cy="110" r="12" fill="#fffdf7" stroke="${gold}" stroke-width="1.8"/>
+        ${pipAt(s, 50, 110, 0.86, 0)}
       `;
     } else if (card.r === 12) {
       // DAME : Graceful Queen with golden tiara, flowing wavy hair, regal gown, pearl necklace & rose
@@ -7254,8 +7297,8 @@
         <circle cx="73" cy="72" r="5" fill="#e11d48" stroke="#881337" stroke-width="1.1"/>
         <path d="M70.5 71 Q73 69 75.5 71 Q73 74.5 70.5 72" fill="none" stroke="#fda4af" stroke-width="1.1"/>
         <!-- Chest Suit Medallion -->
-        <circle cx="50" cy="109" r="10.5" fill="#fffdf7" stroke="${gold}" stroke-width="1.6"/>
-        ${pipAt(s, 50, 109, 0.7, 0)}
+        <circle cx="50" cy="109" r="12" fill="#fffdf7" stroke="${gold}" stroke-width="1.8"/>
+        ${pipAt(s, 50, 109, 0.86, 0)}
       `;
     } else {
       // VALET : Dashing Jack / Knight with feathered beret cap, noble doublet, baldric & steel halberd
@@ -7285,15 +7328,18 @@
         <path d="M32 45 C31 32 41 25 56 27 C64 28 69 34 67 44 Z" fill="currentColor" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
         <path d="M33 43 Q50 47.5 67 43 L66 47.5 Q50 51.5 34 47.5 Z" fill="${gold}" stroke="${goldDark}" stroke-width="1.1"/>
         <!-- Chest Suit Medallion -->
-        <circle cx="50" cy="110" r="10.5" fill="#fffdf7" stroke="${gold}" stroke-width="1.6"/>
-        ${pipAt(s, 50, 110, 0.7, 0)}
+        <circle cx="50" cy="110" r="12" fill="#fffdf7" stroke="${gold}" stroke-width="1.8"/>
+        ${pipAt(s, 50, 110, 0.86, 0)}
       `;
     }
 
     return `
-      <rect x="17" y="16" width="66" height="114" rx="8" fill="#fdf8ec" stroke="${gold}" stroke-width="1.5"/>
-      <rect x="20" y="19" width="60" height="108" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.35" stroke-width="0.9"/>
-      <g>${portrait}</g>
+      <rect x="20" y="15" width="60" height="116" rx="7.5" fill="#fdf8ec" stroke="${gold}" stroke-width="1.45"/>
+      <rect x="22.5" y="17.5" width="55" height="111" rx="5.5" fill="none" stroke="${gold}" stroke-opacity="0.34" stroke-width="0.85"/>
+      <g transform="translate(50 73) scale(0.92) translate(-50 -73)">${portrait}</g>
+      <!-- Prominent French-deck upper-left & lower-right suit emblems inside the portrait frame -->
+      ${pipAt(s, 29, 27, 0.62, 0)}
+      ${pipAt(s, 71, 119, 0.62, 1)}
     `;
   }
 
@@ -7350,6 +7396,8 @@
     const m = SUIT_META[card.s];
     const rankStr = RANK_LABELS[card.r];
     const rankCls = card.r === 10 ? 'card-rank rank-10' : 'card-rank';
+    const isCourt = card.r >= 11 && card.r <= 13;
+    const cornerPip = isCourt ? `<span class="card-pip-sm">${suitIconSVG(card.s)}</span>` : '';
     const cls = [
       'card',
       `suit-${card.s}`,
@@ -7358,10 +7406,10 @@
       isTrump ? 'trump-outline' : ''
     ].filter(Boolean).join(' ');
     const html = `<div class="${cls}">
-      <div class="card-corner top"><span class="${rankCls}">${rankStr}</span></div>
+      <div class="card-corner top"><span class="${rankCls}">${rankStr}</span>${cornerPip}</div>
       ${showTrumpStar && isTrump ? '<span class="trump-star" title="Atout">★</span>' : ''}
       <div class="card-art">${cardArtSVG(card, size)}</div>
-      <div class="card-corner bot"><span class="${rankCls}">${rankStr}</span></div>
+      <div class="card-corner bot"><span class="${rankCls}">${rankStr}</span>${cornerPip}</div>
     </div>`;
     cardHTMLCache.set(cacheKey, html);
     return html;
@@ -8079,8 +8127,8 @@
 
         const el = document.createElement('div');
         el.className = cls;
-        el.style.left = `clamp(56px, ${pos.x}%, calc(100% - 56px))`;
-        el.style.top = `clamp(36px, ${pos.y}%, calc(100% - 36px))`;
+        el.style.left = `clamp(62px, ${pos.x}%, calc(100% - 62px))`;
+        el.style.top = `clamp(38px, ${pos.y}%, calc(100% - 38px))`;
         el.innerHTML = `
           ${showReact ? `<div class="react-float" data-rid="${react.id}">${react.emoji}</div>` : ''}
           ${showRecentBid ? `<div class="seat-bubble" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
@@ -8100,8 +8148,10 @@
       });
     }
 
-    // Status banner + Lead suit indicator
+    // Status banner + Lead suit indicator + My-turn bottom dock glow
     const myTurnNow = (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === mySeat;
+    const dockEl = document.querySelector('.bottom-dock');
+    if (dockEl) dockEl.classList.toggle('my-turn-dock', myTurnNow);
     const banner = $('banner-status');
     banner.className = 'banner-status' + (myTurnNow ? ' my-turn' : '') + (v.trickResolving || v.drawOutcome === 'win' ? ' win-banner' : '');
     if (v.phase === 'draw') {
@@ -8141,9 +8191,13 @@
 
     const leadPill = $('lead-suit-pill');
     if (v.phase === 'play' && v.trick.length > 0 && !v.trickResolving) {
-      const ls = SUIT_META[v.trick[0].card.s];
+      const leadS = v.trick[0].card.s;
+      const ls = SUIT_META[leadS];
+      const lsCol = fourColorOn
+        ? (leadS === 'H' ? '#ff6b6b' : (leadS === 'D' ? '#60a5fa' : (leadS === 'C' ? '#4ade80' : '#f8fafc')))
+        : (ls.red ? '#ff6b6b' : '#f8fafc');
       leadPill.className = 'lead-suit-pill show';
-      leadPill.innerHTML = `Demandé : <strong style="color:${ls.red ? '#ff6b6b' : '#fff'};">${ls.symbol} ${ls.name}</strong>`;
+      leadPill.innerHTML = `Demandé : <strong style="color:${lsCol};">${ls.symbol} ${ls.name}</strong>`;
     } else {
       leadPill.className = 'lead-suit-pill';
     }
@@ -8193,7 +8247,11 @@
 
       const hdr = document.createElement('div');
       hdr.className = 'bid-header';
-      hdr.innerHTML = `<span>Ton contrat (plis) ?</span><span style="opacity:.85;">Total déjà demandé : ${sumSoFar}/${v.cardsPerRound}</span>`;
+      const rem = v.cardsPerRound - sumSoFar;
+      const remTxt = rem > 0
+        ? `(${rem} libre${rem > 1 ? 's' : ''})`
+        : (rem < 0 ? `(+${-rem} au-dessus)` : `(pile ${v.cardsPerRound})`);
+      hdr.innerHTML = `<span>Ton contrat (plis) ?</span><span style="opacity:.9;">Demandés : <strong>${sumSoFar}/${v.cardsPerRound}</strong> ${remTxt}</span>`;
       bidBar.appendChild(hdr);
 
       for (let b = 0; b <= v.cardsPerRound; b++) {
@@ -8303,7 +8361,7 @@
           toast(`Tu dois fournir du ${SUIT_META[ctx.leadSuit].symbol} ${SUIT_META[ctx.leadSuit].name} !`);
           return;
         }
-        if (selectedCardId === cardObj.id) {
+        if (oneTapPlayOn || selectedCardId === cardObj.id) {
           selectedCardId = null;
           updateHandSelectionUI();
           sendAction('play', { cardId: cardObj.id });
@@ -10610,9 +10668,21 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     tickTurnWatch();
   };
 
-  // ---- PC KEYBOARD SHORTCUTS (0-9 bid, Enter/Space play, C chat, S scores, R rules) ----
+  // ---- PC KEYBOARD SHORTCUTS (0-9 bid, ←/→ choose card, Enter/Space play, C chat, S scores, R rules, Esc close) ----
   document.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (e.key === 'Escape') {
+      const openModals = document.querySelectorAll('.modal-backdrop.show');
+      if (openModals.length) {
+        openModals.forEach(m => m.classList.remove('show'));
+        return;
+      }
+      if (chatOpen) { setChatOpen(false); return; }
+      const pop = $('react-popover');
+      if (pop && pop.classList.contains('show')) { pop.classList.remove('show'); return; }
+      if (selectedCardId) { selectedCardId = null; updateHandSelectionUI(); return; }
+      return;
+    }
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!view || !$('screen-game').classList.contains('active')) return;
     const anyModalOpen = document.querySelector('.modal-backdrop.show');
@@ -10639,6 +10709,17 @@ create policy "public_matches" on whist_matches for all using (true) with check 
           playSound('err');
           toast(`Interdit : ${forb} (la somme ne peut pas égaler ${view.cardsPerRound})`);
         }
+      }
+    } else if (view.phase === 'play' && myTurnNow && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      const ctx = currentHandContext;
+      const legalCards = (ctx.sortedHand || []).filter(c => isLegalCard(c, ctx.sortedHand, ctx.leadSuit));
+      if (legalCards.length) {
+        e.preventDefault();
+        const curIdx = legalCards.findIndex(c => c.id === selectedCardId);
+        const step = e.key === 'ArrowRight' ? 1 : -1;
+        const nextIdx = curIdx === -1 ? (step > 0 ? 0 : legalCards.length - 1) : (curIdx + step + legalCards.length) % legalCards.length;
+        selectedCardId = legalCards[nextIdx].id;
+        updateHandSelectionUI();
       }
     } else if (view.phase === 'play' && myTurnNow && (e.key === 'Enter' || e.key === ' ') && selectedCardId) {
       e.preventDefault();
@@ -10853,10 +10934,18 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     localStorage.setItem('whist_4color', fourColorOn ? '1' : '0');
     applyDeckPalette();
     if (soundOn) playSound('bid');
+    if (view && view.phase !== 'lobby') renderGame();
     toast(fourColorOn ? 'Mode 4 couleurs activé (♥ ♦ ♣ ♠)' : 'Mode classique activé (Rouge / Noir)');
   }
   $('btn-deck-colors').onclick = toggleDeckColors;
   $('menu-4color').onclick = toggleDeckColors;
+  $('menu-onetap').onclick = () => {
+    oneTapPlayOn = !oneTapPlayOn;
+    localStorage.setItem('whist_onetap', oneTapPlayOn ? '1' : '0');
+    applyDeckPalette();
+    if (soundOn) playSound('bid');
+    toast(oneTapPlayOn ? '⚡ Jeu en 1 clic activé' : '🛡️ Confirmation en 2 clics activée');
+  };
 
   $('btn-sound').onclick = () => {
     soundOn = !soundOn;
