@@ -880,10 +880,10 @@
     .casino-table-rail {
       position: absolute;
       left: 50%;
-      top: 49%;
+      top: 50%;
       transform: translate(-50%, -50%);
-      width: min(96%, 840px);
-      height: 86%;
+      width: min(94%, 820px);
+      height: 82%;
       border-radius: 999px;
       padding: 10px;
       background: linear-gradient(145deg, var(--wood-1) 0%, var(--wood-2) 52%, var(--wood-3) 100%);
@@ -955,9 +955,9 @@
     /* ---------- KAHOOT-STYLE TOP-RIGHT STREAKS & INSIGHTS FEED ---------- */
     .kahoot-feed {
       position: fixed;
-      top: calc(var(--safe-top) + 52px);
+      top: calc(var(--safe-top) + 96px);
       right: 10px;
-      width: min(350px, calc(100vw - 20px));
+      width: min(335px, calc(100vw - 20px));
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -1780,39 +1780,51 @@
       100% { opacity: 0; transform: translateX(-50%) translateY(-34px) scale(0.85); }
     }
 
-    /* ---------- CENTER PLAY ZONE ---------- */
+    /* ---------- DEDICATED TABLE ACTION / STATUS BAR (NEVER OVERLAPS SEATS OR CARDS!) ---------- */
+    .table-status-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px 5px;
+      background: linear-gradient(180deg, rgba(4, 18, 13, 0.94) 0%, rgba(6, 26, 19, 0.82) 100%);
+      border-bottom: 1px solid rgba(236, 194, 88, 0.16);
+      z-index: 16;
+    }
+    .table-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px 10px;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    /* ---------- CENTER PLAY ZONE (CARDS ONLY — ZERO OVERLAP!) ---------- */
     .center-zone {
       position: absolute;
       left: 50%;
-      top: 53%;
+      top: 50%;
       transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       width: min(88%, 500px);
       pointer-events: auto;
       z-index: 10;
     }
 
-    .status-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      max-width: 100%;
-    }
-
     .banner-status {
-      padding: 6px 16px;
+      padding: 5px 15px;
       border-radius: 999px;
-      background: rgba(5, 19, 14, 0.92);
-      border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255,255,255,0.18);
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 850;
       text-align: center;
-      box-shadow: 0 5px 16px rgba(0,0,0,0.42);
       max-width: 100%;
     }
     .banner-status.my-turn {
@@ -1831,13 +1843,14 @@
       display: none;
       align-items: center;
       gap: 5px;
-      padding: 2px 9px;
+      padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(0,0,0,0.56);
-      border: 1px solid rgba(255,255,255,0.14);
-      font-size: 11px;
-      font-weight: 750;
-      color: rgba(248,245,236,0.92);
+      background: rgba(0, 0, 0, 0.56);
+      border: 1.5px solid rgba(236, 194, 88, 0.36);
+      font-size: 12.5px;
+      font-weight: 850;
+      color: rgba(248,245,236,0.95);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.26);
     }
     .lead-suit-pill.show { display: inline-flex; }
 
@@ -1862,11 +1875,11 @@
     .round-splash .rs-title { font-size: 17px; font-weight: 900; color: var(--gold); }
     .round-splash .rs-sub { font-size: 12.5px; font-weight: 700; color: var(--cream); margin-top: 4px; }
 
-    /* Big tactical bid-verdict splash ("ON SE LES ARRACHE !" / "ON SE LES LAISSE !") — shown briefly at top after bids */
+    /* Big tactical bid-verdict splash ("ON SE LES ARRACHE !" / "ON SE LES LAISSE !") — shown briefly right after bids */
     .bid-verdict-splash {
       position: absolute;
       left: 50%;
-      top: 23%;
+      top: 50%;
       transform: translate(-50%, -50%) scale(0.84);
       width: min(92%, 440px);
       padding: 16px 22px;
@@ -2712,6 +2725,7 @@
     /* ---------- "QUI ÊTES-VOUS ?" FAMILY PROFILE PICKER SCREEN ---------- */
     .who-wrap {
       flex: 1;
+      width: 100%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       display: flex;
@@ -2746,19 +2760,21 @@
     .who-grid {
       width: 100%;
       max-width: 700px;
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 11px;
     }
     @media (min-width: 520px) {
-      .who-grid { grid-template-columns: repeat(3, 1fr); }
+      .who-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (min-width: 760px) {
-      .who-grid { grid-template-columns: repeat(5, 1fr); }
+      .who-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
 
     .who-card {
       position: relative;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -3620,9 +3636,18 @@
         width: min(315px, 82vw);
         height: min(176px, 27vh);
       }
+      .table-status-bar {
+        padding: 4px 8px 4px;
+        gap: 3px;
+      }
+      .table-status-row { gap: 5px 7px; }
       .banner-status {
         font-size: 11.5px;
         padding: 4px 11px;
+      }
+      .lead-suit-pill {
+        font-size: 11.5px;
+        padding: 3px 9px;
       }
 
       /* Thumb-friendly bid grid (44px+ Apple HIG hit targets) */
@@ -3729,6 +3754,29 @@
       .duel-selectors { gap: 5px; }
       .duel-vs-tag { font-size: 12px; padding: 4px 6px; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Smartphones (<= 520px): slimmer side seats + compact trick arena so side seats NEVER touch played cards */
+    @media (max-width: 520px) {
+      .seat {
+        min-width: 76px;
+        max-width: 98px;
+        padding: 4px 5px;
+        border-radius: 10px;
+      }
+      .seat-header { max-width: 88px; gap: 3px; }
+      .seat-avatar { width: 19px; height: 19px; font-size: 10px; }
+      .seat-name { font-size: 11px; }
+      .seat-stats { font-size: 9.5px; gap: 3px; }
+      .seat-bid { padding: 1.5px 5px; font-size: 10px; }
+      .seat-score { font-size: 10px; }
+      .trick-arena {
+        width: min(196px, 53vw);
+        height: min(170px, 27vh);
+      }
+      .played-card-slot .card.sm { width: 50px; height: 74px; padding: 3px 3px; border-radius: 7px; }
+      .played-card-slot .card.sm .card-corner { font-size: 13px; min-width: 12px; }
+      .played-card-slot .who-tag { font-size: 9.5px; padding: 1px 5px; }
     }
 
     /* Extra-short phones (iPhone SE / landscape) */
@@ -4357,6 +4405,17 @@
 
     <div class="game-body">
       <div class="game-main">
+        <!-- Dedicated Table Action Strip: Turn status + Lead suit + Nudge (ZERO overlap with seats or cards!) -->
+        <div class="table-status-bar">
+          <div class="table-status-row">
+            <div id="banner-status" class="banner-status">Chargement…</div>
+            <div id="lead-suit-pill" class="lead-suit-pill"></div>
+            <button id="btn-nudge" type="button" class="nudge-btn">🔔 Toc-toc</button>
+            <button id="btn-reopen-summary" type="button" class="reopen-banner-btn">🏆 Voir le classement</button>
+          </div>
+          <div id="turn-timer-wrap" class="turn-timer-wrap"><div id="turn-timer-fill" class="turn-timer-fill"></div></div>
+        </div>
+
         <div id="table-wrap" class="table-wrap">
           <div class="casino-table-rail">
             <div class="casino-felt">
@@ -4374,7 +4433,6 @@
             <div id="trump-corner-card"></div>
             <span class="lbl">Atout</span>
           </div>
-          <div class="clockwise-hint">Sens horaire ↻</div>
 
           <div id="round-splash" class="round-splash">
             <div id="rs-title" class="rs-title"></div>
@@ -4388,16 +4446,6 @@
           </div>
 
           <div class="center-zone">
-            <div class="status-stack">
-              <div id="banner-status" class="banner-status">Chargement…</div>
-              <div id="turn-timer-wrap" class="turn-timer-wrap"><div id="turn-timer-fill" class="turn-timer-fill"></div></div>
-              <div class="status-sub-row">
-                <div id="lead-suit-pill" class="lead-suit-pill"></div>
-                <button id="btn-nudge" type="button" class="nudge-btn">🔔 Toc-toc</button>
-                <button id="btn-reopen-summary" type="button" class="reopen-banner-btn">🏆 Voir le classement</button>
-              </div>
-            </div>
-
             <!-- Draw phase area -->
             <div id="draw-area" class="draw-area">
               <div id="draw-reveal-row" class="draw-reveal-row"></div>
@@ -4764,7 +4812,7 @@
   // 10 Permanent Family Profiles with fixed IDs (shared across all devices & Cloud)
   const FAMILY_PRESETS = [
     { id: 'fam_ariel',     name: 'Ariel',     avatarEmoji: '🦊', avatarColor: 0 },
-    { id: 'fam_raphael',   name: 'Raphaël',   avatarEmoji: '🦁', avatarColor: 3 },
+    { id: 'fam_raphael',   name: 'Raffaele',  avatarEmoji: '🦁', avatarColor: 3 },
     { id: 'fam_alix',      name: 'Alix',      avatarEmoji: '🐼', avatarColor: 1 },
     { id: 'fam_doudou',    name: 'Doudou',    avatarEmoji: '🐺', avatarColor: 4 },
     { id: 'fam_benedicte', name: 'Bénédicte', avatarEmoji: '🌟', avatarColor: 5 },
@@ -4800,10 +4848,17 @@
           isFamily: true
         };
         changed = true;
-      } else if (!data.profiles[fp.id].isFamily) {
-        data.profiles[fp.id].isFamily = true;
-        data.profiles[fp.id].isLocal = true;
-        changed = true;
+      } else {
+        if (!data.profiles[fp.id].isFamily) {
+          data.profiles[fp.id].isFamily = true;
+          data.profiles[fp.id].isLocal = true;
+          changed = true;
+        }
+        // Migrate old spelling Raphaël -> Raffaele while preserving permanent ID & match history
+        if (fp.id === 'fam_raphael' && data.profiles[fp.id].name === 'Raphaël') {
+          data.profiles[fp.id].name = 'Raffaele';
+          changed = true;
+        }
       }
     });
     return changed;
@@ -4967,7 +5022,7 @@
         const known = new Set(store.matches.map(m => m.id));
         matches.forEach(cm => {
           const payload = cm && cm.payload;
-          if (payload && payload.id && !known.has(payload.id)) {
+          if (payload && payload.id && isHumanOnlyMatch(payload) && !known.has(payload.id)) {
             store.matches.push(payload);
             known.add(payload.id);
             changed = true;
@@ -4987,8 +5042,16 @@
     }
   }
 
+  // Only 100% human-player matches count toward permanent player statistics (AI Bot games are excluded!)
+  function isHumanOnlyMatch(match) {
+    if (!match || match.mode === 'solo') return false;
+    const pls = Array.isArray(match.players) ? match.players : [];
+    return pls.length > 0 && !pls.some(p => p.isBot);
+  }
+
   function recordCompletedMatch(match) {
     if (!match || !match.id) return false;
+    if (!isHumanOnlyMatch(match)) return false;
     if (store.matches.some(m => m.id === match.id)) return false;
     // Upsert human players' profiles while preserving isFamily & avoiding overwriting others' Cloud updatedAt
     (match.players || []).forEach(p => {
@@ -7992,6 +8055,8 @@
     if (!view) return;
     processIncomingChat(view);
     if (view.phase === 'lobby') {
+      closeModal('modal-gameover');
+      closeModal('modal-round');
       showScreen('lobby');
       setSideOpen(false);
       renderLobby();
@@ -8108,20 +8173,20 @@
   function getSeatCoord(relIndex, totalPlayers) {
     const angle = (Math.PI / 2) + (relIndex / totalPlayers) * Math.PI * 2;
     const isNarrow = window.innerWidth < 640;
-    const rx = isNarrow ? (totalPlayers >= 6 ? 43 : 41) : 39;
-    const ry = isNarrow ? (totalPlayers >= 6 ? 41 : 39) : 37;
+    const rx = isNarrow ? (totalPlayers >= 6 ? 43 : 41) : 41;
+    const ry = isNarrow ? (totalPlayers >= 6 ? 40 : 38) : 38;
     let x = 50 + Math.cos(angle) * rx;
-    let y = (isNarrow ? 47 : 48) + Math.sin(angle) * ry;
-    if (relIndex === 0) { x = 50; y = 92; }
+    let y = 50 + Math.sin(angle) * ry;
+    if (relIndex === 0) { x = 50; y = 90; }
     return { x, y };
   }
 
   function getTrickCardCoord(relIndex, totalPlayers) {
     const angle = (Math.PI / 2) + (relIndex / totalPlayers) * Math.PI * 2;
-    const isNarrow = window.innerWidth < 460;
+    const isNarrow = window.innerWidth < 520;
     return {
-      x: 50 + Math.cos(angle) * (isNarrow ? 21 : 26),
-      y: 50 + Math.sin(angle) * (isNarrow ? 27 : 29),
+      x: 50 + Math.cos(angle) * (isNarrow ? 22 : 25),
+      y: 50 + Math.sin(angle) * (isNarrow ? 26 : 27),
       dx: Math.cos(angle),
       dy: Math.sin(angle)
     };
@@ -8404,6 +8469,9 @@
         slot.innerHTML = `${cardHTML(entry.card, 'sm', v.trumpSuit)}<span class="who-tag">${escapeHtml(v.players[entry.seat].name)}</span>`;
         arena.appendChild(slot);
         setTimeout(() => slot.classList.remove('enter'), 750);
+      } else {
+        slot.style.left = pos.x + '%';
+        slot.style.top = pos.y + '%';
       }
 
       const isWin = v.trickResolving && v.lastTrickWinner === entry.seat;
@@ -8745,15 +8813,15 @@
 
         const el = document.createElement('div');
         el.className = cls;
-        el.style.left = `clamp(62px, ${pos.x}%, calc(100% - 62px))`;
-        el.style.top = `clamp(38px, ${pos.y}%, calc(100% - 38px))`;
+        const seatPadX = window.innerWidth < 520 ? 48 : 62;
+        el.style.left = `clamp(${seatPadX}px, ${pos.x}%, calc(100% - ${seatPadX}px))`;
+        el.style.top = `clamp(36px, ${pos.y}%, calc(100% - 36px))`;
         el.innerHTML = `
           ${showReact ? `<div class="react-float" data-rid="${react.id}">${react.emoji}</div>` : ''}
           ${showRecentBid ? `<div class="seat-bubble" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
           ${chatBubbleHtml}
           <div class="seat-header">
             ${avatarBadgeHTML(p)}
-            <span class="seat-rank-tag">${rankIcon(rankById[p.id])}</span>
             <span class="seat-name">${escapeHtml(p.name)}</span>
             ${p.streak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.streak} victoires">🔥${p.streak}</span>` : (p.missedStreak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.missedStreak} défaites">🥶${p.missedStreak}</span>` : '')}
           </div>
@@ -9146,11 +9214,19 @@
       }
       $('gameover-awards').innerHTML = awards.join('');
 
-      // Permanently record completed match & render multi-player score evolution chart!
+      // Permanently record completed match ONLY if 100% human players (AI bot matches excluded from stats!)
       if (v.completedMatch) {
-        recordCompletedMatch(v.completedMatch);
+        const countsForStats = isHumanOnlyMatch(v.completedMatch);
+        if (countsForStats) recordCompletedMatch(v.completedMatch);
         $('gameover-chart').innerHTML = renderMatchChartSVG(v.completedMatch);
-        $('gameover-saved-badge').textContent = getCloudConfig().enabled ? '☁️ Sauvegardé (Cloud)' : '💾 Sauvegardé';
+        const sb = $('gameover-saved-badge');
+        if (countsForStats) {
+          sb.className = 'badge badge-ok';
+          sb.textContent = getCloudConfig().enabled ? '☁️ Sauvegardé (Cloud)' : '💾 Sauvegardé';
+        } else {
+          sb.className = 'badge';
+          sb.textContent = '🤖 Hors stats (Bots IA)';
+        }
       } else {
         $('gameover-chart').innerHTML = '';
       }
@@ -10144,7 +10220,7 @@
       bestMatchNote: null
     };
 
-    const chrono = (matches || []).slice().sort((a, b) => (a.playedAt || 0) - (b.playedAt || 0));
+    const chrono = (matches || []).filter(isHumanOnlyMatch).slice().sort((a, b) => (a.playedAt || 0) - (b.playedAt || 0));
     chrono.forEach(m => {
       const mPlayers = m.players || [];
       const mRounds = m.rounds || [];
@@ -10762,7 +10838,8 @@
   function renderStatsHub() {
     const container = $('stats-tab-content');
     if (!container) return;
-    const analytics = computeAllAnalytics(store.matches, store.profiles, statsIncludeBots);
+    const humanMatches = (store.matches || []).filter(isHumanOnlyMatch);
+    const analytics = computeAllAnalytics(humanMatches, store.profiles, false);
 
     if (statsActiveTab === 'profile') {
       const playersList = analytics.list.slice().sort((a, b) => (b.isFamily ? 1 : 0) - (a.isFamily ? 1 : 0) || b.games - a.games || b.overall - a.overall);
@@ -10778,9 +10855,7 @@
         selectorHtml += `<option value="${p.id}" ${st && p.id === st.id ? 'selected' : ''}>${p.avatarEmoji ? p.avatarEmoji + ' ' : ''}${escapeHtml(p.name)} (${p.games} part.${noteTag})</option>`;
       });
       selectorHtml += `</select>
-        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;">
-          <input id="stats-bots-chk" type="checkbox" ${statsIncludeBots ? 'checked' : ''}/> Bots IA
-        </label>
+        <span class="badge" style="font-size:11px;padding:4px 8px;">👥 100% humains (Bots IA exclus)</span>
       </div>`;
 
       if (!st || st.games === 0) {
@@ -11023,8 +11098,6 @@
 
       const sel = $('stats-prof-select');
       if (sel) sel.onchange = e => { statsSelectedProfileId = e.target.value; renderStatsHub(); };
-      const chk = $('stats-bots-chk');
-      if (chk) chk.onchange = e => { statsIncludeBots = e.target.checked; renderStatsHub(); };
 
     } else if (statsActiveTab === 'compare') {
       const sortOpts = [
@@ -11055,10 +11128,8 @@
       const active = allShown.filter(p => p.games > 0);
 
       let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-        <span style="font-size:12.5px;opacity:.8;">Classement basé sur la qualité de jeu (<strong>${store.matches.length}</strong> partie${store.matches.length > 1 ? 's' : ''})</span>
-        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;">
-          <input id="cmp-bots-chk" type="checkbox" ${statsIncludeBots ? 'checked' : ''}/> Inclure les Bots IA
-        </label>
+        <span style="font-size:12.5px;opacity:.85;">Classement 100 % humains (<strong>${humanMatches.length}</strong> partie${humanMatches.length > 1 ? 's' : ''})</span>
+        <span class="badge" style="font-size:10.5px;">🤖 Parties avec Bots IA exclues</span>
       </div>`;
 
       if (active.length) {
@@ -11249,11 +11320,9 @@
       const sufferSorted = active.slice().sort((a, b) => b.sufferPerGame - a.sufferPerGame || b.sufferRaw - a.sufferRaw);
       const rec = analytics.familyRecords;
 
-      let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-size:12.5px;opacity:.8;">Coupes, sabotages, face-à-face &amp; records familiaux</span>
-        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;">
-          <input id="riv-bots-chk" type="checkbox" ${statsIncludeBots ? 'checked' : ''}/> Bots IA
-        </label>
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:12.5px;opacity:.85;">Coupes, sabotages, face-à-face &amp; records familiaux</span>
+        <span class="badge" style="font-size:10.5px;">👥 100% humains</span>
       </div>`;
 
       if (!active.length) {
@@ -11386,11 +11455,11 @@
       });
 
     } else if (statsActiveTab === 'history') {
-      if (!store.matches.length) {
-        container.innerHTML = `<div class="analytics-section" style="text-align:center;padding:24px;">Aucune partie dans l’historique pour l’instant.</div>`;
+      if (!humanMatches.length) {
+        container.innerHTML = `<div class="analytics-section" style="text-align:center;padding:24px;">Aucune partie 100 % entre humains dans l’historique pour l’instant.<br/><span style="font-size:12px;opacity:.72;">(Les parties jouées avec des Bots IA ne sont pas comptabilisées dans les statistiques.)</span></div>`;
       } else {
         let html = '';
-        store.matches.forEach(m => {
+        humanMatches.forEach(m => {
           const dt = new Date(m.playedAt || Date.now()).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
           const sortedP = (m.players || []).slice().sort((a, b) => a.rank - b.rank);
           const mNotes = computeMatchNotes(m);
@@ -11451,7 +11520,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
         <div class="analytics-section">
           <h3>💾 Sauvegarde locale (déjà active)</h3>
           <p style="font-size:12.5px;margin:0 0 10px;opacity:.85;line-height:1.45;">
-            Les 10 profils de la famille et tes <strong>${store.matches.length}</strong> parties sont enregistrés en permanence dans ce navigateur. Tu peux aussi exporter/importer la sauvegarde familiale :
+            Les 10 profils de la famille et tes <strong>${humanMatches.length}</strong> parties entre humains sont enregistrés en permanence dans ce navigateur (les parties avec Bots IA sont exclues). Tu peux aussi exporter/importer la sauvegarde familiale :
           </p>
           <div class="row" style="flex-wrap:wrap;">
             <button id="btn-export-json" class="btn btn-secondary btn-sm grow">⬇️ Exporter sauvegarde (.json)</button>
@@ -11505,7 +11574,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
             const known = new Set(store.matches.map(m => m.id));
             let added = 0;
             imp.matches.forEach(m => {
-              if (m && m.id && !known.has(m.id)) { store.matches.push(m); known.add(m.id); added++; }
+              if (m && m.id && isHumanOnlyMatch(m) && !known.has(m.id)) { store.matches.push(m); known.add(m.id); added++; }
             });
             store.matches.sort((a, b) => (b.playedAt || 0) - (a.playedAt || 0));
             saveStore(store);
@@ -11528,7 +11597,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
         for (const prof of Object.values(store.profiles)) {
           if (prof && !prof.isBot) await syncProfileToCloud(prof);
         }
-        for (const m of store.matches.slice(0, 40)) await syncMatchToCloud(m);
+        for (const m of store.matches.filter(isHumanOnlyMatch).slice(0, 40)) await syncMatchToCloud(m);
         await pullAllFromCloud(false);
         renderWhoScreen();
         renderStatsHub();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'whist-ascenseur-v15';
+const CACHE_NAME = 'whist-ascenseur-v16';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
