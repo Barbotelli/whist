@@ -967,7 +967,8 @@
 
     @media (min-width: 840px) {
       .kahoot-feed {
-        right: 294px; /* sits cleanly at top-right of the felt, beside permanent sidebar */
+        top: calc(var(--safe-top) + 46px);
+        right: 294px; /* floats cleanly above the upper-right rail, clear of 6-8 player upper-right seats */
       }
     }
 
@@ -1089,13 +1090,18 @@
     /* ---------- DRAMATIC COUPE & SURCOUPE FULL-SENSATION OVERLAY ---------- */
     .special-fx-overlay {
       position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100dvh;
       inset: 0;
       display: none;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 95;
+      z-index: 210;
       overflow: hidden;
+      padding: 16px;
     }
     .special-fx-overlay.show { display: flex; }
 
@@ -4757,7 +4763,7 @@
     <div class="fx-flash"></div>
     <div class="fx-ring"></div>
     <div class="fx-banner">
-      <div id="fx-word" class="fx-word">COUPE !</div>
+      <div id="fx-word" class="fx-word">COUPED !</div>
       <div id="fx-sub" class="fx-sub"></div>
     </div>
   </div>
@@ -4791,7 +4797,7 @@
         <div id="gameover-highlights" class="highlights-list"></div>
       </div>
       <div class="analytics-section" style="margin-top:10px; margin-bottom:10px;">
-        <h3>🎯 Note objective &amp; Analyse complète par joueur (6 critères mesurés)</h3>
+        <h3>🎯 Note ultime objective &amp; Analyse complète par joueur (8 critères mesurés)</h3>
         <div id="gameover-breakdown" class="go-player-cards"></div>
       </div>
       <div class="analytics-section" style="margin-top:10px; margin-bottom:10px;">
@@ -5860,6 +5866,7 @@
       roundDealStrength: {}, // pid -> { power, trumps, aces, honors, voids, difficulty, luck }
       roundBidMeta: {},      // pid -> { bidOrder, forbiddenVal, naturalBid, forcedByForbidden, bidCalibErr }
       roundCardPlay: {},     // pid -> { ch, eco, okErr, shed, duck, sabErr, tCut, sLead, lErr }
+      roundVoidSuits: {},    // seat -> { S?: true, H?: true, D?: true, C?: true } (100% public info!)
       hadBotAssist: false,
       trickCounter: 0,
       lastTrickFeedAt: -99,
@@ -6070,6 +6077,7 @@
     if (!Array.isArray(restored.sabotageEvents)) restored.sabotageEvents = [];
     if (!restored.roundBidMeta || typeof restored.roundBidMeta !== 'object') restored.roundBidMeta = {};
     if (!restored.roundCardPlay || typeof restored.roundCardPlay !== 'object') restored.roundCardPlay = {};
+    if (!restored.roundVoidSuits || typeof restored.roundVoidSuits !== 'object') restored.roundVoidSuits = {};
     if (typeof restored.trickCounter !== 'number') restored.trickCounter = 0;
     if (typeof restored.lastTrickFeedAt !== 'number') restored.lastTrickFeedAt = -99;
     if (typeof restored.lastLeaderAlertRound !== 'number') restored.lastLeaderAlertRound = -99;
@@ -6458,6 +6466,7 @@
     state.hands = {};
     state.roundBidMeta = {};
     state.roundCardPlay = {};
+    state.roundVoidSuits = {};
     state.players.forEach(p => {
       state.hands[p.id] = deck.slice(ptr, ptr + state.cardsPerRound);
       ptr += state.cardsPerRound;
@@ -6654,6 +6663,13 @@
     // Measure objective card-play quality BEFORE mutating hand/trick!
     evaluateCardPlayChoice(pid, seat, card, hand, leadSuit);
 
+    // Track 100% public void information (when any player fails to follow leadSuit)
+    if (leadSuit && card.s !== leadSuit) {
+      if (!state.roundVoidSuits) state.roundVoidSuits = {};
+      if (!state.roundVoidSuits[seat]) state.roundVoidSuits[seat] = {};
+      state.roundVoidSuits[seat][leadSuit] = true;
+    }
+
     // Detect COUPE / SURCOUPE / MÉGA COUPE BEFORE pushing the card (handled cleanly by triggerSpecialFx — no duplicate feed banner!)
     let firedSpecial = null;
     if (leadSuit && leadSuit !== state.trumpSuit && card.s === state.trumpSuit) {
@@ -6767,15 +6783,21 @@
       if (wasZero) winPlayer.zerosBusted = (winPlayer.zerosBusted || 0) + 1;
       if (winCard && winCard.r <= 4 && !firedSpecial) winPlayer.smallWins = (winPlayer.smallWins || 0) + 1;
 
-      // Calm, strictly pertinent mid-trick notifications (min 5 tricks cooldown, never stacked over special FX!)
-      const canTrickFeed = !firedSpecial && (state.trickCounter - (state.lastTrickFeedAt || -99)) >= 5;
+      // Balanced informative & cheeky mid-trick notifications (max 1 card on screen, 3-trick cooldown, never on top of COUPED/SURCOUPED!)
+      const canTrickFeed = !firedSpecial && (state.trickCounter - (state.lastTrickFeedAt || -99)) >= 3;
       if (canTrickFeed) {
-        if (wasZero && state.cardsPerRound >= 3) {
+        if (wasZero && state.cardsPerRound >= 2) {
           state.lastTrickFeedAt = state.trickCounter;
-          pushFeedEvent('💣', `Zéro pulvérisé !`, `${winPlayer.name} annoncé à 0 vient de se faire piéger${poisonedBy ? ` par ${poisonedBy.name}` : ''} !`, 'cold');
-        } else if (winPlayer.trickWinStreak === 4 || winPlayer.trickWinStreak === 7) {
+          pushFeedEvent('💣', `Zéro explosé !`, `Adieu le zéro parfait ! ${winPlayer.name} se fait piéger${poisonedBy ? ` grâce à ${poisonedBy.name} 😈` : ' comme un débutant 😅'} !`, 'cold');
+        } else if (poisonedBy && winPlayer.bid >= 1 && winPlayer.tricks === winPlayer.bid + 1) {
           state.lastTrickFeedAt = state.trickCounter;
-          pushFeedEvent('🔥', `${winPlayer.trickWinStreak} plis d’affilée !`, `${winPlayer.name} enchaîne ${winPlayer.trickWinStreak} plis consécutifs !`, 'fire');
+          pushFeedEvent('🎁', `Cadeau empoisonné !`, `${poisonedBy.name} offre gentiment un pli de trop à ${winPlayer.name} (${winPlayer.tricks}/${winPlayer.bid}) — quelle générosité 😈 !`, 'fun');
+        } else if (winPlayer.trickWinStreak === 3 || winPlayer.trickWinStreak === 5) {
+          state.lastTrickFeedAt = state.trickCounter;
+          pushFeedEvent('🔥', `Rafale de plis (×${winPlayer.trickWinStreak}) !`, `${winPlayer.name} rafle ${winPlayer.trickWinStreak} plis d’affilée — laissez-lui tout le paquet tant qu’on y est !`, 'fire');
+        } else if (winCard && winCard.r <= 3 && winCard.s !== state.trumpSuit) {
+          state.lastTrickFeedAt = state.trickCounter;
+          pushFeedEvent('🐜', `Braquage miniature !`, `${winPlayer.name} vole le pli à toute la table avec un minuscule ${cardText(winCard)}… humiliant 😂 !`, 'fun');
         }
       }
 
@@ -6827,16 +6849,18 @@
     const hadRoundsBefore = state.history.length > 0;
     const curRound = state.roundIdx;
 
-    const rankInsights = [];   // Priority group A: Endgame math & major ranking shifts
-    const streakInsights = []; // Priority group B: Exact milestone streaks only (3, 5, 7)
-    const funInsights = [];    // Priority group C: Truly rare extraordinary feats
+    const rankInsights = [];   // Priority group A: Endgame math & factual ranking shifts
+    const streakInsights = []; // Priority group B: Win/loss streaks & spicy teases
+    const funInsights = [];    // Priority group C: Cheeky jabs & factual round recaps
     const totalRoundBids = state.players.reduce((acc, pl) => acc + (pl.bid || 0), 0);
     const roundTension = totalRoundBids - state.cardsPerRound;
+    const prevLeader = prevStandings[0] || null;
 
     const rows = state.players.map((p, seatIdx) => {
       const exact = p.tricks === p.bid;
       const delta = exact ? (2 + p.bid) : -Math.abs(p.tricks - p.bid);
       const prevStreak = p.streak;
+      const prevMissed = p.missedStreak;
 
       p.score += delta;
       p.recentDeltas.push(delta);
@@ -6855,51 +6879,86 @@
         else if (p.tricks > p.bid) p.underbidCount = (p.underbidCount || 0) + 1;
       }
 
-      // 1. Exact streak milestones ONLY (never repeated every single round!)
+      // 1. Streaks & cheeky taunts (balanced so they inform & tease without spamming!)
       if (p.streak === 3 || p.streak === 5 || p.streak === 7) {
         p.lastStreakAlertRound = curRound;
         streakInsights.push({
-          priority: 112 + p.streak * 6,
+          priority: 114 + p.streak * 5,
           icon: '🔥',
-          title: `Série de victoires : ${p.name} (×${p.streak})`,
-          text: `${p.name} enchaîne ${p.streak} contrats réussis d’affilée !`,
+          title: `En feu : ${p.name} (×${p.streak})`,
+          text: `${p.name} valide ${p.streak} contrats d’affilée — personne à la table pour le calmer ?`,
           tone: 'fire'
         });
-      } else if (p.missedStreak === 3 || p.missedStreak === 5) {
+      } else if (p.missedStreak >= 3) {
         p.lastStreakAlertRound = curRound;
+        const roast = p.missedStreak >= 5
+          ? ` — quelqu’un peut lui expliquer les règles ? 🚑`
+          : (p.missedStreak === 4 ? ` — la boule de cristal est officiellement cassée ! 🔮` : ` — ça commence à devenir inquiétant ! 😬`);
         streakInsights.push({
-          priority: 104 + p.missedStreak * 4,
+          priority: 106 + p.missedStreak * 4,
           icon: '🥶',
           title: `Série noire : ${p.name} (×${p.missedStreak})`,
-          text: `${p.name} a manqué ${p.missedStreak} contrats de suite.`,
+          text: `${p.name} rate ${p.missedStreak} contrats consécutifs${roast}`,
           tone: 'cold'
         });
-      } else if (prevStreak >= 4 && !exact) {
+      } else if (p.missedStreak === 2) {
         streakInsights.push({
-          priority: 92,
-          icon: '💥',
-          title: `Série brisée pour ${p.name} !`,
-          text: `Sa série de ${prevStreak} victoires d’affilée s’arrête net (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}).`,
+          priority: 76,
+          icon: '😬',
+          title: `Petite panne pour ${p.name} ?`,
+          text: `${p.name} enchaîne 2 contrats ratés (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}) — la pression monte !`,
           tone: 'cold'
+        });
+      } else if (prevStreak >= 3 && !exact) {
+        streakInsights.push({
+          priority: 95,
+          icon: '💥',
+          title: `Fin de règne pour ${p.name} !`,
+          text: `Sa série de ${prevStreak} victoires d’affilée s’écrase net (${delta} pt${Math.abs(delta) > 1 ? 's' : ''}) — retour sur terre !`,
+          tone: 'cold'
+        });
+      } else if (prevMissed >= 3 && exact) {
+        streakInsights.push({
+          priority: 90,
+          icon: '⚡',
+          title: `Miracle pour ${p.name} !`,
+          text: `Après ${prevMissed} ratés de suite, ${p.name} se rappelle comment on joue (+${delta} pts) !`,
+          tone: 'up'
         });
       }
 
-      // 2. Truly rare feats only (no routine noise)
-      if (exact && p.bid === 0 && state.cardsPerRound >= 4) {
+      // 2. Cheeky player jabs & standout contract moments
+      if (exact && p.bid === 0 && state.cardsPerRound >= 3) {
         funInsights.push({
-          priority: 94,
+          priority: 93,
           icon: '🥷',
           title: `Ninja du Zéro : ${p.name}`,
-          text: `${p.name} réussit 0 sur ${state.cardsPerRound} cartes sans prendre un seul pli !`,
+          text: `${p.name} annonce 0 sur ${state.cardsPerRound} cartes et esquive tout — intouchable !`,
           tone: 'fun'
         });
-      } else if (exact && p.bid >= 5) {
+      } else if (exact && p.bid >= 3) {
         funInsights.push({
-          priority: 96,
+          priority: 88 + p.bid * 2,
           icon: '🎯',
-          title: `Coup de maître : ${p.name}`,
-          text: `${p.name} valide un énorme contrat de ${p.bid} plis (+${delta} pts) !`,
+          title: `Gros coup : ${p.name}`,
+          text: `${p.name} valide un solide contrat de ${p.bid} plis et empoche +${delta} pts !`,
           tone: 'crown'
+        });
+      } else if (!exact && (p.bid - p.tricks >= 2 || (p.bid > p.tricks && p.overbidCount >= 2))) {
+        funInsights.push({
+          priority: 82 + (p.bid - p.tricks) * 4,
+          icon: '🤑',
+          title: `Les yeux plus gros que le ventre !`,
+          text: `${p.name} annonçait ${p.bid} et repart avec ${p.tricks}… un poil ambitieux 🤡 !`,
+          tone: 'fun'
+        });
+      } else if (!exact && (p.tricks - p.bid >= 2 || (p.tricks > p.bid && p.underbidCount >= 2))) {
+        funInsights.push({
+          priority: 80 + (p.tricks - p.bid) * 4,
+          icon: '🐢',
+          title: `Faux modeste : ${p.name}`,
+          text: `${p.name} faisait le timide à ${p.bid} et finit à ${p.tricks} plis — trop gourmand en cachette !`,
+          tone: 'fun'
         });
       }
 
@@ -6932,39 +6991,82 @@
       const rw = rows.find(x => x.id === ns.id);
       if (rw) rw.rankDelta = rDelta;
 
-      // Leader change alert: only from round 3+ and with >= 2 rounds cooldown to prevent early ping-pong spam!
-      if (hadRoundsBefore && curRound >= 2) {
-        if (ns.rank === 1 && oldR > 1 && (curRound - (state.lastLeaderAlertRound ?? -99)) >= 2) {
+      // Factual ranking shifts (New leader from round 2+, Remontada, or painful free-fall!)
+      if (hadRoundsBefore && curRound >= 1) {
+        if (ns.rank === 1 && oldR > 1 && (curRound - (state.lastLeaderAlertRound ?? -99)) >= 1) {
           state.lastLeaderAlertRound = curRound;
+          const victimTxt = prevLeader && prevLeader.id !== ns.id ? ` à ${prevLeader.name}` : '';
           rankInsights.push({
-            priority: 108,
+            priority: 109,
             icon: '👑',
             title: `Nouveau leader !`,
-            text: `${ns.name} prend la tête du classement (${ns.score} pts) !`,
+            text: `${ns.name} chipe la 1ère place${victimTxt} (${ns.score} pts) !`,
             tone: 'crown'
           });
-        } else if (rDelta >= 3 || (state.players.length <= 4 && rDelta >= 2 && ns.rank <= 2)) {
+        } else if (rDelta >= 2) {
           rankInsights.push({
-            priority: 86 + rDelta * 3,
+            priority: 88 + rDelta * 3,
             icon: '📈',
             title: `Remontada !`,
-            text: `${ns.name} grimpe de ${rDelta} places et passe ${formatRank(ns.rank)} !`,
+            text: `${ns.name} grimpe de ${rDelta} places et passe ${formatRank(ns.rank)} (${ns.score} pts) !`,
             tone: 'up'
+          });
+        } else if (rDelta <= -2) {
+          rankInsights.push({
+            priority: 84 + Math.abs(rDelta) * 2,
+            icon: '📉',
+            title: `Chute libre !`,
+            text: `Aïe ! ${ns.name} dégringole de ${Math.abs(rDelta)} places d’un seul coup — ça pique !`,
+            tone: 'cold'
           });
         }
       }
     });
 
-    // Rare round-level feat (only if 1 lone survivor on a 4+ player table, round 2+)
-    if (rows.length >= 4 && curRound >= 1) {
+    // Table-wide round verdicts (lone survivor OR lone victim!)
+    if (rows.length >= 4) {
       const exactRows = rows.filter(r => r.exact);
+      const missedRows = rows.filter(r => !r.exact);
       if (exactRows.length === 1) {
         funInsights.push({
-          priority: 95,
+          priority: 98,
           icon: '🦸',
           title: `Seul survivant !`,
-          text: `${exactRows[0].name} est l’unique joueur à réussir son contrat (+${exactRows[0].delta} pts) !`,
+          text: `${exactRows[0].name} est le seul à réussir son contrat sur cette manche (+${exactRows[0].delta} pts) — leçon donnée à la table !`,
           tone: 'up'
+        });
+      } else if (missedRows.length === 1) {
+        funInsights.push({
+          priority: 94,
+          icon: '😅',
+          title: `Tous passent… sauf un !`,
+          text: `Toute la table valide son contrat sauf ${missedRows[0].name} (${missedRows[0].delta} pt${Math.abs(missedRows[0].delta) > 1 ? 's' : ''})… dur !`,
+          tone: 'fun'
+        });
+      } else if (exactRows.length === 0) {
+        funInsights.push({
+          priority: 96,
+          icon: '💥',
+          title: `Crash collectif !`,
+          text: `0 contrat réussi sur cette manche — la table entière s’est plantée en chœur !`,
+          tone: 'cold'
+        });
+      }
+    }
+
+    // Tight duel / factual mid-game checkpoint if nothing bigger fired
+    if (hadRoundsBefore && curRound >= 2 && newStandings.length >= 2) {
+      const t1 = newStandings[0], t2 = newStandings[1];
+      if (t1.score - t2.score <= 1 && (curRound - (state.lastDuelAlertRound ?? -99)) >= 2) {
+        state.lastDuelAlertRound = curRound;
+        rankInsights.push({
+          priority: 74,
+          icon: '⚔️',
+          title: `Duel serré en tête !`,
+          text: t1.score === t2.score
+            ? `${t1.name} et ${t2.name} sont au coude-à-coude en tête (${t1.score} pts) !`
+            : `Seulement 1 point sépare ${t1.name} (${t1.score}) de ${t2.name} (${t2.score}) !`,
+          tone: 'gold'
         });
       }
     }
@@ -7032,7 +7134,7 @@
       }
     }
 
-    // Calm & pertinent: AT MOST 1 highest-impact announcement per round (0 on normal rounds!)
+    // Always informative, never cluttered: AT MOST 1 highest-impact announcement per round!
     rankInsights.sort((a, b) => b.priority - a.priority);
     streakInsights.sort((a, b) => b.priority - a.priority);
     funInsights.sort((a, b) => b.priority - a.priority);
@@ -7041,9 +7143,19 @@
       streakInsights[0],
       funInsights[0]
     ].filter(Boolean).sort((a, b) => b.priority - a.priority);
-    if (allCand.length > 0 && state.roundIdx < state.roundList.length - 1) {
-      const topEv = allCand[0];
-      pushFeedEvent(topEv.icon, topEv.title, topEv.text, topEv.tone);
+    if (state.roundIdx < state.roundList.length - 1) {
+      if (allCand.length > 0) {
+        const topEv = allCand[0];
+        pushFeedEvent(topEv.icon, topEv.title, topEv.text, topEv.tone);
+      } else if (curRound >= 1 && newStandings.length >= 2) {
+        // Crisp factual match pulse when nothing dramatic occurred (1 card, super readable!)
+        const leader = newStandings[0];
+        const lastP = newStandings[newStandings.length - 1];
+        const roundsDone = curRound + 1;
+        const bestAccP = state.players.slice().sort((a, b) => b.exactCount - a.exactCount)[0];
+        const accPct = Math.round((bestAccP.exactCount / roundsDone) * 100);
+        pushFeedEvent('📊', `Point manche ${roundsDone}/${state.roundList.length}`, `${leader.name} mène (${leader.score} pts) • ${bestAccP.name} à ${accPct}% de précision • ${lastP.name} ferme la marche (${lastP.score} pts).`, 'gold');
+      }
     }
 
     state.history.push({
@@ -7142,6 +7254,7 @@
     state.roundDealStrength = {};
     state.roundBidMeta = {};
     state.roundCardPlay = {};
+    state.roundVoidSuits = {};
     state.hadBotAssist = false;
     state.trickCounter = 0;
     state.lastTrickFeedAt = -99;
@@ -7153,7 +7266,9 @@
   }
 
   /* =========================================================
-     SMART BOT AI (TRUMP COUNTING, BOSS CARDS & SABOTAGE)
+     GRANDMASTER BOT AI (EXACT CARD COUNTING, VOID TRACKING,
+     PROBABILITY BIDDING, PROMOTION, ENDPLAY AVOIDANCE & SABOTAGE)
+     Strictly fair: uses ONLY public cards played, public voids & own hand!
      ========================================================= */
   function botChooseBid(seat) {
     const p = state.players[seat];
@@ -7161,55 +7276,172 @@
     const trump = state.trumpSuit;
     const nPlayers = state.players.length;
     const total = state.cardsPerRound;
+    const isStarter = seat === state.roundStarter;
+    const trumpCard = state.trumpCard;
+
+    // 1. Exact combinatorial probability on 1-card rounds!
+    if (total === 1 && hand.length === 1) {
+      const c = hand[0];
+      const oppCount = Math.max(1, nPlayers - 1);
+      const deckRem = 50; // 52 - trumpCard - myCard
+      let winProb = 0;
+      if (c.s === trump) {
+        let higherTrumps = 14 - c.r;
+        if (trumpCard && trumpCard.s === trump && trumpCard.r > c.r) higherTrumps -= 1;
+        winProb = Math.pow(Math.max(0, (deckRem - higherTrumps) / deckRem), oppCount);
+      } else {
+        const higherSame = 14 - c.r;
+        const unseenTrumps1 = 12; // 13 trumps - trumpCard
+        const beatsMe = unseenTrumps1 + higherSame;
+        const rawLeadWin = Math.pow(Math.max(0, (deckRem - beatsMe) / deckRem), oppCount);
+        winProb = isStarter ? rawLeadWin : (rawLeadWin * 0.34);
+      }
+      // Adjust slightly for earlier bids on 1-card rounds
+      const madeBids = state.players.filter(pl => pl.bid !== null);
+      const someoneBid1 = madeBids.some(pl => pl.bid >= 1);
+      if (someoneBid1 && c.s !== trump) winProb *= 0.55;
+      else if (madeBids.length >= nPlayers - 2 && !someoneBid1 && c.s === trump) winProb = Math.min(0.95, winProb + 0.14);
+
+      let bid = winProb >= 0.48 ? 1 : 0;
+      const forb = getForbiddenBid();
+      if (forb !== null && bid === forb) bid = forb === 0 ? 1 : 0;
+      return bid;
+    }
 
     const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
-    hand.forEach(c => { suitCounts[c.s] = (suitCounts[c.s] || 0) + 1; });
-    const trumpCount = suitCounts[trump] || 0;
-    const crowdFactor = Math.max(0.55, 1 - (nPlayers - 3) * 0.1);
+    const bySuit = { S: [], H: [], D: [], C: [] };
+    hand.forEach(c => {
+      suitCounts[c.s] = (suitCounts[c.s] || 0) + 1;
+      bySuit[c.s].push(c.r);
+    });
+    SUITS.forEach(s => bySuit[s].sort((a, b) => b - a));
+
+    const trumpRanks = bySuit[trump] || [];
+    const trumpCount = trumpRanks.length;
+    const trumpCardRank = (trumpCard && trumpCard.s === trump) ? trumpCard.r : 0;
+    const oppCount = Math.max(2, nPlayers - 1);
+    // Expected average trump count per opponent & ruffing hazard
+    const avgOppTrumps = ((12 - trumpCount) / Math.max(1, 51 - total)) * total;
+    const crowdScale = Math.pow(3 / oppCount, 0.58); // smooth table-size scaling (3..8 players)
 
     let expected = 0;
-    for (const c of hand) {
-      if (c.s === trump) {
-        if (c.r === 14) expected += 0.96;
-        else if (c.r === 13) expected += trumpCount >= 2 ? 0.90 : 0.78;
-        else if (c.r === 12) expected += trumpCount >= 2 ? 0.76 : 0.62;
-        else if (c.r === 11) expected += 0.58 * crowdFactor + 0.12;
-        else if (c.r >= 8) expected += 0.36 * crowdFactor + (trumpCount >= 3 ? 0.14 : 0);
-        else expected += trumpCount >= 3 ? 0.30 : 0.16;
+    let sureWinners = 0;
+    let easyDucks = 0;
+
+    // 2. Trump suit trick valuation (accounts for top honors, trumpCard removed, and trump length!)
+    let spareLowTrumps = 0;
+    trumpRanks.forEach((r, idx) => {
+      let higherOut = 14 - r - idx;
+      if (trumpCardRank > r) higherOut = Math.max(0, higherOut - 1);
+      if (higherOut === 0) {
+        expected += 0.98;
+        sureWinners += 1;
+      } else if (higherOut === 1) {
+        const val = trumpCount >= 2 ? 0.90 : 0.78;
+        expected += val;
+        if (trumpCount >= 2) sureWinners += 0.8;
+      } else if (higherOut === 2) {
+        expected += trumpCount >= 3 ? 0.78 : (trumpCount === 2 ? 0.66 : 0.48);
+      } else if (r >= 10) {
+        expected += (trumpCount >= 3 ? 0.58 : 0.38) * Math.min(1.15, crowdScale + 0.12);
+        spareLowTrumps += 0.6;
       } else {
-        const len = suitCounts[c.s];
-        if (c.r === 14) expected += (total <= 3 ? 0.88 : 0.80) * crowdFactor + (len <= 2 ? 0.06 : -0.05);
-        else if (c.r === 13) expected += (len >= 2 ? 0.52 : 0.25) * crowdFactor;
-        else if (c.r === 12) expected += (len >= 3 ? 0.28 : 0.10) * crowdFactor;
+        expected += (trumpCount >= 4 ? 0.54 : (trumpCount === 3 ? 0.36 : 0.18));
+        spareLowTrumps += 1.0;
+        if (r <= 6) easyDucks += 0.5;
+      }
+    });
+    // Extra length control when holding 4+ trumps (opponent trumps dry up!)
+    if (trumpCount >= 4) expected += (trumpCount - 3) * 0.28;
+
+    // 3. Side-suit trick valuation (accounts for ruff hazard, suit length, and Ace-King-Queen combos!)
+    let ruffPotential = 0;
+    for (const s of SUITS) {
+      if (s === trump) continue;
+      const ranks = bySuit[s];
+      const len = ranks.length;
+      if (len === 0) {
+        if (total >= 3) ruffPotential += (0.50 + Math.min(0.20, (total - 3) * 0.04));
+        continue;
+      }
+      if (len === 1 && total >= 4) ruffPotential += 0.24;
+      else if (len === 2 && total >= 6) ruffPotential += 0.08;
+
+      // Probability a side suit gets ruffed on round 1 / round 2 of that suit
+      const ruffRisk1 = clampNum((oppCount - 1) * Math.pow(0.74, total) * (avgOppTrumps > 0.4 ? 0.26 : 0.08) + (len >= 4 ? 0.14 : 0), 0.04, 0.45);
+      const ruffRisk2 = clampNum(ruffRisk1 + 0.22 + (len >= 4 ? 0.12 : 0), 0.16, 0.68);
+      const hasA = ranks.includes(14);
+      const hasK = ranks.includes(13);
+      const hasQ = ranks.includes(12);
+
+      ranks.forEach(r => {
+        if (r === 14) {
+          const val = (1 - ruffRisk1) * (0.86 + 0.14 * crowdScale);
+          expected += val;
+          if (len <= 2) sureWinners += 0.85;
+        } else if (r === 13) {
+          if (hasA && len >= 2) {
+            expected += (1 - ruffRisk2) * 0.82 * Math.min(1.08, crowdScale + 0.08);
+          } else if (len >= 2) {
+            expected += (1 - ruffRisk2 * 0.8) * 0.52 * crowdScale;
+          } else {
+            expected += 0.16 * crowdScale; // bare King usually dies to Ace!
+          }
+        } else if (r === 12) {
+          if (hasA && hasK && len >= 3) expected += 0.54 * crowdScale;
+          else if ((hasA || hasK) && len >= 3) expected += 0.32 * crowdScale;
+          else if (len >= 3) expected += 0.18 * crowdScale;
+        } else if (r === 11 && len >= 4 && (hasA || hasK || hasQ)) {
+          expected += 0.12 * crowdScale;
+        } else if (r <= 7) {
+          easyDucks += 1;
+        }
+      });
+    }
+
+    // Add ruffing value strictly capped by spare trumps (boss trumps already counted above!)
+    if (trumpCount > 0 && ruffPotential > 0) {
+      const effectiveRuffTrumps = Math.min(trumpCount, spareLowTrumps + Math.max(0, trumpCount - sureWinners));
+      expected += Math.min(ruffPotential, effectiveRuffTrumps * 0.54);
+    }
+    if (total >= 3) expected *= 0.92;
+
+    // Small lead advantage when opening the first trick on medium hands
+    if (isStarter && total >= 2 && total <= 5 && expected >= 0.4) expected += 0.09;
+
+    // 4. Table-context Bayesian adjustment from earlier players' bids!
+    const madeBids = state.players.filter(pl => pl.bid !== null);
+    if (madeBids.length >= 1 && total >= 2) {
+      const sumMade = madeBids.reduce((a, pl) => a + pl.bid, 0);
+      const expectedSoFar = (total * madeBids.length) / nPlayers;
+      const deltaBids = sumMade - expectedSoFar;
+      const weight = Math.min(0.28, (madeBids.length / nPlayers) * 0.34);
+      expected -= clampNum(deltaBids * weight, -0.45, 0.45);
+      // If we are last and everyone bid 0, tricks HAVE to go somewhere — nudge up if holding mid/high cards
+      if (madeBids.length === nPlayers - 1 && sumMade === 0 && total >= 2) {
+        expected += 0.25;
       }
     }
 
-    // Void & singleton ruffing potential (only valuable when holding trumps!)
-    if (total >= 3 && trumpCount > 0) {
-      let ruffSlots = 0;
-      SUITS.forEach(s => {
-        if (s === trump) return;
-        if (suitCounts[s] === 0) ruffSlots += 0.65;
-        else if (suitCounts[s] === 1 && total >= 4) ruffSlots += 0.30;
-      });
-      expected += Math.min(trumpCount * 0.65, ruffSlots);
-    }
-
-    // Table bidding context: if others already bid very high or very low, adjust slightly
-    const madeBids = state.players.filter(pl => pl.bid !== null);
-    if (madeBids.length >= 2 && total >= 3) {
-      const sumMade = madeBids.reduce((a, pl) => a + pl.bid, 0);
-      const expectedSoFar = (total * madeBids.length) / nPlayers;
-      if (sumMade > expectedSoFar + 1.2) expected -= 0.18;
-      else if (sumMade < expectedSoFar - 1.2) expected += 0.18;
-    }
-
+    expected = clampNum(expected, 0, total);
     let bid = clampNum(Math.round(expected), 0, total);
+
+    // 5. Optimal Asymmetric-EV Forbidden-Bid tie-breaking
     const forb = getForbiddenBid();
     if (forb !== null && bid === forb) {
-      const distUp = bid + 1 <= total ? Math.abs((bid + 1) - expected) : 99;
-      const distDown = bid - 1 >= 0 ? Math.abs((bid - 1) - expected) : 99;
-      bid = distUp <= distDown ? bid + 1 : bid - 1;
+      const canUp = bid + 1 <= total;
+      const canDown = bid - 1 >= 0;
+      if (!canUp) return bid - 1;
+      if (!canDown) return bid + 1;
+
+      // Score going UP (forb + 1) vs DOWN (forb - 1) accounting for control & duckability
+      const distUp = Math.abs((bid + 1) - expected);
+      const distDown = Math.abs((bid - 1) - expected);
+      // Going UP pays +1 extra bonus point when hit & is much better when holding unavoidable bosses
+      const upAdj = distUp - (sureWinners >= bid + 0.6 ? 0.24 : 0) - 0.06;
+      // Going DOWN is much safer when holding plenty of low duck cards (can deliberately shed a trick!)
+      const downAdj = distDown - (easyDucks >= 2 && sureWinners <= bid - 0.3 ? 0.26 : 0);
+      bid = upAdj <= downAdj ? (bid + 1) : (bid - 1);
     }
     return bid;
   }
@@ -7222,63 +7454,121 @@
     if (legal.length === 1) return legal[0].id;
 
     const trump = state.trumpSuit;
-    const needTricks = p.tricks < p.bid;
-    const isLast = state.trick.length === state.players.length - 1;
-    const remainingAfterMe = state.players.length - 1 - state.trick.length;
+    const nPlayers = state.players.length;
+    const need = Math.max(0, (p.bid ?? 0) - p.tricks);
+    const needTricks = need > 0;
+    const spareTricks = Math.max(0, hand.length - need);
+    const isLast = state.trick.length === nPlayers - 1;
 
-    // Count played cards & trumps already fallen in this round!
+    // 1. Exact public card counting & public void table!
     const seenIds = new Set((state.roundPlayedCards || []).map(c => c.id));
     if (state.trumpCard) seenIds.add(state.trumpCard.id);
     const myIds = new Set(hand.map(c => c.id));
+    const voidMap = state.roundVoidSuits || {};
 
-    let unseenTrumps = 0;
-    for (let r = 2; r <= 14; r++) {
-      const cid = trump + r;
-      if (!seenIds.has(cid) && !myIds.has(cid)) unseenTrumps++;
-    }
-
-    const isBossInSuit = c => {
-      for (let r = c.r + 1; r <= 14; r++) {
-        const cid = c.s + r;
-        if (!seenIds.has(cid) && !myIds.has(cid)) return false;
+    const unseenInSuit = s => {
+      const arr = [];
+      for (let r = 2; r <= 14; r++) {
+        const cid = s + r;
+        if (!seenIds.has(cid) && !myIds.has(cid)) arr.push(r);
       }
-      return true;
+      return arr;
     };
+    const unseenBySuit = { S: unseenInSuit('S'), H: unseenInSuit('H'), D: unseenInSuit('D'), C: unseenInSuit('C') };
+    const unseenTrumps = unseenBySuit[trump].length;
+
+    const countUnseenHigher = c => unseenBySuit[c.s].filter(r => r > c.r).length;
+    const countUnseenLower = c => unseenBySuit[c.s].filter(r => r < c.r).length;
+    const isBossInSuit = c => countUnseenHigher(c) === 0;
+
+    // Identify opponents who have NOT played yet in this trick (strictly public info!)
+    const playedSeats = new Set(state.trick.map(t => t.seat));
+    playedSeats.add(seat);
+    const remainingSeats = [];
+    for (let step = 1; step < nPlayers; step++) {
+      const sIdx = (seat + step) % nPlayers;
+      if (!playedSeats.has(sIdx)) remainingSeats.push(sIdx);
+    }
+    const isKnownVoid = (sIdx, suit) => !!(voidMap[sIdx] && voidMap[sIdx][suit]);
+    const huntersAfter = remainingSeats.filter(i => {
+      const pl = state.players[i];
+      return pl && pl.bid !== null && pl.tricks < pl.bid;
+    });
+    const exactAfter = remainingSeats.filter(i => {
+      const pl = state.players[i];
+      return pl && pl.bid !== null && pl.tricks === pl.bid;
+    });
+    const anyVoidHunterInSuit = suit => huntersAfter.some(i => isKnownVoid(i, suit) && !isKnownVoid(i, trump));
+    const allRemainingVoidTrump = remainingSeats.every(i => isKnownVoid(i, trump));
+
+    const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
+    hand.forEach(c => { suitCounts[c.s] = (suitCounts[c.s] || 0) + 1; });
+    const myTrumps = legal.filter(c => c.s === trump).sort((a, b) => a.r - b.r);
+    const nonTrumps = legal.filter(c => c.s !== trump);
 
     const scorePower = c => (c.s === trump ? 100 + c.r : (c.s === leadSuit ? 40 + c.r : c.r));
 
     // ---- CASE 1: BOT LEADS THE TRICK ----
     if (!leadSuit) {
-      const nonTrumps = legal.filter(c => c.s !== trump);
-      const myTrumps = legal.filter(c => c.s === trump);
-      const nextOpp = state.players[(seat + 1) % state.players.length];
-      const nextAlreadyExact = nextOpp && nextOpp.bid !== null && nextOpp.tricks === nextOpp.bid;
-
       if (needTricks) {
-        // 1. If we hold boss trumps and opponents still have trumps, draw trumps!
+        // A. Must sweep ALL remaining tricks (or almost all): strip trumps with boss trump, then cash bosses!
         const bossTrumps = myTrumps.filter(isBossInSuit).sort((a, b) => b.r - a.r);
-        if (bossTrumps.length && (unseenTrumps > 0 || p.bid - p.tricks >= hand.length - 1)) {
+        const bossSideSafe = nonTrumps
+          .filter(c => isBossInSuit(c) && !(unseenTrumps > 0 && anyVoidHunterInSuit(c.s)))
+          .sort((a, b) => (suitCounts[a.s] - suitCounts[b.s]) || (b.r - a.r));
+
+        if (bossTrumps.length && (need >= hand.length || (unseenTrumps > 0 && !allRemainingVoidTrump && (bossSideSafe.length > 0 || myTrumps.length >= 2)))) {
           return bossTrumps[0].id;
         }
-        // 2. Cash boss non-trump cards (safer when fewer trumps remain out there)
-        const bossSide = nonTrumps.filter(isBossInSuit).sort((a, b) => b.r - a.r);
-        if (bossSide.length) return bossSide[0].id;
-        // 3. Otherwise lead strongest card
-        return legal.slice().sort((a, b) => scorePower(b) - scorePower(a))[0].id;
-      } else {
-        // Contract already met (or exceeded): avoid winning!
-        if (nonTrumps.length) {
-          // Prefer non-boss low cards; if next player is sitting at exact contract, lead a low-mid non-boss card to bait an overtrick trap!
-          const safeNonBoss = nonTrumps.filter(c => !isBossInSuit(c)).sort((a, b) => a.r - b.r);
-          if (safeNonBoss.length) {
-            if (nextAlreadyExact && safeNonBoss.length >= 2) {
-              return safeNonBoss[Math.min(1, safeNonBoss.length - 1)].id;
-            }
-            return safeNonBoss[0].id;
-          }
-          return nonTrumps.sort((a, b) => a.r - b.r)[0].id;
+        // B. Cash safe side-suit bosses (shorter suits first before opponents run out and ruff!)
+        if (bossSideSafe.length) return bossSideSafe[0].id;
+        // C. Cash remaining boss trumps even if no side bosses
+        if (bossTrumps.length) return bossTrumps[0].id;
+
+        // D. If we have spare tricks to lose, play smart tactical leads:
+        //    (1) Establish a void by leading a low singleton non-trump when holding spare trumps!
+        if (spareTricks >= 1 && myTrumps.length >= 1) {
+          const lowSingletons = nonTrumps.filter(c => suitCounts[c.s] === 1 && c.r <= 10).sort((a, b) => a.r - b.r);
+          if (lowSingletons.length) return lowSingletons[0].id;
         }
-        return myTrumps.sort((a, b) => a.r - b.r)[0].id;
+        //    (2) Flush out the unseen Ace above our K-x / Q-x (lead small from that suit to promote our honor!)
+        if (spareTricks >= 1) {
+          const promoLeads = nonTrumps.filter(c => {
+            if (suitCounts[c.s] < 2) return false;
+            const hiInHand = Math.max(...hand.filter(x => x.s === c.s).map(x => x.r));
+            return hiInHand >= 12 && c.r < hiInHand && countUnseenHigher({ s: c.s, r: hiInHand }) === 1;
+          }).sort((a, b) => a.r - b.r);
+          if (promoLeads.length) return promoLeads[0].id;
+        }
+        //    (3) Otherwise lead the card with the fewest unseen higher cards (best winning chance)
+        return legal.slice().sort((a, b) => {
+          const ha = countUnseenHigher(a) + (a.s === trump ? -0.5 : 0);
+          const hb = countUnseenHigher(b) + (b.s === trump ? -0.5 : 0);
+          return ha - hb || scorePower(b) - scorePower(a);
+        })[0].id;
+      } else {
+        // ---- LEADING WHEN CONTRACT ALREADY MET / EXCEEDED (STRICT AVOIDANCE!) ----
+        // Evaluate exact "danger of accidentally winning" for every legal card!
+        const leadDanger = c => {
+          const hiOut = countUnseenHigher(c);
+          const loOut = countUnseenLower(c);
+          const huntersCanFollow = huntersAfter.filter(i => !isKnownVoid(i, c.s)).length;
+          const exactCanFollow = exactAfter.filter(i => !isKnownVoid(i, c.s)).length;
+          let danger = 0;
+          if (c.s === trump) danger += 4.5;
+          if (hiOut === 0) danger += 6.0; // Guaranteed boss — extreme danger!
+          else if (hiOut === 1) danger += 2.6;
+          else if (hiOut === 2) danger += 1.0;
+          else danger += Math.max(0, 0.45 - hiOut * 0.08);
+          if (unseenBySuit[c.s].length === 0) danger += 5.0; // Everyone else void in this suit!
+          if (huntersCanFollow === 0 && c.s !== trump && !anyVoidHunterInSuit(c.s)) danger += 1.4;
+          // Slight sabotage bonus if an already-exact opponent must follow
+          if (exactCanFollow > 0 && hiOut >= 1) danger -= 0.25;
+          // Endplay avoidance: among safe losers (hiOut >= 2), prefer shedding dangerous mid-high cards (9..Q) & KEEP tiny 2-4 escape cards!
+          const shedBonus = (hiOut >= 2 && c.s !== trump) ? (-c.r * 0.04) : (c.r * 0.05);
+          return danger + shedBonus + (loOut === 0 ? -0.2 : 0);
+        };
+        return legal.slice().sort((a, b) => leadDanger(a) - leadDanger(b))[0].id;
       }
     }
 
@@ -7294,31 +7584,104 @@
     const winners = legal.filter(c => scorePower(c) > winPower).sort((a, b) => scorePower(a) - scorePower(b));
     const losers = legal.filter(c => scorePower(c) <= winPower).sort((a, b) => scorePower(b) - scorePower(a));
 
+    const canCardBeBeatenBehind = c => {
+      if (isLast) return false;
+      const hiOut = countUnseenHigher(c);
+      if (hiOut > 0 && remainingSeats.some(i => !isKnownVoid(i, c.s))) return true;
+      if (c.s !== trump && unseenTrumps > 0 && !allRemainingVoidTrump) {
+        // Could someone behind be void in leadSuit and cut?
+        if (remainingSeats.some(i => isKnownVoid(i, leadSuit) && !isKnownVoid(i, trump))) return true;
+        if (unseenBySuit[leadSuit].length < remainingSeats.length) return true;
+      }
+      return false;
+    };
+
     if (needTricks) {
       if (winners.length) {
-        if (isLast) return winners[0].id; // Always win as cheaply as possible when last!
-        // If current winner needs this trick (sabotage value!) or few players left, play strong enough to hold
-        const bossWin = winners.find(c => isBossInSuit(c) && (c.s === trump || unseenTrumps === 0));
-        if (bossWin) return bossWin.id;
-        if (winNeeds || remainingAfterMe === 1) return winners[winners.length - 1].id;
-        // Mid-trick: avoid burning Ace if a mid-high winner exists
+        // 1. Last to play: 100% economy — ALWAYS take with cheapest winner!
+        if (isLast) return winners[0].id;
+
+        // 2. If any winner is GUARANTEED to hold against all players behind, play the cheapest guaranteed winner!
+        const guaranteed = winners.filter(c => !canCardBeBeatenBehind(c));
+        if (guaranteed.length) return guaranteed[0].id;
+
+        // 3. Cutting with trump when void in leadSuit:
+        const isCutting = leadSuit !== trump && winners[0].s === trump;
+        if (isCutting) {
+          const overcutRisk = huntersAfter.some(i => isKnownVoid(i, leadSuit) && !isKnownVoid(i, trump)) && unseenTrumps > 0;
+          if (overcutRisk && winners.length >= 2) {
+            // Cut high enough to discourage/survive an overcut!
+            return winners[winners.length - 1].id;
+          }
+          // Otherwise cut with cheapest trump!
+          return winners[0].id;
+        }
+
+        // 4. Following suit mid-trick: avoid throwing a fragile mid-honor (Q/J) into unseen Ace/King when we can duck cleanly!
+        const bestWin = winners[winners.length - 1];
+        const bestHiOut = countUnseenHigher(bestWin);
+        if (spareTricks >= 1 && bestHiOut >= 2 && bestWin.r >= 10 && bestWin.r <= 12 && huntersAfter.length >= 1 && losers.length > 0) {
+          // Duck with lowest worthless card & save honor for when higher cards have fallen!
+          const cheapDuck = losers.slice().sort((a, b) => a.r - b.r)[0];
+          if (cheapDuck.r <= 8) return cheapDuck.id;
+        }
+
+        // 5. If current winner needs this trick (sabotage!) or only 1 player remains, overtake decisively
+        if (winNeeds || remainingSeats.length === 1) return bestWin.id;
         return winners[Math.floor(winners.length / 2)].id;
       }
-      // Cannot win: preserve trumps & high honors, discard weakest card!
-      const nonTrumpLosers = legal.filter(c => c.s !== trump).sort((a, b) => a.r - b.r);
-      if (nonTrumpLosers.length) return nonTrumpLosers[0].id;
+
+      // Cannot win this trick: preserve trumps & high honors!
+      const nonTrumpLosers = legal.filter(c => c.s !== trump);
+      if (nonTrumpLosers.length) {
+        // If void in leadSuit & holding spare trumps, ditch a weak singleton to create a ruffing void!
+        if (leadSuit !== trump && !hand.some(c => c.s === leadSuit) && myTrumps.length >= 1) {
+          const voidMakers = nonTrumpLosers.filter(c => suitCounts[c.s] === 1 && c.r <= 9).sort((a, b) => a.r - b.r);
+          if (voidMakers.length) return voidMakers[0].id;
+        }
+        // Otherwise throw the lowest useless non-trump (never break a guarded King/Queen if a rag exists)
+        return nonTrumpLosers.sort((a, b) => {
+          const valA = a.r + (isBossInSuit(a) ? 20 : 0);
+          const valB = b.r + (isBossInSuit(b) ? 20 : 0);
+          return valA - valB;
+        })[0].id;
+      }
       return legal.slice().sort((a, b) => a.r - b.r)[0].id;
     } else {
-      // Bot does NOT want this trick (already at exact bid or over): NEVER cut unnecessarily!
+      // ---- FOLLOWING / DISCARDING WHEN CONTRACT ALREADY MET (ZERO SELF-SABOTAGE!) ----
       if (losers.length) {
-        // Shed the HIGHEST safe losing card (prioritize dumping dangerous non-trump honors so we don't accidentally win later!)
-        const safeNonTrumps = losers.filter(c => c.s !== trump).sort((a, b) => b.r - a.r);
-        if (safeNonTrumps.length) return safeNonTrumps[0].id;
+        const followingSuit = hand.some(c => c.s === leadSuit);
+        if (followingSuit) {
+          // Always shed the HIGHEST losing card cleanly underneath the winning card!
+          return losers[0].id;
+        }
+        // Free discard (void in leadSuit): NEVER waste/risk a trump; dump the MOST DANGEROUS future non-trump winner!
+        const safeNonTrumps = losers.filter(c => c.s !== trump);
+        if (safeNonTrumps.length) {
+          const futureTrapScore = c => {
+            const hiOut = countUnseenHigher(c);
+            let sc = c.r * 4;
+            if (hiOut === 0) sc += 80; // Dump bare/unwanted Aces immediately!
+            else if (hiOut === 1) sc += 38;
+            if (suitCounts[c.s] === 1 && c.r >= 10) sc += 14; // Eliminate high singletons!
+            return sc;
+          };
+          return safeNonTrumps.sort((a, b) => futureTrapScore(b) - futureTrapScore(a))[0].id;
+        }
+        // Only trumps left (all losing under an already-higher trump cut): shed highest losing trump!
         return losers[0].id;
       }
-      // Forced to overtake: if current winner is ALREADY exact, overtaking saves them so play lowest winner hoping someone behind overtakes us!
-      // If we are last (guaranteed to take the unwanted trick anyway), dump our highest card to shed future winners!
-      if (isLast) return winners[winners.length - 1].id;
+
+      // Forced to overtake (every legal card beats current table winner!):
+      if (isLast) {
+        // 100% taking this unwanted trick anyway -> dump our HIGHEST winner to shed future bosses!
+        return winners[winners.length - 1].id;
+      }
+      // If our lowest forced winner CANNOT be beaten by anyone behind us, dump our HIGHEST winner right now!
+      if (!canCardBeBeatenBehind(winners[0])) {
+        return winners[winners.length - 1].id;
+      }
+      // Otherwise someone behind can still overtake us -> play the LOWEST forced winner (and if winAlreadyExact, don't rescue them unnecessarily high!)
       if (winAlreadyExact) return winners[0].id;
       return winners[0].id;
     }
@@ -8016,13 +8379,13 @@
       $('fx-word').textContent = '💀⚡ LA MÉGA COUPE DE LA MORT QUI TUE !!';
       $('fx-sub').textContent = `${ev.playerName} atomise ${ev.beatenName || 'la table'} avec ${cardText(ev.card)} (3e coupe du pli !) !`;
     } else if (isSur) {
-      $('fx-word').textContent = '🔥 SURCOUPE !!';
-      $('fx-sub').textContent = `${ev.playerName} surcoupe ${ev.beatenName} avec ${cardText(ev.card)} !`;
+      $('fx-word').textContent = '🔥 SURCOUPED !!';
+      $('fx-sub').textContent = `${ev.playerName} surcouped ${ev.beatenName} avec ${cardText(ev.card)} !`;
     } else {
-      $('fx-word').textContent = '✂️ COUPE !';
+      $('fx-word').textContent = '✂️ COUPED !';
       $('fx-sub').textContent = ev.beatenName
-        ? `${ev.playerName} coupe ${ev.beatenName} avec ${cardText(ev.card)} !`
-        : `${ev.playerName} coupe avec ${cardText(ev.card)} !`;
+        ? `${ev.playerName} couped ${ev.beatenName} avec ${cardText(ev.card)} !`
+        : `${ev.playerName} couped avec ${cardText(ev.card)} !`;
     }
 
     // Restart animation cleanly
@@ -8110,9 +8473,9 @@
     5:  { scale: 0.92, pts: [[34,35,0],[66,35,0],[50,73,0],[34,111,1],[66,111,1]] },
     6:  { scale: 0.88, pts: [[34,33,0],[66,33,0],[34,73,0],[66,73,0],[34,113,1],[66,113,1]] },
     7:  { scale: 0.84, pts: [[34,32,0],[66,32,0],[50,52,0],[34,73,0],[66,73,0],[34,114,1],[66,114,1]] },
-    8:  { scale: 0.82, pts: [[34,32,0],[66,32,0],[50,52,0],[34,73,0],[66,73,0],[50,94,1],[34,114,1],[66,114,1]] },
-    9:  { scale: 0.74, pts: [[34,30,0],[66,30,0],[34,58,0],[66,58,0],[50,73,0],[34,88,1],[66,88,1],[34,116,1],[66,116,1]] },
-    10: { scale: 0.72, pts: [[34,29,0],[66,29,0],[50,44,0],[34,59,0],[66,59,0],[34,87,1],[66,87,1],[50,102,1],[34,117,1],[66,117,1]] }
+    8:  { scale: 0.84, pts: [[34,32,0],[66,32,0],[50,52,0],[34,73,0],[66,73,0],[50,94,1],[34,114,1],[66,114,1]] },
+    9:  { scale: 0.78, pts: [[34,30,0],[66,30,0],[34,58,0],[66,58,0],[50,73,0],[34,88,1],[66,88,1],[34,116,1],[66,116,1]] },
+    10: { scale: 0.76, pts: [[34,29,0],[66,29,0],[50,44,0],[34,59,0],[66,59,0],[34,87,1],[66,87,1],[50,102,1],[34,117,1],[66,117,1]] }
   };
 
   function suitIconSVG(suit) {
@@ -8281,14 +8644,8 @@
       }
     } else if (card.r >= 11) {
       body = courtArtSVG(card);
-    } else if (size === 'sm') {
-      // Compact high-contrast emblem for small table cards (single clear suit emblem)
-      body = `
-        <rect x="19" y="16" width="62" height="114" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.26" stroke-width="0.9"/>
-        ${pipAt(s, 50, 73, 2.0, 0)}
-      `;
     } else {
-      // Full traditional pip layout for ranks 2..10 (exact N pips, zero duplicate corner pips!)
+      // Exact SAME authentic traditional pip layout (2..10 exact N pips) on BOTH hand cards AND table/ATOUT cards!
       const layout = PIP_LAYOUTS[card.r];
       const pips = layout.pts.map(([x, y, flip]) => pipAt(s, x, y, layout.scale, flip)).join('');
       body = `
@@ -8495,7 +8852,8 @@
   }
 
   // Pure mathematical zero-overlap solver for trick arena & played cards given exact #table-wrap size,
-  // actual placed seat boxes, and the ATOUT trump card box. Guarantees ZERO occlusion across all devices & 3-8 players!
+  // actual placed seat boxes, and the ATOUT trump card box.
+  // Guarantees ZERO overlap between cards & seats, cards & ATOUT, AND zero overlap between played cards themselves (3-8 players)!
   function computeTableGeometry(W, H, N, seatBoxes, trumpBox) {
     const safeBoxes = Array.isArray(seatBoxes) ? seatBoxes : [];
     const obstacles = trumpBox ? safeBoxes.concat([trumpBox]) : safeBoxes.slice();
@@ -8506,11 +8864,9 @@
     let openTop = 8;
     let openBottom = H - 6;
     safeBoxes.forEach(b => {
-      // Upper seats overlapping horizontal center push openTop strictly below them
       if (b.cy < H * 0.44 && b.right > W * 0.22 && b.left < W * 0.78) {
         openTop = Math.max(openTop, b.bottom + gapY);
       }
-      // Bottom seat (Spectator mode rel=0) pushes openBottom strictly above it
       if (b.cy > H * 0.72 && b.right > W * 0.25 && b.left < W * 0.75) {
         openBottom = Math.min(openBottom, b.top - gapY);
       }
@@ -8519,7 +8875,6 @@
     let minLeft = 8;
     let maxRight = W - 8;
     safeBoxes.forEach(b => {
-      // Side seats overlapping vertical arena band bound horizontal corridor
       if (b.bottom > openTop - 8 && b.top < openBottom + 8) {
         if (b.cx < W * 0.44) minLeft = Math.max(minLeft, b.right + gapX);
         else if (b.cx > W * 0.56) maxRight = Math.min(maxRight, b.left - gapX);
@@ -8532,85 +8887,185 @@
     const halfSafeW = Math.max(48, Math.min(W / 2 - minLeft, maxRight - W / 2));
     const safeW = Math.max(96, Math.floor(halfSafeW * 2));
     const safeH = Math.max(72, Math.floor(openBottom - openTop));
-    let arenaCenterY = (openTop + openBottom) / 2;
+    const arenaCenterY = (openTop + openBottom) / 2;
 
-    const tagH = H < 275 ? 16 : (H < 380 ? 18 : 21);
-    const maxDesktopH = W >= 1120 ? 98 : (W >= 700 ? 90 : 76);
-    const maxHByY = Math.floor((safeH - tagH - 10) * 0.58);
-    const maxHByX = Math.floor(((safeW - 12) * 0.56) / 0.686);
-    let cardH = clampNum(Math.min(maxDesktopH, maxHByY, maxHByX), 40, 98);
-    let cardW = Math.round(cardH * 0.686);
+    const tagH = H < 275 ? 15 : (H < 380 ? 18 : 21);
+    const maxDesktopH = W >= 1120 ? 96 : (W >= 700 ? 88 : 74);
 
-    const calcRadii = (cW, cH) => {
-      const slotH = Math.ceil(cH * 1.08) + tagH;
-      const slotW = Math.ceil(cW * 1.08) + 2;
-      const maxRy = Math.max(0, Math.floor((safeH - slotH) / 2));
-      const maxRx = Math.max(0, Math.floor((safeW - slotW) / 2));
-      const desiredRxMult = N >= 7 ? 2.15 : (N >= 5 ? 1.85 : 1.15);
-      return {
-        slotW,
-        slotH,
-        rx: Math.min(maxRx, Math.min(185, Math.round(cW * desiredRxMult))),
-        ry: Math.min(maxRy, Math.round(cH * (N >= 6 ? 0.56 : 0.48)))
-      };
+    // Spatial row assignments for 5..8 players (exact left-to-right correspondence with seats around the table!)
+    const rowSplits = {
+      5: [[2, 3], [1, 0, 4]],
+      6: [[2, 3, 4], [1, 0, 5]],
+      7: [[2, 3, 4, 5], [1, 0, 6]],
+      8: [[2, 3, 4, 5, 6], [1, 0, 7]]
     };
 
-    let { slotW, slotH, rx: cardRx, ry: cardRy } = calcRadii(cardW, cardH);
-
-    // 2. Exact rectangle-intersection verification loop against EVERY seat, ATOUT card, and wall
-    const hitsAny = (cW, cH, rx, ry, cyCenter) => {
-      const sH = Math.ceil(cH * 1.08) + tagH;
+    // Build exact non-overlapping card center coordinates (xPx, yPx inside safeW x safeH) for a given (cardW, cardH)
+    const layoutCards = (cW, cH) => {
       const sW = Math.ceil(cW * 1.08) + 2;
-      const pad = 4;
+      const sH = Math.ceil(cH * 1.08) + tagH;
+      const cGapX = safeW >= 320 ? 10 : 5;
+      const cGapY = safeH >= 240 ? 10 : 5;
+      const posMap = new Array(N);
+
+      const useFlatRow = (safeH < sH * 1.92 && safeW >= N * (sW + 4));
+      if (useFlatRow) {
+        // Ultra-shallow landscape smartphone: crisp single horizontal staggered row (zero overlap, big legible cards!)
+        const order = N === 3 ? [1, 0, 2]
+          : (N === 4 ? [1, 2, 0, 3]
+            : Array.from({ length: N }, (_, i) => (i + 1) % N));
+        const stepX = Math.min(sW + 14, Math.floor((safeW - sW) / Math.max(1, N - 1)));
+        const totalSpan = stepX * (N - 1);
+        const startX = (safeW - totalSpan) / 2;
+        const maxStag = Math.max(0, Math.min(8, Math.floor((safeH - sH) / 2)));
+        order.forEach((rel, idx) => {
+          const ang = getSeatAngle(rel, N);
+          const py = safeH / 2 + (Math.sin(ang) < 0 ? -maxStag : maxStag);
+          posMap[rel] = { rel, dx: Math.cos(ang), dy: Math.sin(ang), xPx: Math.round(startX + idx * stepX), yPx: Math.round(py) };
+        });
+        return { sW, sH, positions: posMap };
+      }
+
+      if (N <= 3) {
+        // 3-player clean non-overlapping triangle
+        const sepX = Math.min(Math.floor((safeW - sW) / 2), Math.max(Math.ceil((sW + cGapX) / 2), Math.round(cW * 0.95)));
+        const sepY = Math.min(Math.floor((safeH - sH) / 2), Math.max(Math.ceil((sH + cGapY) / 2), Math.round(cH * 0.62)));
+        const coords = {
+          1: [safeW / 2 - sepX, safeH / 2 - sepY],
+          2: [safeW / 2 + sepX, safeH / 2 - sepY],
+          0: [safeW / 2, safeH / 2 + sepY]
+        };
+        for (let rel = 0; rel < N; rel++) {
+          const ang = getSeatAngle(rel, N);
+          const [px, py] = coords[rel] || [safeW / 2, safeH / 2];
+          posMap[rel] = { rel, dx: Math.cos(ang), dy: Math.sin(ang), xPx: Math.round(px), yPx: Math.round(py) };
+        }
+        return { sW, sH, positions: posMap };
+      }
+
+      if (N === 4) {
+        // 4-player classic compass diamond: left/right clear top/bottom horizontally (sepX >= sW + gap),
+        // top/bottom clear each other vertically (2 * sepY >= sH + gap)!
+        const maxRx = Math.max(0, Math.floor((safeW - sW) / 2));
+        const maxRy = Math.max(0, Math.floor((safeH - sH) / 2));
+        const minNoTouchX = sW + cGapX;
+        const minNoTouchY = Math.ceil((sH + cGapY) / 2);
+        const sepX = Math.min(maxRx, Math.max(minNoTouchX, Math.round(sW * 1.18)));
+        const sepY = Math.min(maxRy, Math.max(minNoTouchY, Math.round(sH * 0.58)));
+        const coords = {
+          0: [safeW / 2, safeH / 2 + sepY],
+          1: [safeW / 2 - sepX, safeH / 2],
+          2: [safeW / 2, safeH / 2 - sepY],
+          3: [safeW / 2 + sepX, safeH / 2]
+        };
+        for (let rel = 0; rel < 4; rel++) {
+          const ang = getSeatAngle(rel, 4);
+          posMap[rel] = { rel, dx: Math.cos(ang), dy: Math.sin(ang), xPx: Math.round(coords[rel][0]), yPx: Math.round(coords[rel][1]) };
+        }
+        return { sW, sH, positions: posMap };
+      }
+
+      // 5..8 players: crisp 2-row (or 3-row for 8p on narrow phones) spatial fan matching every player's seat!
+      if (N === 8 && safeW < 240 && safeH >= 200) {
+        const rows3 = [[3, 4, 5], [2, 6], [1, 0, 7]];
+        const rowOff3 = Math.min(Math.floor((safeH - sH) / 2), sH + 4);
+        const placeR3 = (arr, rowY) => {
+          const k = arr.length;
+          const gap = Math.min(14, Math.max(3, Math.floor((safeW - k * sW) / Math.max(1, k))));
+          const step = k > 1 ? Math.min(sW + gap, Math.floor((safeW - sW) / (k - 1))) : 0;
+          const startX = (safeW - step * (k - 1)) / 2;
+          arr.forEach((rel, idx) => {
+            const ang = getSeatAngle(rel, N);
+            posMap[rel] = { rel, dx: Math.cos(ang), dy: Math.sin(ang), xPx: Math.round(startX + idx * step), yPx: Math.round(rowY) };
+          });
+        };
+        placeR3(rows3[0], safeH / 2 - rowOff3);
+        placeR3(rows3[1], safeH / 2);
+        placeR3(rows3[2], safeH / 2 + rowOff3);
+        return { sW, sH, positions: posMap };
+      }
+      const [topRow, botRow] = (N === 8 && safeW < 240)
+        ? [[2, 3, 4, 5], [1, 0, 7, 6]]
+        : (rowSplits[N] || [Array.from({ length: Math.ceil(N / 2) }, (_, i) => i + 1), [0]]);
+      const rowOffset = Math.min(Math.floor((safeH - sH) / 2), Math.ceil((sH + cGapY) / 2));
+      const placeRow = (arr, rowY) => {
+        const k = arr.length;
+        const gap = Math.min(18, Math.max(4, Math.floor((safeW - k * sW) / Math.max(1, k))));
+        const step = k > 1 ? Math.min(sW + gap, Math.floor((safeW - sW) / (k - 1))) : 0;
+        const span = step * (k - 1);
+        const startX = (safeW - span) / 2;
+        arr.forEach((rel, idx) => {
+          const ang = getSeatAngle(rel, N);
+          posMap[rel] = { rel, dx: Math.cos(ang), dy: Math.sin(ang), xPx: Math.round(startX + idx * step), yPx: Math.round(rowY) };
+        });
+      };
+      placeRow(topRow, safeH / 2 - rowOffset);
+      placeRow(botRow, safeH / 2 + rowOffset);
+      return { sW, sH, positions: posMap };
+    };
+
+    // Verify ZERO obstacle overlap, ZERO wall clip, AND ZERO card-vs-card overlap!
+    const hasAnyCollision = (cW, cH, checkCards = true) => {
+      const { sW, sH, positions } = layoutCards(cW, cH);
+      const padObs = 4;
+      const padCard = 2;
+      const rects = [];
       for (let rel = 0; rel < N; rel++) {
-        const ang = getSeatAngle(rel, N);
-        const cx = W / 2 + Math.cos(ang) * rx;
-        const cy = cyCenter + Math.sin(ang) * ry;
+        const p = positions[rel];
+        if (!p) continue;
+        const cx = (W - safeW) / 2 + p.xPx;
+        const cy = (arenaCenterY - safeH / 2) + p.yPx;
         const rL = cx - sW / 2, rR = cx + sW / 2, rT = cy - sH / 2, rB = cy + sH / 2;
         if (rT < 2 || rB > H - 2 || rL < 2 || rR > W - 2) return true;
         for (let i = 0; i < obstacles.length; i++) {
           const o = obstacles[i];
-          if (!(rR + pad <= o.left || rL - pad >= o.right || rB + pad <= o.top || rT - pad >= o.bottom)) {
+          if (!(rR + padObs <= o.left || rL - padObs >= o.right || rB + padObs <= o.top || rT - padObs >= o.bottom)) {
             return true;
           }
         }
+        if (checkCards) {
+          for (let j = 0; j < rects.length; j++) {
+            const q = rects[j];
+            if (!(rR + padCard <= q.rL || rL - padCard >= q.rR || rB + padCard <= q.rT || rT - padCard >= q.rB)) {
+              return true;
+            }
+          }
+        }
+        rects.push({ rL, rR, rT, rB });
       }
       return false;
     };
 
-    for (let iter = 0; iter < 16 && hitsAny(cardW, cardH, cardRx, cardRy, arenaCenterY); iter++) {
-      if (cardRy > Math.round(cardH * 0.24) || cardRx > Math.round(cardW * 0.36)) {
-        cardRy = Math.max(0, Math.floor(cardRy * 0.85));
-        cardRx = Math.max(0, Math.floor(cardRx * 0.88));
-      } else if (cardH > 38) {
-        cardH = Math.max(38, cardH - 4);
-        cardW = Math.round(cardH * 0.686);
-        const r2 = calcRadii(cardW, cardH);
-        slotW = r2.slotW; slotH = r2.slotH;
-        cardRx = Math.min(cardRx, r2.rx);
-        cardRy = Math.min(cardRy, r2.ry);
-      } else {
-        cardRy = Math.max(0, Math.floor(cardRy * 0.75));
-        cardRx = Math.max(0, Math.floor(cardRx * 0.75));
+    // Find the LARGEST legible cardH in [36..maxDesktopH] with ZERO seat/trump/wall/card-vs-card collisions!
+    let bestH = 36;
+    let foundZeroCardCollision = false;
+    for (let tryH = maxDesktopH; tryH >= 36; tryH -= 2) {
+      const tryW = Math.round(tryH * 0.686);
+      if (!hasAnyCollision(tryW, tryH, true)) {
+        bestH = tryH;
+        foundZeroCardCollision = true;
+        break;
+      }
+    }
+    if (!foundZeroCardCollision) {
+      // Extreme cramped fallback (e.g. 8 players on tiny 320px screen): strictly preserve ZERO seat/trump/wall overlap
+      for (let tryH = Math.min(maxDesktopH, 68); tryH >= 34; tryH -= 2) {
+        const tryW = Math.round(tryH * 0.686);
+        if (!hasAnyCollision(tryW, tryH, false)) {
+          bestH = tryH;
+          break;
+        }
       }
     }
 
-    const positions = [];
-    for (let rel = 0; rel < N; rel++) {
-      const ang = getSeatAngle(rel, N);
-      positions.push({
-        rel,
-        dx: Math.cos(ang),
-        dy: Math.sin(ang),
-        xPx: Math.round(safeW / 2 + Math.cos(ang) * cardRx),
-        yPx: Math.round(safeH / 2 + Math.sin(ang) * cardRy)
-      });
-    }
+    const cardH = bestH;
+    const cardW = Math.round(cardH * 0.686);
+    const finalLayout = layoutCards(cardW, cardH);
 
     return {
-      cardW, cardH, cardRx, cardRy, safeW, safeH,
+      cardW, cardH, safeW, safeH,
       arenaCenterY: Math.round(arenaCenterY),
-      positions
+      positions: finalLayout.positions
     };
   }
 
@@ -10326,16 +10781,18 @@
     return { cls: '', label: 'Espoir' };
   }
 
-  // Ultra-objective 6-pillar match rating engine (/10) using ALL measurable in-match telemetry:
-  // 1) Precision & Calibration (30%)  2) Real Card-Play Quality (22%)  3) Draw Resilience & Luck (16%)
-  // 4) Position & Forbidden Rule (12%) 5) Tactical Impact, Mental & Clutch (12%) 6) Relative Score & Rank (8%)
+  // Ultimate 8-pillar objective match rating engine (/10) combining ALL measurable in-match telemetry:
+  // 1) Precision (24%)  2) Card Play (18%)  3) Draw Resilience (13%)  4) Bid Calibration & Zeros (10%)
+  // 5) Position & Constraints (10%)  6) Tactical & Sabotage (9%)  7) Mental, Clutch & Consistency (9%)  8) Relative Score (7%)
   const RATING_PILLARS_META = [
-    { key: 'precision', short: 'Préc.',  med: 'Précision',     icon: '🎯', label: 'Précision & Calibration', weight: 0.30, desc: 'Contrats exacts pondérés par taille de manche, écart moyen (MAE) et gros contrats.' },
-    { key: 'cardPlay',  short: 'Cartes', med: 'Jeu de cartes', icon: '🃏', label: 'Maîtrise du jeu de cartes', weight: 0.22, desc: 'Économie de carte, défausse intelligente, esquives, coupes utiles, zéro auto-sabotage et surperformance vs tirage.' },
-    { key: 'draw',      short: 'Tirage', med: 'Tirage',        icon: '🍀', label: 'Gestion du tirage & Mérite', weight: 0.16, desc: 'Force réelle des cartes reçues (atouts, As, honneurs, coupes, ambiguïté) vs niveau de réussite.' },
-    { key: 'position',  short: 'Pos.',   med: 'Position',      icon: '🪑', label: 'Position & Contraintes', weight: 0.12, desc: 'Performance en 1er à parler, dernier à parler, règle d’interdiction subie et manches tendues.' },
-    { key: 'tactical',  short: 'Tact.',  med: 'Tactique',      icon: '⚔️', label: 'Tactique, Mental & Clutch', weight: 0.12, desc: 'Fin de partie (descente), rebond Anti-Tilt après échec, sabotages adverses, vols et séries.' },
-    { key: 'result',    short: 'Score',  med: 'Rentabilité',   icon: '🏆', label: 'Rentabilité & Classement', weight: 0.08, desc: 'Écart de score par rapport à la moyenne de la table et classement final.' }
+    { key: 'precision',   short: 'Préc.',  med: 'Précision',       icon: '🎯', label: 'Précision des contrats', weight: 0.24, desc: 'Contrats exacts pondérés par taille de manche, écart moyen (MAE), gros contrats et absence de gros plantages.' },
+    { key: 'cardPlay',    short: 'Cartes', med: 'Jeu de cartes',   icon: '🃏', label: 'Maîtrise du jeu de cartes', weight: 0.18, desc: 'Économie de carte, défausse intelligente, esquives, entames propres, surperformance vs main et zéro auto-sabotage.' },
+    { key: 'draw',        short: 'Tirage', med: 'Tirage & Mérite', icon: '🍀', label: 'Gestion du tirage & Résilience', weight: 0.13, desc: 'Force objective des cartes reçues (atouts, As, honneurs, coupes, ambiguïté) comparée à la réussite réelle.' },
+    { key: 'calibration', short: 'Ann.',   med: 'Calibration',     icon: '📢', label: 'Calibration & Maîtrise du Zéro', weight: 0.10, desc: 'Cohérence annonce vs force de main, absence de biais (ni gourmand ni trop timide) et réussite des contrats à 0.' },
+    { key: 'position',    short: 'Pos.',   med: 'Position',        icon: '🪑', label: 'Position & Contraintes', weight: 0.10, desc: 'Réussite 1er à parler, dernier à parler, règle d’interdiction subie et manches tendues (arrache/laisse).' },
+    { key: 'tactical',    short: 'Tact.',  med: 'Impact tactique', icon: '⚔️', label: 'Impact tactique & Défense', weight: 0.09, desc: 'Couped / Surcouped utiles, vols de plis adverses, cadeaux empoisonnés et contrats adverses sabotés.' },
+    { key: 'mental',      short: 'Ment.',  med: 'Mental & Clutch', icon: '🧘', label: 'Mental, Clutch & Constance', weight: 0.09, desc: 'Rebond Anti-Tilt après un échec, fin de partie (descente), grosses manches, séries et régularité des scores.' },
+    { key: 'result',      short: 'Score',  med: 'Rentabilité',     icon: '🏆', label: 'Rentabilité & Classement', weight: 0.07, desc: 'Écart de score par rapport à la moyenne de la table et classement final.' }
   ];
 
   function pillarBarColor(val) {
@@ -10438,7 +10895,8 @@
         trumpsTotal: 0, acesTotal: 0, hasCardData: false,
         weakHands: 0, weakExact: 0, strongHands: 0, strongExact: 0,
         keyRounds: 0, keyExact: 0, lateRounds: 0, lateExact: 0,
-        ambitiousExact: 0, zerosExactBig: 0,
+        ambitiousExact: 0, zerosTotal: 0, zerosExact: 0, zerosExactBig: 0,
+        roundDeltas: [],
         antiTiltOpp: 0, antiTiltOk: 0, prevExact: null,
         posFirstN: 0, posFirstExact: 0,
         posLastN: 0, posLastExact: 0,
@@ -10500,7 +10958,12 @@
         a.absErrSum += absErr;
         a.wAbsErr += absErr * rWeight;
         a.biasSum += ((row.bid || 0) - (row.tricks || 0));
+        if (typeof row.delta === 'number') a.roundDeltas.push(row.delta);
         if (absErr >= 2) a.bigCrashes += 1;
+        if (row.bid === 0) {
+          a.zerosTotal += 1;
+          if (row.exact) a.zerosExact += 1;
+        }
 
         if (a.prevExact === false) {
           a.antiTiltOpp += 1;
@@ -10686,55 +11149,84 @@
       }
       const pDraw = Math.round(clampNum(execBase + luckAdj + diffBonus, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 4: POSITION & CONSTRAINTS (0..10, weight 12%) ----------
+      // ---------- PILLAR 4: BID CALIBRATION, BIAS DISCIPLINE & ZERO MASTERY (0..10, weight 10%) ----------
+      const bidCalibAvg = a.bidCalibN ? (a.bidCalibSum / a.bidCalibN) : Math.max(0.45, mae * 0.9);
+      const zeroRate = a.zerosTotal >= 1 ? (a.zerosExact / a.zerosTotal) : exactRate;
+      const absBias = Math.abs(bias);
+      const rawCalib =
+        3.2 +
+        clampNum((1.45 - bidCalibAvg) * 2.5, 0, 3.0) +
+        clampNum((0.9 - absBias) * 2.4, 0, 2.2) +
+        zeroRate * 1.45 +
+        Math.min(0.6, a.zerosExactBig * 0.35);
+      const pCalibration = Math.round(clampNum(rawCalib, 1.0, 10.0) * 10) / 10;
+
+      // ---------- PILLAR 5: POSITION & CONSTRAINTS (0..10, weight 10%) ----------
       const fRate = a.posFirstN ? (a.posFirstExact / a.posFirstN) : exactRate;
       const lRate = a.posLastN ? (a.posLastExact / a.posLastN) : exactRate;
       const tRate = a.tenseN ? (a.tenseExact / a.tenseN) : exactRate;
-      const posBlend = fRate * 0.35 + lRate * 0.40 + tRate * 0.25;
-      const bidCalibAvg = a.bidCalibN ? (a.bidCalibSum / a.bidCalibN) : 0.85;
-      const calibBonus = bidCalibAvg <= 0.65 ? 0.55 : (bidCalibAvg >= 1.35 ? -0.45 : 0);
+      const posBlend = fRate * 0.34 + lRate * 0.40 + tRate * 0.26;
       const rawPos =
         2.3 +
-        posBlend * 6.0 +
-        Math.min(1.6, a.forcedForbExact * 0.85 + a.forcedForbNear * 0.25) +
-        calibBonus;
+        posBlend * 6.2 +
+        Math.min(1.8, a.forcedForbExact * 0.95 + a.forcedForbNear * 0.30);
       const pPosition = Math.round(clampNum(rawPos, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 5: TACTICAL IMPACT, MENTAL & CLUTCH (0..10, weight 12%) ----------
+      // ---------- PILLAR 6: TACTICAL & DEFENSIVE IMPACT (0..10, weight 9%) ----------
+      const cutRatePerR = ((p.coupes || 0) * 0.55 + (p.surcoupes || 0) * 1.15 + a.megaCoupes * 1.6) / Math.max(1, rN * 0.45);
+      const sabImpact = a.sabotageGiven * 1.15 + a.stealsNeeded * 0.65 + a.poisonGiftsGiven * 0.70 + a.cpTCut * 0.45;
+      const rawTactical =
+        3.4 +
+        exactRate * 2.2 +
+        Math.min(2.3, cutRatePerR * 1.45) +
+        Math.min(2.6, sabImpact) -
+        Math.min(1.6, a.cpSabErr * 0.85);
+      const pTactical = Math.round(clampNum(rawTactical, 1.0, 10.0) * 10) / 10;
+
+      // ---------- PILLAR 7: MENTAL, CLUTCH & CONSISTENCY (0..10, weight 9%) ----------
       const keyRate = a.keyRounds ? (a.keyExact / a.keyRounds) : exactRate;
       const lateRate = a.lateRounds ? (a.lateExact / a.lateRounds) : exactRate;
       const clutchRate = keyRate * 0.5 + lateRate * 0.5;
       const antiTiltRate = a.antiTiltOpp ? (a.antiTiltOk / a.antiTiltOpp) : (exactRate >= 0.99 ? 1.0 : exactRate);
-      const defImpact = Math.min(1.75, a.sabotageGiven * 0.55 + a.stealsNeeded * 0.28 + a.poisonGiftsGiven * 0.32 + (p.surcoupes || 0) * 0.35 + a.megaCoupes * 0.45);
-      const rawTactical =
-        2.1 +
+      let roundConsist = exactRate;
+      if (a.roundDeltas.length >= 3) {
+        const meanD = a.roundDeltas.reduce((s, d) => s + d, 0) / a.roundDeltas.length;
+        const sd = Math.sqrt(a.roundDeltas.reduce((s, d) => s + Math.pow(d - meanD, 2), 0) / a.roundDeltas.length);
+        roundConsist = clampNum(1 - sd / 3.8, 0.1, 1.0);
+      }
+      const rawMental =
+        1.9 +
         clutchRate * 3.4 +
-        antiTiltRate * 2.25 +
-        defImpact +
-        Math.min(0.9, (p.bestStreak || 0) * 0.18);
-      const pTactical = Math.round(clampNum(rawTactical, 1.0, 10.0) * 10) / 10;
+        antiTiltRate * 2.6 +
+        roundConsist * 1.35 +
+        Math.min(1.0, (p.bestStreak || 0) * 0.22);
+      const pMental = Math.round(clampNum(rawMental, 1.0, 10.0) * 10) / 10;
 
-      // ---------- PILLAR 6: PROFITABILITY & RELATIVE RANK (0..10, weight 8%) ----------
+      // ---------- PILLAR 8: PROFITABILITY & RELATIVE RANK (0..10, weight 7%) ----------
       const scoreDiff = (p.finalScore || 0) - avgTableScore;
       const normDiff = clampNum(scoreDiff / Math.max(4, roundsCount * 1.4), -1.5, 1.5);
       const rankBonus = p.rank === 1 ? 0.9 : (p.rank === 2 ? 0.35 : (p.rank === maxRank && nPlayers >= 4 ? -0.45 : 0));
       const pResult = Math.round(clampNum(5.4 + normDiff * 2.5 + rankBonus, 1.0, 10.0) * 10) / 10;
 
-      // ---------- WEIGHTED FINAL OBJECTIVE NOTE (/10.0) ----------
+      // ---------- ULTIMATE WEIGHTED OBJECTIVE NOTE (/10.0) ----------
       const rawNote =
-        pPrecision * 0.30 +
-        pCardPlay  * 0.22 +
-        pDraw      * 0.16 +
-        pPosition  * 0.12 +
-        pTactical  * 0.12 +
-        pResult    * 0.08;
+        pPrecision   * 0.24 +
+        pCardPlay    * 0.18 +
+        pDraw        * 0.13 +
+        pCalibration * 0.10 +
+        pPosition    * 0.10 +
+        pTactical    * 0.09 +
+        pMental      * 0.09 +
+        pResult      * 0.07;
       const note = Math.round(clampNum(rawNote, 1.0, 10.0) * 10) / 10;
       const pillars = {
         precision: pPrecision,
         cardPlay: pCardPlay,
         draw: pDraw,
+        calibration: pCalibration,
         position: pPosition,
         tactical: pTactical,
+        mental: pMental,
         result: pResult
       };
 
@@ -11084,7 +11576,7 @@
           games: 0, wins: 0, podiums: 0, lastPlaces: 0,
           totalScore: 0, bestScore: -Infinity, worstScore: Infinity,
           matchNotesSum: 0, bestMatchNote: 0, worstMatchNote: Infinity, mvpCount: 0,
-          pillarSums: { precision: 0, cardPlay: 0, draw: 0, position: 0, tactical: 0, result: 0 },
+          pillarSums: { precision: 0, cardPlay: 0, draw: 0, calibration: 0, position: 0, tactical: 0, mental: 0, result: 0 },
           pillarCount: 0,
           rounds: 0, exactRounds: 0,
           totalBid: 0, totalCardsDealt: 0,
@@ -11212,8 +11704,10 @@
           st.pillarSums.precision += mDet.pillars.precision;
           st.pillarSums.cardPlay += mDet.pillars.cardPlay;
           st.pillarSums.draw += mDet.pillars.draw;
+          st.pillarSums.calibration += (mDet.pillars.calibration ?? 5.0);
           st.pillarSums.position += mDet.pillars.position;
           st.pillarSums.tactical += mDet.pillars.tactical;
+          st.pillarSums.mental += (mDet.pillars.mental ?? 5.0);
           st.pillarSums.result += mDet.pillars.result;
           st.pillarCount += 1;
         }
@@ -11505,15 +11999,17 @@
       const avgLuckPct = st.luckMatches ? Math.round(st.luckPctSum / st.luckMatches) : null;
       const avgMeritBonus = st.luckMatches ? (st.meritBonusSum / st.luckMatches) : 0;
 
-      // Career averages of the 6 objective rating pillars + rating consistency/trend
+      // Career averages of the 8 objective rating pillars + rating consistency/trend
       const pc = st.pillarCount || 0;
       const avgPillars = pc > 0 ? {
-        precision: Math.round((st.pillarSums.precision / pc) * 10) / 10,
-        cardPlay:  Math.round((st.pillarSums.cardPlay / pc) * 10) / 10,
-        draw:      Math.round((st.pillarSums.draw / pc) * 10) / 10,
-        position:  Math.round((st.pillarSums.position / pc) * 10) / 10,
-        tactical:  Math.round((st.pillarSums.tactical / pc) * 10) / 10,
-        result:    Math.round((st.pillarSums.result / pc) * 10) / 10
+        precision:   Math.round((st.pillarSums.precision / pc) * 10) / 10,
+        cardPlay:    Math.round((st.pillarSums.cardPlay / pc) * 10) / 10,
+        draw:        Math.round((st.pillarSums.draw / pc) * 10) / 10,
+        calibration: Math.round((st.pillarSums.calibration / pc) * 10) / 10,
+        position:    Math.round((st.pillarSums.position / pc) * 10) / 10,
+        tactical:    Math.round((st.pillarSums.tactical / pc) * 10) / 10,
+        mental:      Math.round((st.pillarSums.mental / pc) * 10) / 10,
+        result:      Math.round((st.pillarSums.result / pc) * 10) / 10
       } : null;
       const noteVals = st.scoreHistory.map(h => h.note10).filter(v => typeof v === 'number');
       const last3Notes = noteVals.slice(-3);
@@ -11826,7 +12322,7 @@
             <div style="font-size:12.5px;opacity:.78;margin-top:6px;line-height:1.48;">
               ${ratingsFilterMinGames >= 3 && anyGamesCount > 0
                 ? 'Clique sur « Tous les classés » ci-dessus pour voir les notes provisoires, ou joue encore quelques parties en famille !'
-                : 'Dès la première partie entre humains, chaque joueur reçoit une note objective sur 10 basée sur 6 critères mesurés (précision, jeu de cartes, tirage, position, tactique, score) et sa moyenne s’affiche ici !'}
+                : 'Dès la première partie entre humains, chaque joueur reçoit une note ultime objective sur 10 basée sur 8 critères mesurés (précision, jeu de cartes, tirage, calibration, position, tactique, mental, score) et sa moyenne s’affiche ici !'}
             </div>
           </div>
         `;
@@ -11859,21 +12355,23 @@
         });
         html += `</div>`;
 
-        // Complete Leaderboard Table with ALL 6 Average Pillar Sub-Scores!
+        // Complete Leaderboard Table with ALL 8 Average Pillar Sub-Scores!
         html += `<div class="analytics-section" style="overflow-x:auto;padding:8px;">
-          <h3>⭐ Moyenne des notes /10 &amp; détail des 6 critères (clique sur un joueur)</h3>
-          <table class="score-table" style="font-size:11.5px;margin:4px 0;">
+          <h3>⭐ Moyenne des notes /10 &amp; détail des 8 critères (clique sur un joueur)</h3>
+          <table class="score-table" style="font-size:11px;margin:4px 0;">
             <thead>
               <tr>
                 <th>#</th>
                 <th>Joueur</th>
                 <th>Moy. /10</th>
-                <th title="Précision & Calibration (30%)">🎯 Préc.</th>
-                <th title="Maîtrise du jeu de cartes (22%)">🃏 Cartes</th>
-                <th title="Gestion du tirage & Résilience (16%)">🍀 Tirage</th>
-                <th title="Position & Contraintes (12%)">🪑 Pos.</th>
-                <th title="Tactique, Mental & Clutch (12%)">⚔️ Tact.</th>
-                <th title="Rentabilité & Classement (8%)">🏆 Score</th>
+                <th title="Précision des contrats (24%)">🎯 Préc.</th>
+                <th title="Maîtrise du jeu de cartes (18%)">🃏 Cartes</th>
+                <th title="Gestion du tirage & Résilience (13%)">🍀 Tirage</th>
+                <th title="Calibration & Maîtrise du Zéro (10%)">📢 Ann.</th>
+                <th title="Position & Contraintes (10%)">🪑 Pos.</th>
+                <th title="Impact tactique & Défense (9%)">⚔️ Tact.</th>
+                <th title="Mental, Clutch & Constance (9%)">🧘 Ment.</th>
+                <th title="Rentabilité & Classement (7%)">🏆 Score</th>
                 <th>Min–Max</th>
                 <th>Tend.</th>
                 <th>Part.</th>
@@ -11889,7 +12387,7 @@
             : (p.noteTrendDiff >= 0.25 ? `<span style="color:#86efac;font-weight:850;">↗ +${p.noteTrendDiff.toFixed(1)}</span>`
               : (p.noteTrendDiff <= -0.25 ? `<span style="color:#fca5a5;font-weight:850;">↘ ${p.noteTrendDiff.toFixed(1)}</span>`
                 : '<span style="opacity:.7;">→</span>'));
-          const fmtP = k => ap ? ap[k].toFixed(1) : '—';
+          const fmtP = k => ap && typeof ap[k] === 'number' ? ap[k].toFixed(1) : '—';
           html += `<tr data-open-prof="${p.id}" style="cursor:pointer;">
             <td><strong>${rankIcon(rk)}</strong></td>
             <td><div style="display:flex;align-items:center;gap:6px;">${avatarBadgeHTML(p, 'sm')}<strong>${escapeHtml(p.name)}</strong>${p.mvpCount ? `<span style="font-size:10px;color:#fde68a;" title="${p.mvpCount}× MVP">⭐${p.mvpCount}</span>` : ''}</div></td>
@@ -11897,10 +12395,12 @@
             <td>${fmtP('precision')}</td>
             <td>${fmtP('cardPlay')}</td>
             <td>${fmtP('draw')}</td>
+            <td>${fmtP('calibration')}</td>
             <td>${fmtP('position')}</td>
             <td>${fmtP('tactical')}</td>
+            <td>${fmtP('mental')}</td>
             <td>${fmtP('result')}</td>
-            <td style="font-size:10.5px;opacity:.82;">${p.worstMatchNote.toFixed(1)}–${p.bestMatchNote.toFixed(1)}</td>
+            <td style="font-size:10px;opacity:.82;">${p.worstMatchNote.toFixed(1)}–${p.bestMatchNote.toFixed(1)}</td>
             <td>${tStr}</td>
             <td>${p.games}</td>
           </tr>`;
@@ -11909,7 +12409,7 @@
           html += `<tr data-open-prof="${p.id}" style="cursor:pointer;opacity:.55;">
             <td>—</td>
             <td><div style="display:flex;align-items:center;gap:6px;">${avatarBadgeHTML(p, 'sm')}<span>${escapeHtml(p.name)}</span></div></td>
-            <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
             <td>${p.games}</td>
           </tr>`;
         });
@@ -11944,7 +12444,7 @@
       // Transparent collapsible explanation of the 6-pillar formula
       html += `
         <details class="formula-details">
-          <summary>📖 Comment est calculée la note objective sur 10 ? (cliquer pour voir les 6 critères)</summary>
+          <summary>📖 Comment est calculée la note ultime sur 10 ? (cliquer pour voir les 8 critères)</summary>
           <div style="margin-top:6px;opacity:.9;">
             Chaque note de partie est calculée automatiquement à partir des données réelles mesurées sur chaque pli et chaque manche, pour refléter le <strong>vrai niveau de jeu</strong> indépendamment de la chance :
           </div>
@@ -12101,7 +12601,7 @@
           ${st.avgPillars ? `
           <div class="analytics-section">
             <h3>
-              <span>⭐ Détail moyen de la note /10 (6 critères mesurés)</span>
+              <span>⭐ Détail moyen de la note /10 (8 critères mesurés)</span>
               <span style="color:#ffe08a;">${st.avgMatchNote.toFixed(2)} / 10</span>
             </h3>
             <div class="go-pillars" style="margin-top:4px;">
