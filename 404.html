@@ -54,6 +54,46 @@
       --suit-s: #181c26;
     }
 
+    /* Felt themes (Emerald default, Royal Navy, Burgundy Velvet) */
+    body.theme-navy {
+      --felt-core: #1c5488;
+      --felt-mid: #10375e;
+      --felt-deep: #071d36;
+      --panel: rgba(8, 20, 36, 0.95);
+    }
+    body.theme-navy .table-wrap {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 236, 179, 0.08) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 50%, #10355b 0%, #071e36 72%, #041222 100%);
+    }
+    body.theme-bordeaux {
+      --felt-core: #7c2036;
+      --felt-mid: #531223;
+      --felt-deep: #2d0813;
+      --panel: rgba(34, 10, 17, 0.95);
+    }
+    body.theme-bordeaux .table-wrap {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 224, 150, 0.09) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 50%, #4e1121 0%, #2b0812 72%, #19040a 100%);
+    }
+
+    /* Accessibility / Large Reading Mode ("Confort visuel" for seniors & tablets/phones) */
+    body.large-ui .seat { min-width: 124px; padding: 8px 11px; }
+    body.large-ui .seat-name { font-size: 14.5px; }
+    body.large-ui .seat-bid { font-size: 13.5px; padding: 3.5px 11px; }
+    body.large-ui .seat-score { font-size: 13.5px; }
+    body.large-ui .banner-status { font-size: 15.5px; padding: 8px 18px; }
+    body.large-ui .hud-chip, body.large-ui .trump-badge { font-size: 14px; padding: 6px 11px; }
+    body.large-ui .my-summary { font-size: 14px; }
+    body.large-ui .bid-btn { min-width: 52px; height: 52px; font-size: 19px; }
+    body.large-ui .hand-card-wrap .card .card-corner { font-size: 20px; }
+    body.large-ui .played-card-slot .who-tag { font-size: 13px; padding: 3px 9px; }
+    body.large-ui .kahoot-title { font-size: 15px; }
+    body.large-ui .kahoot-text { font-size: 14.5px; }
+    body.large-ui table.m-live-table { font-size: 13.5px; }
+    body.large-ui .chat-msg-text { font-size: 15.5px; }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -1072,6 +1112,10 @@
       background: radial-gradient(circle at 50% 50%, rgba(255, 107, 43, 0.56) 0%, rgba(239, 68, 68, 0.28) 45%, transparent 78%);
       animation: fxFlashAnim 2.15s ease-out forwards;
     }
+    .special-fx-overlay.mode-megacoupe .fx-flash {
+      background: radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.62) 0%, rgba(168, 85, 247, 0.36) 42%, rgba(250, 204, 21, 0.18) 68%, transparent 85%);
+      animation: fxFlashAnim 2.7s ease-out forwards;
+    }
     @keyframes fxFlashAnim {
       0% { opacity: 0; transform: scale(0.5); }
       18% { opacity: 1; transform: scale(1.08); }
@@ -1091,6 +1135,12 @@
       border-color: #ff6b2b;
       border-width: 7px;
     }
+    .special-fx-overlay.mode-megacoupe .fx-ring {
+      border-color: #f472b6;
+      border-width: 9px;
+      box-shadow: 0 0 36px rgba(244, 114, 182, 0.85), inset 0 0 24px rgba(250, 204, 21, 0.65);
+      animation: fxRingBurst 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
     @keyframes fxRingBurst {
       0% { opacity: 0.95; transform: scale(0.35); }
       100% { opacity: 0; transform: scale(4.2); }
@@ -1104,17 +1154,31 @@
       text-align: center;
       padding: 18px 28px;
       border-radius: 22px;
-      background: rgba(7, 23, 17, 0.92);
+      background: rgba(7, 23, 17, 0.94);
       border: 2.5px solid var(--gold);
       box-shadow: 0 0 45px rgba(236, 194, 88, 0.5), 0 18px 46px rgba(0, 0, 0, 0.72);
       animation: fxBannerPop 1.85s cubic-bezier(0.18, 0.9, 0.3, 1.18) forwards;
-      max-width: 90vw;
+      max-width: 92vw;
     }
     .special-fx-overlay.mode-surcoupe .fx-banner {
-      background: linear-gradient(145deg, rgba(46, 12, 8, 0.95) 0%, rgba(20, 9, 18, 0.95) 100%);
+      background: linear-gradient(145deg, rgba(46, 12, 8, 0.96) 0%, rgba(20, 9, 18, 0.96) 100%);
       border-color: #ff7a2f;
       box-shadow: 0 0 60px rgba(255, 107, 43, 0.72), 0 18px 50px rgba(0, 0, 0, 0.8);
       animation: fxBannerPopSurcoupe 2.2s cubic-bezier(0.18, 0.9, 0.3, 1.2) forwards;
+    }
+    .special-fx-overlay.mode-megacoupe .fx-banner {
+      background: linear-gradient(145deg, rgba(58, 12, 68, 0.97) 0%, rgba(24, 8, 34, 0.98) 100%);
+      border: 3px solid #f472b6;
+      box-shadow: 0 0 80px rgba(236, 72, 153, 0.85), 0 0 32px rgba(250, 204, 21, 0.55), 0 22px 60px rgba(0, 0, 0, 0.86);
+      animation: fxBannerPopSurcoupe 2.75s cubic-bezier(0.18, 0.9, 0.3, 1.22) forwards;
+    }
+    .special-fx-overlay.mode-megacoupe .fx-word {
+      font-size: clamp(22px, 6.2vw, 44px);
+      line-height: 1.12;
+      background: linear-gradient(180deg, #fff9d6 0%, #facc15 40%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(244, 114, 182, 0.8));
     }
 
     @keyframes fxBannerPop {
@@ -1720,7 +1784,7 @@
     .center-zone {
       position: absolute;
       left: 50%;
-      top: 50%;
+      top: 53%;
       transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
@@ -3988,6 +4052,59 @@
       border-color: rgba(236, 194, 88, 0.42);
     }
 
+    /* Match highlights list on Game Over + Menu setting pills */
+    .highlights-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .highlight-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.055);
+      border: 1px solid rgba(236, 194, 88, 0.22);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.35;
+    }
+    .highlight-row .hl-ico { font-size: 18px; flex-shrink: 0; }
+    .menu-seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .menu-seg-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .menu-seg-btn.active {
+      border-color: var(--gold);
+      background: rgba(236, 194, 88, 0.24);
+      color: #fffbeb;
+    }
+    .menu-seg-btn:active { transform: scale(0.95); }
+
+    /* iPad / Tablet ergonomics (portrait & landscape 700px..1119px) */
+    @media (min-width: 700px) and (max-width: 1119px) {
+      .hand-card-wrap .card { width: 80px; height: 118px; }
+      .hand-card-wrap .card .card-corner { font-size: 18px; }
+      .played-card-slot .card.sm { width: 66px; height: 96px; }
+      .seat { min-width: 122px; padding: 7px 11px; }
+      .bid-btn { min-width: 50px; height: 50px; font-size: 18px; }
+    }
+
     /* ---------- TOAST ---------- */
     .toast {
       position: fixed;
@@ -4393,6 +4510,10 @@
         <span id="gameover-saved-badge" class="badge badge-ok" style="font-size:11px;">💾 Sauvegardé</span>
       </h2>
       <div id="gameover-body"></div>
+      <div id="gameover-highlights-wrap" class="analytics-section" style="margin-top:10px; margin-bottom:10px; display:none;">
+        <h3>✨ Moments forts du match</h3>
+        <div id="gameover-highlights" class="highlights-list"></div>
+      </div>
       <div class="analytics-section" style="margin-top:10px; margin-bottom:10px;">
         <h3>🎯 Analyse par joueur (Note ajustée à la chance du tirage)</h3>
         <div id="gameover-breakdown" class="go-player-cards"></div>
@@ -4529,6 +4650,23 @@
         <button id="menu-share" class="btn btn-primary">📤 Partager le code / lien</button>
         <button id="menu-4color" class="btn btn-secondary">🎨 Cartes 4 couleurs : Classique</button>
         <button id="menu-onetap" class="btn btn-secondary">⚡ Jeu en 1 clic : Désactivé</button>
+        <button id="menu-largeui" class="btn btn-secondary">🔍 Grande lecture (confort visuel) : Normal</button>
+        <div>
+          <div class="field-label" style="margin-top:2px;">🎨 Thème du tapis</div>
+          <div id="menu-theme-row" class="menu-seg-row">
+            <button type="button" class="menu-seg-btn active" data-theme="emerald">🟢 Émeraude</button>
+            <button type="button" class="menu-seg-btn" data-theme="navy">🔵 Bleu Nuit</button>
+            <button type="button" class="menu-seg-btn" data-theme="bordeaux">🔴 Bordeaux</button>
+          </div>
+        </div>
+        <div>
+          <div class="field-label" style="margin-top:2px;">🤖 Vitesse des Bots IA</div>
+          <div id="menu-speed-row" class="menu-seg-row">
+            <button type="button" class="menu-seg-btn" data-speed="slow">🐢 Tranquille</button>
+            <button type="button" class="menu-seg-btn active" data-speed="normal">⚖️ Normale</button>
+            <button type="button" class="menu-seg-btn" data-speed="fast">⚡ Rapide</button>
+          </div>
+        </div>
         <button id="menu-stats" class="btn btn-secondary" style="border-color: var(--gold-dim); color: #fde68a;">📊 Statistiques &amp; Notes</button>
         <button id="menu-rules" class="btn btn-secondary">📖 Règles du jeu</button>
         <div id="menu-host-controls" style="display:none;">
@@ -5079,10 +5217,19 @@
   let soundOn = localStorage.getItem('whist_sound') !== '0';
   let fourColorOn = localStorage.getItem('whist_4color') === '1';
   let oneTapPlayOn = localStorage.getItem('whist_onetap') === '1';
+  let largeUiOn = localStorage.getItem('whist_largeui') === '1';
+  let feltTheme = localStorage.getItem('whist_theme') || 'emerald';
+  let botSpeed = localStorage.getItem('whist_botspeed') || 'normal';
   let audioCtx = null;
+  let noiseBufferCache = null;
 
   function applyDeckPalette() {
     document.body.classList.toggle('deck-4color', fourColorOn);
+    document.body.classList.toggle('large-ui', largeUiOn);
+    document.body.classList.remove('theme-navy', 'theme-bordeaux');
+    if (feltTheme === 'navy') document.body.classList.add('theme-navy');
+    else if (feltTheme === 'bordeaux') document.body.classList.add('theme-bordeaux');
+
     const topBtn = document.getElementById('btn-deck-colors');
     if (topBtn) {
       topBtn.classList.toggle('accent', fourColorOn);
@@ -5102,6 +5249,18 @@
         ? '⚡ Jeu en 1 clic : Activé (rapide)'
         : '⚡ Jeu en 1 clic : Désactivé (confirmation)';
     }
+    const largeBtn = document.getElementById('menu-largeui');
+    if (largeBtn) {
+      largeBtn.textContent = largeUiOn
+        ? '🔍 Grande lecture (confort visuel) : Activée'
+        : '🔍 Grande lecture (confort visuel) : Normale';
+    }
+    document.querySelectorAll('#menu-theme-row .menu-seg-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-theme') === feltTheme);
+    });
+    document.querySelectorAll('#menu-speed-row .menu-seg-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-speed') === botSpeed);
+    });
   }
   applyDeckPalette();
 
@@ -5124,36 +5283,84 @@
         osc.start(now + start); osc.stop(now + start + dur + 0.02);
       };
 
+      const noiseBurst = (dur, freq, q, vol, start = 0) => {
+        if (!noiseBufferCache || noiseBufferCache.sampleRate !== audioCtx.sampleRate) {
+          const len = Math.floor(audioCtx.sampleRate * 0.25);
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
+          noiseBufferCache = buf;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBufferCache;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq, now + start);
+        filter.Q.setValueAtTime(q, now + start);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.001, now + start);
+        g.gain.linearRampToValueAtTime(vol, now + start + Math.min(0.014, dur * 0.3));
+        g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+        src.start(now + start); src.stop(now + start + dur + 0.02);
+      };
+
       if (type === 'card') {
-        tone('triangle', 300, 130, 0, 0.08, 0.11);
+        // Realistic paper card snap onto casino felt
+        noiseBurst(0.075, 1950, 1.4, 0.13, 0);
+        tone('triangle', 210, 92, 0.006, 0.065, 0.09);
       } else if (type === 'flip') {
-        tone('sine', 400, 620, 0, 0.11, 0.08);
+        // Silky card flip / deal swoosh
+        noiseBurst(0.11, 2400, 1.2, 0.11, 0);
+        noiseBurst(0.07, 1500, 1.6, 0.07, 0.06);
+        tone('sine', 420, 620, 0.01, 0.09, 0.045);
       } else if (type === 'bid') {
-        tone('sine', 520, 660, 0, 0.08, 0.08);
+        // Tactile casino chip click + warm chime
+        noiseBurst(0.028, 3200, 2.2, 0.08, 0);
+        tone('sine', 540, 680, 0, 0.075, 0.07);
       } else if (type === 'win') {
-        tone('sine', 440, 440, 0, 0.1, 0.08);
-        tone('sine', 554, 554, 0.09, 0.1, 0.08);
-        tone('sine', 659, 659, 0.18, 0.22, 0.09);
+        // Warm acoustic major arpeggio
+        tone('triangle', 440, 440, 0, 0.14, 0.075);
+        tone('triangle', 554.4, 554.4, 0.08, 0.14, 0.075);
+        tone('sine', 659.3, 659.3, 0.16, 0.24, 0.085);
+        tone('sine', 880, 880, 0.24, 0.30, 0.065);
+      } else if (type === 'gameover') {
+        // Warm celebratory victory chord fanfare
+        tone('triangle', 523.3, 523.3, 0, 0.16, 0.085);
+        tone('triangle', 659.3, 659.3, 0.10, 0.16, 0.085);
+        tone('triangle', 784.0, 784.0, 0.20, 0.18, 0.09);
+        tone('sine', 1046.5, 1046.5, 0.30, 0.55, 0.11);
+        tone('sine', 659.3, 659.3, 0.30, 0.50, 0.06);
       } else if (type === 'coupe') {
-        // Dramatic sharp brassy impact!
+        // Crisp dramatic cut impact
+        noiseBurst(0.09, 1400, 1.1, 0.16, 0);
         tone('triangle', 220, 95, 0, 0.18, 0.16);
         tone('sawtooth', 440, 587, 0.05, 0.22, 0.09);
         tone('sine', 880, 880, 0.12, 0.28, 0.09);
       } else if (type === 'surcoupe') {
         // Epic ascending double fanfare!
+        noiseBurst(0.11, 1100, 0.9, 0.18, 0);
         tone('triangle', 190, 80, 0, 0.22, 0.18);
-        tone('sawtooth', 523, 659, 0.04, 0.16, 0.1);
+        tone('sawtooth', 523, 659, 0.04, 0.16, 0.10);
         tone('sawtooth', 659, 784, 0.14, 0.18, 0.11);
         tone('sine', 1046, 1046, 0.22, 0.36, 0.12);
+      } else if (type === 'megacoupe') {
+        // Legendary triple-cut epic dramatic fanfare ("La méga coupe de la mort qui tue"!)
+        noiseBurst(0.14, 900, 0.8, 0.22, 0);
+        tone('triangle', 165, 58, 0, 0.28, 0.22);
+        tone('sawtooth', 440, 523, 0.05, 0.14, 0.11);
+        tone('sawtooth', 587, 698, 0.16, 0.14, 0.12);
+        tone('sawtooth', 784, 988, 0.27, 0.18, 0.13);
+        tone('sine', 1174.7, 1174.7, 0.38, 0.52, 0.14);
+        tone('triangle', 587.3, 587.3, 0.38, 0.48, 0.10);
       } else if (type === 'streak') {
-        tone('sine', 587, 587, 0, 0.09, 0.07);
-        tone('sine', 880, 988, 0.09, 0.18, 0.08);
+        tone('sine', 587, 587, 0, 0.09, 0.065);
+        tone('sine', 880, 988, 0.09, 0.18, 0.075);
       } else if (type === 'chat') {
-        tone('sine', 640, 820, 0, 0.07, 0.055);
+        tone('sine', 640, 820, 0, 0.07, 0.05);
       } else if (type === 'nudge') {
-        // Gentle friendly double chime ("Ding-dong !")
-        tone('sine', 784, 784, 0, 0.14, 0.1);
-        tone('sine', 1046.5, 1046.5, 0.14, 0.24, 0.11);
+        tone('sine', 784, 784, 0, 0.14, 0.095);
+        tone('sine', 1046.5, 1046.5, 0.14, 0.24, 0.105);
       } else if (type === 'err') {
         tone('sawtooth', 170, 150, 0, 0.15, 0.07);
       }
@@ -6028,6 +6235,7 @@
             victimId: victim.id,
             victimName: victim.name,
             type: 'coupe',
+            cardText: cardText(card),
             victimNeededTrick: victim.bid !== null && victim.tricks < victim.bid,
             roundIdx: state.roundIdx
           });
@@ -6048,6 +6256,8 @@
         const bestPrev = prevTrumps.reduce((best, cur) => (cur.card.r > best.card.r ? cur : best), prevTrumps[0]);
         if (card.r > bestPrev.card.r) {
           const victim = state.players[bestPrev.seat];
+          const isMegaCoupe = prevTrumps.length >= 2;
+          const evType = isMegaCoupe ? 'megacoupe' : 'surcoupe';
           actor.coupes += 1;
           actor.surcoupes += 1;
           if (victim && victim.id !== actor.id) {
@@ -6056,21 +6266,26 @@
               actorName: actor.name,
               victimId: victim.id,
               victimName: victim.name,
-              type: 'surcoupe',
+              type: evType,
+              cardText: cardText(card),
               victimNeededTrick: victim.bid !== null && victim.tricks < victim.bid,
               roundIdx: state.roundIdx
             });
           }
           state.specialEventSeq += 1;
-          firedSpecial = 'surcoupe';
+          firedSpecial = evType;
           state.specialEvent = {
             id: state.specialEventSeq,
-            type: 'surcoupe',
+            type: evType,
             playerName: actor.name,
             card,
             beatenName: victim ? victim.name : ''
           };
-          pushFeedEvent('🔥', `SURCOUPE !`, `${actor.name} surcoupe ${victim ? victim.name : ''} avec ${cardText(card)} !`, 'fire');
+          if (isMegaCoupe) {
+            pushFeedEvent('💀', `LA MÉGA COUPE DE LA MORT QUI TUE !`, `${actor.name} pulvérise ${victim ? victim.name : 'la table'} avec ${cardText(card)} (3e coupe du pli !)`, 'fun');
+          } else {
+            pushFeedEvent('🔥', `SURCOUPE !`, `${actor.name} surcoupe ${victim ? victim.name : ''} avec ${cardText(card)} !`, 'fire');
+          }
         }
       }
     }
@@ -6142,8 +6357,8 @@
       state.banner = `🏆 Pli remporté par ${state.players[winnerSeat].name} !`;
       broadcastState();
 
-      // Slower, natural reading pause (extra breathing room if coupe/surcoupe just fired)
-      const pauseMs = firedSpecial === 'surcoupe' ? 2150 : (firedSpecial === 'coupe' ? 1950 : 1650);
+      // Slower, natural reading pause (extra breathing room if coupe/surcoupe/megacoupe just fired)
+      const pauseMs = firedSpecial === 'megacoupe' ? 2750 : (firedSpecial === 'surcoupe' ? 2150 : (firedSpecial === 'coupe' ? 1950 : 1650));
       clearTimeout(trickSweepTimer);
       clearTimeout(trickResolveTimer);
       trickSweepTimer = setTimeout(() => {
@@ -6364,8 +6579,101 @@
       }
     });
 
-    // Occasional close-race callout after mid-game (cooldown 4 rounds)
-    if (hadRoundsBefore && curRound >= Math.floor(state.roundList.length / 2) && (curRound - (state.lastDuelAlertRound ?? -99)) >= 4 && newStandings.length >= 2) {
+    // Round-level witty anecdotes (only when genuinely notable, never spammy!)
+    if (rows.length >= 4) {
+      const exactRows = rows.filter(r => r.exact);
+      const missedRows = rows.filter(r => !r.exact);
+      if (exactRows.length === 1) {
+        funInsights.push({
+          priority: 102,
+          icon: '🦸',
+          title: `Seul survivant !`,
+          text: `${exactRows[0].name} est l’unique joueur à réussir son contrat sur cette manche (+${exactRows[0].delta} pts) !`,
+          tone: 'up'
+        });
+      } else if (missedRows.length === 1) {
+        funInsights.push({
+          priority: 97,
+          icon: '😅',
+          title: `Tous à l’arrivée… sauf un !`,
+          text: `Toute la table réussit son contrat sur cette manche, sauf ${missedRows[0].name} (${missedRows[0].delta} pt${Math.abs(missedRows[0].delta) > 1 ? 's' : ''}) !`,
+          tone: 'fun'
+        });
+      }
+    }
+
+    // Smart Endgame Math: exact scenarios when 1, 2 or 3 rounds remain!
+    const remRounds = state.roundList.slice(curRound + 1);
+    const remCount = remRounds.length;
+    if (hadRoundsBefore && remCount >= 1 && remCount <= 3 && newStandings.length >= 2) {
+      const top1 = newStandings[0], top2 = newStandings[1];
+      const lead = top1.score - top2.score;
+      const safeGainLeader = remCount * 2; // minimum guaranteed if leader hits every remaining contract (even at 0)
+      const realisticMaxChaser = remRounds.reduce((s, c) => s + 2 + Math.min(c, Math.max(1, Math.ceil(c * 0.65))), 0);
+      const absMaxChaser = remRounds.reduce((s, c) => s + 2 + c, 0);
+
+      if (remCount === 1) {
+        const lastCards = remRounds[0];
+        if (lead > (2 + lastCards + 1)) {
+          rankInsights.push({
+            priority: 132,
+            icon: '🏆',
+            title: `Victoire en poche !`,
+            text: `Dernière manche ! ${top1.name} mène de ${lead} pts — la victoire est déjà mathématiquement assurée !`,
+            tone: 'crown'
+          });
+        } else if (lead >= 2 && (lead + 2) > (2 + lastCards)) {
+          rankInsights.push({
+            priority: 130,
+            icon: '🏁',
+            title: `Balle de match pour ${top1.name} !`,
+            text: `Dernière manche ! S’il réussit son dernier contrat, ${top1.name} remporte la partie !`,
+            tone: 'crown'
+          });
+        } else {
+          const need = lead + 1;
+          rankInsights.push({
+            priority: 128,
+            icon: '⚡',
+            title: `Finale au couteau !`,
+            text: lead === 0
+              ? `Dernière manche ! ${top1.name} et ${top2.name} sont à égalité parfaite (${top1.score} pts) — tout se joue maintenant !`
+              : `Dernière manche ! Il faut ${need} pt${need > 1 ? 's' : ''} de plus à ${top2.name} qu’à ${top1.name} pour remporter la partie !`,
+            tone: 'fire'
+          });
+        }
+      } else if (remCount === 2) {
+        if (lead >= 3 && (top1.score + safeGainLeader) > (top2.score + realisticMaxChaser)) {
+          rankInsights.push({
+            priority: 124,
+            icon: '🏁',
+            title: `Balle de match (2 manches) !`,
+            text: `${top1.name} a ${lead} pts d’avance : s’il réalise ses 2 prochains contrats, il gagne la partie !`,
+            tone: 'crown'
+          });
+        } else if (lead <= absMaxChaser) {
+          rankInsights.push({
+            priority: 118,
+            icon: '🎯',
+            title: `Sprint final (2 manches) !`,
+            text: lead === 0
+              ? `${top1.name} et ${top2.name} sont à égalité (${top1.score} pts) à 2 manches de la fin !`
+              : `Plus que 2 manches ! Il faut ${lead + 1} pts de plus à ${top2.name} qu’à ${top1.name} pour prendre la tête !`,
+            tone: 'gold'
+          });
+        }
+      } else if (remCount === 3 && lead <= 4) {
+        rankInsights.push({
+          priority: 95,
+          icon: '⚔️',
+          title: `Course au titre (3 manches) !`,
+          text: lead === 0
+            ? `Égalité en tête (${top1.score} pts) entre ${top1.name} et ${top2.name} à 3 manches de la fin !`
+            : `Plus que 3 manches : ${top2.name} n’est qu’à ${lead} pt${lead > 1 ? 's' : ''} de ${top1.name} !`,
+          tone: 'gold'
+        });
+      }
+    } else if (hadRoundsBefore && curRound >= Math.floor(state.roundList.length / 2) && (curRound - (state.lastDuelAlertRound ?? -99)) >= 4 && newStandings.length >= 2) {
       const top1 = newStandings[0], top2 = newStandings[1];
       if (top1.score - top2.score <= 1 && rankInsights.length === 0) {
         state.lastDuelAlertRound = curRound;
@@ -6381,16 +6689,16 @@
       }
     }
 
-    // Emit up to 3 varied insights: streak + funny stat + ranking change
+    // Keep the feed sharp & uncrowded: at most 2 highest-impact insights per round!
     rankInsights.sort((a, b) => b.priority - a.priority);
     streakInsights.sort((a, b) => b.priority - a.priority);
     funInsights.sort((a, b) => b.priority - a.priority);
-    const chosen = [];
-    if (streakInsights.length) chosen.push(streakInsights[0]);
-    if (funInsights.length) chosen.push(funInsights[0]);
-    if (rankInsights.length) chosen.push(rankInsights[0]);
-    else if (streakInsights.length > 1) chosen.push(streakInsights[1]);
-    chosen.slice(0, 3).forEach(ev => pushFeedEvent(ev.icon, ev.title, ev.text, ev.tone));
+    const allCand = [
+      rankInsights[0],
+      streakInsights[0],
+      funInsights[0]
+    ].filter(Boolean).sort((a, b) => b.priority - a.priority);
+    allCand.slice(0, 2).forEach(ev => pushFeedEvent(ev.icon, ev.title, ev.text, ev.tone));
 
     state.history.push({
       roundIdx: state.roundIdx,
@@ -6656,6 +6964,7 @@
     clearTimeout(botTimer);
     if (!state || (mode !== 'host' && mode !== 'solo')) return;
     if (state.trickResolving) return;
+    const spMult = botSpeed === 'fast' ? 0.44 : (botSpeed === 'slow' ? 1.55 : 1.0);
 
     if (state.phase === 'draw' && !state.drawOutcome) {
       const botSeat = state.drawEligible.find(i => state.players[i] && state.players[i].isBot && !state.players[i].drawCard);
@@ -6665,7 +6974,7 @@
           if (!state || state.phase !== 'draw' || state.drawOutcome) return;
           const avail = state.drawPool.map((c, i) => c ? i : -1).filter(i => i >= 0);
           if (avail.length) hostPickDrawCard(targetId, avail[cryptoRandomInt(avail.length)]);
-        }, 950);
+        }, Math.round(900 * spMult));
       }
     } else if (state.phase === 'bid') {
       const seatNow = state.turnSeat;
@@ -6675,7 +6984,7 @@
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'bid' || state.turnSeat !== seatNow) return;
           hostPlaceBid(targetId, botChooseBid(seatNow));
-        }, 1000);
+        }, Math.round(980 * spMult));
       }
     } else if (state.phase === 'play') {
       const seatNow = state.turnSeat;
@@ -6685,7 +6994,7 @@
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'play' || state.trickResolving || state.turnSeat !== seatNow) return;
           hostPlayCard(targetId, botChooseCard(seatNow));
-        }, 1100);
+        }, Math.round(1080 * spMult));
       }
     }
   }
@@ -7349,30 +7658,40 @@
 
   function triggerSpecialFx(ev) {
     const overlay = $('special-fx-overlay');
+    const isMega = ev.type === 'megacoupe';
     const isSur = ev.type === 'surcoupe';
-    $('fx-word').textContent = isSur ? '🔥 SURCOUPE !!' : '✂️ COUPE !';
-    $('fx-sub').textContent = isSur
-      ? `${ev.playerName} surcoupe ${ev.beatenName} avec ${cardText(ev.card)} !`
-      : (ev.beatenName ? `${ev.playerName} coupe ${ev.beatenName} avec ${cardText(ev.card)} !` : `${ev.playerName} coupe avec ${cardText(ev.card)} !`);
+    if (isMega) {
+      $('fx-word').textContent = '💀⚡ LA MÉGA COUPE DE LA MORT QUI TUE !!';
+      $('fx-sub').textContent = `${ev.playerName} atomise ${ev.beatenName || 'la table'} avec ${cardText(ev.card)} (3e coupe du pli !) !`;
+    } else if (isSur) {
+      $('fx-word').textContent = '🔥 SURCOUPE !!';
+      $('fx-sub').textContent = `${ev.playerName} surcoupe ${ev.beatenName} avec ${cardText(ev.card)} !`;
+    } else {
+      $('fx-word').textContent = '✂️ COUPE !';
+      $('fx-sub').textContent = ev.beatenName
+        ? `${ev.playerName} coupe ${ev.beatenName} avec ${cardText(ev.card)} !`
+        : `${ev.playerName} coupe avec ${cardText(ev.card)} !`;
+    }
 
     // Restart animation cleanly
     overlay.className = 'special-fx-overlay';
     void overlay.offsetWidth;
-    overlay.classList.add('show', isSur ? 'mode-surcoupe' : 'mode-coupe');
+    overlay.classList.add('show', isMega ? 'mode-megacoupe' : (isSur ? 'mode-surcoupe' : 'mode-coupe'));
 
-    // Subtle table shake + haptic + sound
+    // Subtle table shake + haptic + sound (+ celebratory spark burst on Mega Coupe!)
     const tw = $('table-wrap');
     tw.classList.remove('shake-light', 'shake-heavy');
     void tw.offsetWidth;
-    tw.classList.add(isSur ? 'shake-heavy' : 'shake-light');
+    tw.classList.add((isMega || isSur) ? 'shake-heavy' : 'shake-light');
 
-    playSound(isSur ? 'surcoupe' : 'coupe');
-    vibrateSafe(isSur ? [45, 35, 80] : [35]);
+    playSound(isMega ? 'megacoupe' : (isSur ? 'surcoupe' : 'coupe'));
+    vibrateSafe(isMega ? [60, 35, 60, 35, 110] : (isSur ? [45, 35, 80] : [35]));
+    if (isMega) launchConfetti(48);
 
     clearTimeout(specialFxTimer);
     specialFxTimer = setTimeout(() => {
       overlay.className = 'special-fx-overlay';
-    }, isSur ? 2250 : 1880);
+    }, isMega ? 2800 : (isSur ? 2250 : 1880));
   }
 
   function pushKahootCard(ev, delayMs = 0) {
@@ -8837,11 +9156,62 @@
       }
 
       $('btn-play-again').style.display = isHost ? 'inline-flex' : 'none';
+      // Match Highlights ("Moments forts du match") — up to 3 memorable real events
+      const hlWrap = $('gameover-highlights-wrap');
+      const hlBox = $('gameover-highlights');
+      if (hlWrap && hlBox && v.completedMatch) {
+        const cm = v.completedMatch;
+        const hls = [];
+        const cuts = cm.cutEvents || [];
+        const megaCut = cuts.find(c => c.type === 'megacoupe');
+        const surCut = cuts.find(c => c.type === 'surcoupe');
+        const keyCut = cuts.find(c => c.victimNeededTrick) || cuts[0];
+        if (megaCut) {
+          hls.push({ ico: '💀', txt: `<strong>LA MÉGA COUPE DE LA MORT QUI TUE :</strong> ${escapeHtml(megaCut.actorName)} atomise ${escapeHtml(megaCut.victimName)}${megaCut.cardText ? ` avec ${megaCut.cardText}` : ''} (M${(megaCut.roundIdx || 0) + 1}) !` });
+        } else if (surCut) {
+          hls.push({ ico: '🔥', txt: `<strong>Action du match :</strong> ${escapeHtml(surCut.actorName)} surcoupe ${escapeHtml(surCut.victimName)}${surCut.cardText ? ` avec ${surCut.cardText}` : ''} (M${(surCut.roundIdx || 0) + 1}) !` });
+        } else if (keyCut) {
+          hls.push({ ico: '✂️', txt: `<strong>Coupe décisive :</strong> ${escapeHtml(keyCut.actorName)} coupe ${escapeHtml(keyCut.victimName)}${keyCut.cardText ? ` avec ${keyCut.cardText}` : ''} (M${(keyCut.roundIdx || 0) + 1}) !` });
+        }
+
+        // Best single round delta
+        let bestRow = null, bestRoundCards = 0, bestRoundNum = 0;
+        let boldZero = null;
+        (cm.rounds || []).forEach(r => {
+          (r.rows || []).forEach(rw => {
+            if (!bestRow || rw.delta > bestRow.delta) {
+              bestRow = rw; bestRoundCards = r.cardsCount; bestRoundNum = r.roundIdx + 1;
+            }
+            if (rw.exact && rw.bid === 0 && r.cardsCount >= 3 && (!boldZero || r.cardsCount > boldZero.cards)) {
+              boldZero = { name: rw.name, cards: r.cardsCount, rNum: r.roundIdx + 1 };
+            }
+          });
+        });
+        if (bestRow && bestRow.delta >= 3) {
+          hls.push({ ico: '🚀', txt: `<strong>Manche record :</strong> +${bestRow.delta} pts pour <strong>${escapeHtml(bestRow.name)}</strong> (contrat de ${bestRow.bid} sur ${bestRoundCards} carte${bestRoundCards > 1 ? 's' : ''}, M${bestRoundNum}) !` });
+        }
+
+        const sab = (cm.sabotageEvents || [])[0];
+        if (boldZero) {
+          hls.push({ ico: '🥷', txt: `<strong>Ninja du Zéro :</strong> ${escapeHtml(boldZero.name)} annonce 0 sur ${boldZero.cards} cartes et esquive tous les plis (M${boldZero.rNum}) !` });
+        } else if (sab) {
+          hls.push({ ico: '💣', txt: `<strong>Cadeau empoisonné :</strong> ${escapeHtml(sab.actorName)} piège ${escapeHtml(sab.victimName)} sur un pli en trop (M${(sab.roundIdx || 0) + 1}) !` });
+        }
+
+        if (hls.length) {
+          hlWrap.style.display = 'block';
+          hlBox.innerHTML = hls.slice(0, 3).map(h => `<div class="highlight-row"><span class="hl-ico">${h.ico}</span><span>${h.txt}</span></div>`).join('');
+        } else {
+          hlWrap.style.display = 'none';
+        }
+      }
+
       const goId = (v.completedMatch && v.completedMatch.id) || ('go_' + v.roundIdx);
       if (shownGameOverMatchId !== goId) {
         shownGameOverMatchId = goId;
         openModal('modal-gameover');
-        launchConfetti();
+        playSound('gameover');
+        launchConfetti(90);
       }
       const rb = $('btn-reopen-summary');
       if (rb) { rb.textContent = '🏆 Classement final'; rb.classList.add('show'); }
@@ -8860,7 +9230,7 @@
      CELEBRATORY CONFETTI & WHATSAPP PODIUM PNG SHARE CARD
      ========================================================= */
   let confettiAnimId = null;
-  function launchConfetti() {
+  function launchConfetti(count = 85) {
     const canvas = $('confetti-canvas');
     if (!canvas) return;
     cancelAnimationFrame(confettiAnimId);
@@ -8874,7 +9244,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const colors = ['#ecc258', '#ffe08a', '#34d399', '#f8fafc', '#f87171', '#38bdf8', '#c084fc'];
-    const particles = Array.from({ length: 85 }, () => ({
+    const particles = Array.from({ length: count }, () => ({
       x: W * (0.12 + Math.random() * 0.76),
       y: -20 - Math.random() * 140,
       vx: (Math.random() - 0.5) * 4.2,
@@ -9920,7 +10290,7 @@
         if (!includeBots && ((aMeta && aMeta.isBot) || (vMeta && vMeta.isBot))) return;
         const aSt = ensure(ce.actorId, aMeta || { name: ce.actorName });
         const vSt = ensure(ce.victimId, vMeta || { name: ce.victimName });
-        const isSur = ce.type === 'surcoupe';
+        const isSur = ce.type === 'surcoupe' || ce.type === 'megacoupe';
         if (ce.victimNeededTrick) aSt.stealsNeeded += 1;
         if (isSur) vSt.surcoupesReceived += 1;
         vSt.coupesReceived += 1;
@@ -11552,6 +11922,34 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     if (soundOn) playSound('bid');
     toast(oneTapPlayOn ? '⚡ Jeu en 1 clic activé' : '🛡️ Confirmation en 2 clics activée');
   };
+  $('menu-largeui').onclick = () => {
+    largeUiOn = !largeUiOn;
+    localStorage.setItem('whist_largeui', largeUiOn ? '1' : '0');
+    applyDeckPalette();
+    if (soundOn) playSound('bid');
+    if (view && view.phase !== 'lobby') renderGame();
+    toast(largeUiOn ? '🔍 Grande lecture activée (confort visuel)' : '🔍 Taille normale restaurée');
+  };
+  document.querySelectorAll('#menu-theme-row .menu-seg-btn').forEach(btn => {
+    btn.onclick = () => {
+      feltTheme = btn.getAttribute('data-theme') || 'emerald';
+      localStorage.setItem('whist_theme', feltTheme);
+      applyDeckPalette();
+      if (soundOn) playSound('bid');
+      const labels = { emerald: '🟢 Tapis Émeraude', navy: '🔵 Tapis Bleu Nuit', bordeaux: '🔴 Tapis Bordeaux Velours' };
+      toast(labels[feltTheme] || 'Tapis mis à jour');
+    };
+  });
+  document.querySelectorAll('#menu-speed-row .menu-seg-btn').forEach(btn => {
+    btn.onclick = () => {
+      botSpeed = btn.getAttribute('data-speed') || 'normal';
+      localStorage.setItem('whist_botspeed', botSpeed);
+      applyDeckPalette();
+      if (soundOn) playSound('bid');
+      const labels = { slow: '🐢 Bots IA : vitesse tranquille', normal: '⚖️ Bots IA : vitesse normale', fast: '⚡ Bots IA : vitesse rapide' };
+      toast(labels[botSpeed] || 'Vitesse IA mise à jour');
+    };
+  });
 
   $('btn-sound').onclick = () => {
     soundOn = !soundOn;
