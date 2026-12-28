@@ -4563,7 +4563,7 @@
         <div class="divider">ou rejoindre avec un code</div>
 
         <div class="row">
-          <input id="inp-code" class="code-input grow" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" />
+          <input id="inp-code" class="code-input grow" type="text" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" />
           <button id="btn-join-room" class="btn btn-success btn-sm" style="height: 46px; padding: 0 18px;">
             Rejoindre
           </button>
@@ -5582,7 +5582,8 @@
       throw new Error(`Cloud HTTP ${res.status}: ${t.slice(0, 120)}`);
     }
     const txt = await res.text();
-    return txt ? JSON.parse(txt) : null;
+    if (!txt) return null;
+    try { return JSON.parse(txt); } catch (_) { return null; }
   }
 
   async function syncProfileToCloud(prof) {
@@ -5919,12 +5920,20 @@
   /* =========================================================
      SOUND EFFECTS (WEB AUDIO — INCLUDING COUPE & SURCOUPE!)
      ========================================================= */
-  let soundOn = localStorage.getItem('whist_sound') !== '0';
-  let fourColorOn = localStorage.getItem('whist_4color') === '1';
-  let oneTapPlayOn = localStorage.getItem('whist_onetap') === '1';
-  let largeUiOn = localStorage.getItem('whist_largeui') === '1';
-  let feltTheme = localStorage.getItem('whist_theme') || 'emerald';
-  let botSpeed = localStorage.getItem('whist_botspeed') || 'normal';
+  const CLIENT_SID = genPermanentId('s_');
+  function safeLsGet(k, fallback = null) {
+    try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (_) { return fallback; }
+  }
+  function safeLsSet(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch (_) {}
+  }
+
+  let soundOn = safeLsGet('whist_sound', '1') !== '0';
+  let fourColorOn = safeLsGet('whist_4color', '0') === '1';
+  let oneTapPlayOn = safeLsGet('whist_onetap', '0') === '1';
+  let largeUiOn = safeLsGet('whist_largeui', '0') === '1';
+  let feltTheme = safeLsGet('whist_theme', 'emerald') || 'emerald';
+  let botSpeed = safeLsGet('whist_botspeed', 'normal') || 'normal';
   let audioCtx = null;
   let noiseBufferCache = null;
 
@@ -5973,7 +5982,7 @@
     if (!soundOn) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
 
       const tone = (wave, f1, f2, start, dur, vol) => {
@@ -9396,11 +9405,15 @@
       let obj;
       try { obj = JSON.parse(rawStr); } catch (_) { return; }
       if (!obj || typeof obj !== 'object') return;
-      // Reassemble port-443 ntfy chunks transparently if needed
+      // Reassemble port-443 ntfy chunks transparently if needed (with 30s leak-free GC!)
       if (obj._ck && Number.isInteger(obj._i) && Number.isInteger(obj._n)) {
+        const nowTs = Date.now();
+        if (chunkBuf.size > 16) {
+          chunkBuf.forEach((v, k) => { if (nowTs - v.ts > 30000) chunkBuf.delete(k); });
+        }
         let entry = chunkBuf.get(obj._ck);
         if (!entry) {
-          entry = { parts: new Array(obj._n).fill(null), got: 0, total: obj._n, ts: Date.now() };
+          entry = { parts: new Array(obj._n).fill(null), got: 0, total: obj._n, ts: nowTs };
           chunkBuf.set(obj._ck, entry);
         }
         if (entry.parts[obj._i] === null) {
@@ -9637,6 +9650,9 @@
         clearTimeout(ntfyReconTimer);
         if (ntfyWs) { try { ntfyWs.onclose = null; ntfyWs.close(); } catch (_) {} ntfyWs = null; }
         ntfyReady = false;
+        chunkBuf.clear();
+        seenMids.clear();
+        seenOrder.length = 0;
       }
     };
   }
@@ -9654,6 +9670,8 @@
     clearTimeout(reconnectTimer);
     clearTimeout(splashTimer);
     clearTimeout(specialFxTimer);
+    if (confettiAnimId) { cancelAnimationFrame(confettiAnimId); confettiAnimId = null; }
+    if ($('confetti-canvas')) $('confetti-canvas').style.display = 'none';
     guestConns.forEach(c => { try { c.close(); } catch (_) {} });
     guestConns.clear();
     spectatorConns.forEach(c => { try { c.close(); } catch (_) {} });
@@ -9669,10 +9687,11 @@
     resetRenderCaches();
   }
 
-  function makeVirtualGuestConn(code, pid, relayKey) {
+  function makeVirtualGuestConn(code, pid, relayKey, sid = '') {
     return {
       open: true,
       pid,
+      sid,
       relayKey: relayKey || null,
       lastSeen: Date.now(),
       send(msgObj) {
@@ -9687,16 +9706,17 @@
   function handleHostIncoming(code, msg, relayKey) {
     if (mode !== 'host' || !state || !msg || typeof msg !== 'object') return;
     const pid = String(msg.id || msg._from || '').slice(0, 40);
+    const sid = String(msg.sid || '').slice(0, 40);
     if (!pid) return;
 
     const existingConn = guestConns.get(pid) || spectatorConns.get(pid);
-    if (existingConn) {
+    if (existingConn && (!sid || !existingConn.sid || sid === existingConn.sid)) {
       existingConn.lastSeen = Date.now();
       if (relayKey) existingConn.relayKey = relayKey;
     }
 
     if (msg.type === 'ping') {
-      const c = existingConn || makeVirtualGuestConn(code, pid, relayKey);
+      const c = existingConn || makeVirtualGuestConn(code, pid, relayKey, sid);
       c.send({ type: 'pong' });
       const pl = state.players.find(x => x.id === pid);
       if (pl && !pl.isBot && !pl.connected) {
@@ -9708,10 +9728,15 @@
     }
 
     if (msg.type === 'sync') {
-      const c = existingConn || makeVirtualGuestConn(code, pid, relayKey);
+      const c = existingConn || makeVirtualGuestConn(code, pid, relayKey, sid);
       const pl = state.players.find(x => x.id === pid);
       if (pl && !pl.isBot) {
+        if (existingConn && existingConn.sid && sid && sid !== existingConn.sid && (Date.now() - existingConn.lastSeen < 18000)) {
+          safeRejectConn(makeVirtualGuestConn(code, pid, relayKey, sid), { type: 'error', message: `Le profil « ${pl.name} » est déjà connecté sur un autre appareil !` });
+          return;
+        }
         pl.connected = true;
+        if (sid) c.sid = sid;
         guestConns.set(pid, c);
         c.send({ type: 'state', view: sanitizeViewFor(pid) });
         broadcastState();
@@ -9731,7 +9756,7 @@
       const pname = String(msg.name || 'Joueur').trim().slice(0, 16) || 'Joueur';
       const avEmoji = String(msg.avatarEmoji || '').slice(0, 4);
       const avColor = Number.isInteger(msg.avatarColor) ? msg.avatarColor : null;
-      const vConn = makeVirtualGuestConn(code, pid, relayKey);
+      const vConn = makeVirtualGuestConn(code, pid, relayKey, sid);
 
       if (pid === myId) {
         safeRejectConn(vConn, { type: 'error', message: `Le profil « ${getMyName()} » est déjà utilisé par l’hôte ! Choisis ton propre profil.` });
@@ -9739,6 +9764,11 @@
       }
       const existing = state.players.find(pl => pl.id === pid);
       if (existing) {
+        const prevConn = guestConns.get(pid);
+        if (!existing.isBot && existing.connected && prevConn && prevConn.sid && sid && sid !== prevConn.sid && (Date.now() - prevConn.lastSeen < 18000)) {
+          safeRejectConn(vConn, { type: 'error', message: `Le profil « ${existing.name} » est déjà connecté à cette table ! Choisis ton propre profil.` });
+          return;
+        }
         const wasOffline = !existing.connected;
         const wasBot = !!existing.isBot;
         existing.isBot = false;
@@ -9910,6 +9940,7 @@
         type: isReconnect ? 'sync' : 'join',
         id: myId,
         _from: myId,
+        sid: CLIENT_SID,
         name,
         avatarEmoji: prof ? prof.avatarEmoji : '',
         avatarColor: prof ? prof.avatarColor : 0
@@ -9944,7 +9975,11 @@
             showScreen('home');
             return;
           }
-          if (msg.type === 'state') {
+          if (msg.type === 'state' && msg.view) {
+            // Guard against out-of-order delayed state packets across redundant relays!
+            if (view && view.code === msg.view.code && typeof msg.view.seq === 'number' && typeof view.seq === 'number' && msg.view.seq < view.seq && (view.seq - msg.view.seq) < 50) {
+              return;
+            }
             if (!settled) {
               settled = true;
               cleanupTimers();
@@ -9966,7 +10001,7 @@
           open: true,
           send(msgObj) {
             if (!this.open || !peer) return;
-            const out = Object.assign({ id: myId, _from: myId }, msgObj);
+            const out = Object.assign({ id: myId, _from: myId, sid: CLIENT_SID }, msgObj);
             peer.send(topicC2H(code), ntfyC2H(code), out, activeRelayKey, true);
           },
           close() { this.open = false; }
@@ -10125,6 +10160,9 @@
   let lastHandRenderKey = '';
   let lastTrumpCardKey = '';
   let lastElevatorKey = '';
+  let lastBoardsRenderSig = '';
+  let lastSeatsRenderSig = '';
+  const kahootTimers = new Set();
   let currentHandContext = { myPlayTurn: false, sortedHand: [], leadSuit: null };
   let lastSeenChatId = 0;
   let hasSyncedChat = false;
@@ -10167,6 +10205,10 @@
     lastHandRenderKey = '';
     lastTrumpCardKey = '';
     lastElevatorKey = '';
+    lastBoardsRenderSig = '';
+    lastSeatsRenderSig = '';
+    kahootTimers.forEach(t => clearTimeout(t));
+    kahootTimers.clear();
     if ($('bid-verdict-splash')) $('bid-verdict-splash').className = 'bid-verdict-splash';
     lastSeenChatId = 0;
     hasSyncedChat = false;
@@ -10355,7 +10397,9 @@
   }
 
   function pushKahootCard(ev, delayMs = 0) {
-    setTimeout(() => {
+    const outerTm = setTimeout(() => {
+      kahootTimers.delete(outerTm);
+      if (mode === 'idle') return;
       const feed = $('kahoot-feed');
       if (!feed) return;
       const durMs = (ev.text && ev.text.length > 68) ? 6500 : 5600;
@@ -10402,6 +10446,7 @@
         dismiss();
       });
     }, delayMs);
+    kahootTimers.add(outerTm);
   }
 
   const SUIT_SVG_INNER = {
@@ -10701,7 +10746,7 @@
     const n = Math.max(3, view.players.length);
     const { absMax, list: validOpts } = getValidRoundOptions(n);
     const curRounds = computeRounds(n, view.options, Number(view.options.peak));
-    const curTop = Math.max(...curRounds);
+    const curTop = curRounds.length ? Math.max(...curRounds) : 1;
     const curPeak = curRounds.filter(x => x === curTop).length >= 2 ? 2 : 1;
     const curKey = `${curTop}-${curPeak}`;
 
@@ -11156,6 +11201,11 @@
 
     const bidsMade = v.players.filter(p => p.bid !== null).length;
     const sumBids = v.players.reduce((a, p) => a + (p.bid || 0), 0);
+
+    // Skip full scoreboard DOM rebuild when only chat/reactions/selection changed!
+    const boardSig = `${v.phase}|${v.roundIdx}|${v.turnSeat}|${v.trickResolving ? 1 : 0}|${v.roundStarter}|${standings.map(p => `${p.id}:${p.score}:${p.bid}:${p.tricks}:${p.connected ? 1 : 0}:${p.streak}:${p.missedStreak}:${p.drawCard ? p.drawCard.id : ''}`).join(',')}`;
+    if (boardSig === lastBoardsRenderSig) return;
+    lastBoardsRenderSig = boardSig;
 
     // 1. Mobile always-visible live table
     if (me && rankById[me.id]) {
@@ -11742,76 +11792,82 @@
     // Mobile live scoreboard + Desktop permanent right sidebar
     renderMobileAndDesktopBoards(v, standings, rankById);
 
-    // Seats around table
+    // Seats around table (signature-cached so chat/selection updates don't thrash opponent DOM!)
     const seatsLayer = $('seats-layer');
-    seatsLayer.innerHTML = '';
-    if (v.phase !== 'draw') {
-      const now = Date.now();
-      v.players.forEach((p, idx) => {
-        if (!v.isSpectator && idx === mySeat) return;
-        const rel = (idx - mySeat + N) % N;
-        const pos = getSeatCoord(rel, N);
-        const isTurn = (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === idx;
-        const isWin = v.trickResolving && v.lastTrickWinner === idx;
-        const cls = ['seat', isTurn ? 'turn' : '', isWin ? 'winner' : '', !p.connected && !p.isBot ? 'offline' : ''].filter(Boolean).join(' ');
+    const nowSeats = Date.now();
+    const seatsSig = v.phase === 'draw' ? 'draw' : `${isPhoneUI ? 1 : 0}|${v.phase}|${v.turnSeat}|${v.trickResolving ? 1 : 0}|${v.lastTrickWinner}|${activeBidBubble && nowSeats < activeBidBubble.expiresAt ? activeBidBubble.id : 0}|${v.players.map((p, i) => {
+      const rc = activeReactions.get(i);
+      const cb = activeChatBubbles.get(p.id);
+      return `${p.id}:${p.name}:${p.score}:${p.bid}:${p.tricks}:${p.connected ? 1 : 0}:${p.streak}:${p.missedStreak}:${rc && nowSeats < rc.expiresAt ? rc.id : 0}:${cb && nowSeats < cb.expiresAt ? cb.id : 0}`;
+    }).join(',')}`;
 
-        const bidCls = p.bid === null ? 'wait' : (v.phase === 'bid' ? '' : (p.tricks === p.bid ? 'exact' : (p.tricks > p.bid ? 'over' : '')));
-        let bidTxt = isPhoneUI ? '⏳ ?' : '⏳ Contrat ?';
-        if (p.bid !== null) {
-          if (v.phase === 'bid') {
-            bidTxt = isPhoneUI ? `Dem. ${p.bid}` : `🎯 Contrat : ${p.bid}`;
-          } else if (p.tricks === p.bid) {
-            bidTxt = isPhoneUI ? `✅ ${p.tricks}/${p.bid}` : `✅ Plis ${p.tricks}/${p.bid}`;
-          } else if (p.tricks > p.bid) {
-            bidTxt = isPhoneUI ? `💥 ${p.tricks}/${p.bid}` : `💥 Plis ${p.tricks}/${p.bid}`;
-          } else {
-            bidTxt = isPhoneUI ? `🎯 ${p.tricks}/${p.bid}` : `🎯 Plis ${p.tricks}/${p.bid}`;
+    if (seatsSig !== lastSeatsRenderSig) {
+      lastSeatsRenderSig = seatsSig;
+      seatsLayer.innerHTML = '';
+      if (v.phase !== 'draw') {
+        const now = nowSeats;
+        v.players.forEach((p, idx) => {
+          if (!v.isSpectator && idx === mySeat) return;
+          const rel = (idx - mySeat + N) % N;
+          const pos = getSeatCoord(rel, N);
+          const isTurn = (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === idx;
+          const isWin = v.trickResolving && v.lastTrickWinner === idx;
+          const cls = ['seat', isTurn ? 'turn' : '', isWin ? 'winner' : '', !p.connected && !p.isBot ? 'offline' : ''].filter(Boolean).join(' ');
+
+          const bidCls = p.bid === null ? 'wait' : (v.phase === 'bid' ? '' : (p.tricks === p.bid ? 'exact' : (p.tricks > p.bid ? 'over' : '')));
+          let bidTxt = isPhoneUI ? '⏳ ?' : '⏳ Contrat ?';
+          if (p.bid !== null) {
+            if (v.phase === 'bid') {
+              bidTxt = isPhoneUI ? `Dem. ${p.bid}` : `🎯 Contrat : ${p.bid}`;
+            } else if (p.tricks === p.bid) {
+              bidTxt = isPhoneUI ? `✅ ${p.tricks}/${p.bid}` : `✅ Plis ${p.tricks}/${p.bid}`;
+            } else if (p.tricks > p.bid) {
+              bidTxt = isPhoneUI ? `💥 ${p.tricks}/${p.bid}` : `💥 Plis ${p.tricks}/${p.bid}`;
+            } else {
+              bidTxt = isPhoneUI ? `🎯 ${p.tricks}/${p.bid}` : `🎯 Plis ${p.tricks}/${p.bid}`;
+            }
           }
-        }
-        const showRecentBid = activeBidBubble && activeBidBubble.seat === idx && now < activeBidBubble.expiresAt;
-        const bidAnimStyle = (showRecentBid && activeBidBubble.animated) ? ' style="animation:none;"' : '';
-        if (showRecentBid) activeBidBubble.animated = true;
-        const react = activeReactions.get(idx);
-        const showReact = react && now < react.expiresAt;
+          const showRecentBid = activeBidBubble && activeBidBubble.seat === idx && now < activeBidBubble.expiresAt;
+          const bidAnimStyle = (showRecentBid && activeBidBubble.animated) ? ' style="animation:none;"' : '';
+          if (showRecentBid) activeBidBubble.animated = true;
+          const react = activeReactions.get(idx);
+          const showReact = react && now < react.expiresAt;
 
-        const cb = activeChatBubbles.get(p.id);
-        const showChatBubble = cb && now < cb.expiresAt;
-        let chatBubbleHtml = '';
-        if (showChatBubble) {
-          // Place bubble right beside the player's head & name without clipping off mobile edges
-          const posCls = pos.x < 36 ? 'pos-right' : (pos.x > 64 ? 'pos-left' : 'pos-below');
-          const animCls = cb.animated ? '' : 'pop-in';
-          cb.animated = true;
-          chatBubbleHtml = `<div class="chat-bubble ${posCls} ${animCls}" data-cbid="${cb.id}">${escapeHtml(cb.text)}</div>`;
-        }
+          const cb = activeChatBubbles.get(p.id);
+          const showChatBubble = cb && now < cb.expiresAt;
+          let chatBubbleHtml = '';
+          if (showChatBubble) {
+            const posCls = pos.x < 36 ? 'pos-right' : (pos.x > 64 ? 'pos-left' : 'pos-below');
+            const animCls = cb.animated ? '' : 'pop-in';
+            cb.animated = true;
+            chatBubbleHtml = `<div class="chat-bubble ${posCls} ${animCls}" data-cbid="${cb.id}">${escapeHtml(cb.text)}</div>`;
+          }
 
-        const el = document.createElement('div');
-        el.className = cls;
-        el.setAttribute('data-rel', String(rel));
-        const seatPadX = window.innerWidth < 520 ? 48 : 62;
-        el.style.left = `clamp(${seatPadX}px, ${pos.x}%, calc(100% - ${seatPadX}px))`;
-        el.style.top = `clamp(36px, ${pos.y}%, calc(100% - 36px))`;
-        const topFlipCls = pos.y < 30 ? ' pos-below' : '';
-        el.innerHTML = `
-          ${showReact ? `<div class="react-float${topFlipCls}" data-rid="${react.id}">${react.emoji}</div>` : ''}
-          ${showRecentBid ? `<div class="seat-bubble${topFlipCls}" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
-          ${chatBubbleHtml}
-          <div class="seat-header">
-            ${avatarBadgeHTML(p)}
-            <span class="seat-name">${escapeHtml(p.name)}</span>
-            ${p.streak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.streak} victoires">🔥${p.streak}</span>` : (p.missedStreak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.missedStreak} défaites">🥶${p.missedStreak}</span>` : '')}
-          </div>
-          <div class="seat-stats">
-            <span class="seat-bid ${bidCls}">${bidTxt}</span>
-            <span class="seat-score">${p.score}p</span>
-          </div>
-        `;
-        seatsLayer.appendChild(el);
-      });
+          const el = document.createElement('div');
+          el.className = cls;
+          el.setAttribute('data-rel', String(rel));
+          const seatPadX = window.innerWidth < 520 ? 48 : 62;
+          el.style.left = `clamp(${seatPadX}px, ${pos.x}%, calc(100% - ${seatPadX}px))`;
+          el.style.top = `clamp(36px, ${pos.y}%, calc(100% - 36px))`;
+          const topFlipCls = pos.y < 30 ? ' pos-below' : '';
+          el.innerHTML = `
+            ${showReact ? `<div class="react-float${topFlipCls}" data-rid="${react.id}">${react.emoji}</div>` : ''}
+            ${showRecentBid ? `<div class="seat-bubble${topFlipCls}" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
+            ${chatBubbleHtml}
+            <div class="seat-header">
+              ${avatarBadgeHTML(p)}
+              <span class="seat-name">${escapeHtml(p.name)}</span>
+              ${p.streak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.streak} victoires">🔥${p.streak}</span>` : (p.missedStreak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.missedStreak} défaites">🥶${p.missedStreak}</span>` : '')}
+            </div>
+            <div class="seat-stats">
+              <span class="seat-bid ${bidCls}">${bidTxt}</span>
+              <span class="seat-score">${p.score}p</span>
+            </div>
+          `;
+          seatsLayer.appendChild(el);
+        });
+      }
     }
-
-    // Immediately compute live zero-overlap geometry for seats, ATOUT corner, and trick arena BEFORE placing played cards!
-    applyResponsiveTableLayout();
 
     // Status banner + Lead suit indicator + My-turn bottom dock glow
     const myTurnNow = !v.isSpectator && (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === mySeat;
@@ -15663,9 +15719,17 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   renderResumeCard();
   WhistDataVault.hydrateFromVault();
 
-  // ---- FEATURE #1: PWA SERVICE WORKER & INSTALL PROMPT ----
+  // ---- FEATURE #1: PWA SERVICE WORKER & SEAMLESS IDLE AUTO-UPDATE ----
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swRefreshing || mode !== 'idle') return;
+      swRefreshing = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      try { reg.update(); } catch (_) {}
+    }).catch(() => {});
   }
 
   let deferredInstallPrompt = null;
@@ -15881,6 +15945,14 @@ create policy "public_matches" on whist_matches for all using (true) with check 
 
   $('btn-create-room').onclick = hostCreateRoom;
   $('btn-join-room').onclick = () => guestJoinRoom();
+  $('inp-code').addEventListener('input', e => {
+    const raw = String(e.target.value || '');
+    // If someone pastes a full invite URL (?room=K7M4), automatically extract the 4-char code!
+    const urlMatch = raw.match(/room=([A-Za-z0-9]{4})/i);
+    const clean = (urlMatch ? urlMatch[1] : raw).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (e.target.value !== clean) e.target.value = clean;
+    $('btn-join-room').textContent = clean.length === 4 ? `Rejoindre ${clean}` : 'Rejoindre';
+  });
   $('inp-code').addEventListener('keydown', e => { if (e.key === 'Enter') guestJoinRoom(); });
   $('btn-solo').onclick = startSoloMode;
   $('btn-home-rules').onclick = () => openModal('modal-rules');
@@ -15964,6 +16036,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   window.addEventListener('resize', () => {
     clearTimeout(resizeDebounce);
     resizeDebounce = setTimeout(() => {
+      lastSeatsRenderSig = '';
       if (view && view.phase !== 'lobby') renderGame();
     }, 120);
   });
@@ -16027,7 +16100,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   $('btn-scores').onclick = () => { renderScoresModal(); openModal('modal-scores'); };
   function toggleDeckColors() {
     fourColorOn = !fourColorOn;
-    localStorage.setItem('whist_4color', fourColorOn ? '1' : '0');
+    safeLsSet('whist_4color', fourColorOn ? '1' : '0');
     applyDeckPalette();
     if (soundOn) playSound('bid');
     if (view && view.phase !== 'lobby') renderGame();
@@ -16037,23 +16110,23 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   $('menu-4color').onclick = toggleDeckColors;
   $('menu-onetap').onclick = () => {
     oneTapPlayOn = !oneTapPlayOn;
-    localStorage.setItem('whist_onetap', oneTapPlayOn ? '1' : '0');
+    safeLsSet('whist_onetap', oneTapPlayOn ? '1' : '0');
     applyDeckPalette();
     if (soundOn) playSound('bid');
     toast(oneTapPlayOn ? '⚡ Jeu en 1 clic activé' : '🛡️ Confirmation en 2 clics activée');
   };
   $('menu-largeui').onclick = () => {
     largeUiOn = !largeUiOn;
-    localStorage.setItem('whist_largeui', largeUiOn ? '1' : '0');
+    safeLsSet('whist_largeui', largeUiOn ? '1' : '0');
     applyDeckPalette();
     if (soundOn) playSound('bid');
-    if (view && view.phase !== 'lobby') renderGame();
+    if (view && view.phase !== 'lobby') { lastSeatsRenderSig = ''; renderGame(); }
     toast(largeUiOn ? '🔍 Grande lecture activée (confort visuel)' : '🔍 Taille normale restaurée');
   };
   document.querySelectorAll('#menu-theme-row .menu-seg-btn').forEach(btn => {
     btn.onclick = () => {
       feltTheme = btn.getAttribute('data-theme') || 'emerald';
-      localStorage.setItem('whist_theme', feltTheme);
+      safeLsSet('whist_theme', feltTheme);
       applyDeckPalette();
       if (soundOn) playSound('bid');
       const labels = { emerald: '🟢 Tapis Émeraude', navy: '🔵 Tapis Bleu Nuit', bordeaux: '🔴 Tapis Bordeaux Velours' };
@@ -16063,7 +16136,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   document.querySelectorAll('#menu-speed-row .menu-seg-btn').forEach(btn => {
     btn.onclick = () => {
       botSpeed = btn.getAttribute('data-speed') || 'normal';
-      localStorage.setItem('whist_botspeed', botSpeed);
+      safeLsSet('whist_botspeed', botSpeed);
       applyDeckPalette();
       if (soundOn) playSound('bid');
       const labels = { slow: '🐢 Bots IA : vitesse tranquille', normal: '⚖️ Bots IA : vitesse normale', fast: '⚡ Bots IA : vitesse rapide' };
@@ -16073,7 +16146,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
 
   function toggleSoundSetting() {
     soundOn = !soundOn;
-    localStorage.setItem('whist_sound', soundOn ? '1' : '0');
+    safeLsSet('whist_sound', soundOn ? '1' : '0');
     $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
     if ($('menu-sound')) $('menu-sound').textContent = soundOn ? '🔊 Son : Activé' : '🔇 Son : Coupé';
     if (soundOn) playSound('bid');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'whist-ascenseur-v25';
+const CACHE_NAME = 'whist-ascenseur-v26';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
@@ -21,21 +21,21 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never intercept cross-origin APIs (PeerJS, Supabase, CDNs)
+  // Never intercept cross-origin APIs (MQTT/ntfy relays, Supabase, CDNs)
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so updates from GitHub Pages arrive immediately
+  // Network-first for HTML navigation, normalized under './index.html' (avoids caching duplicate ?room=XXXX copies!)
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req)
         .then(res => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))
+        .catch(() => caches.match('./index.html').then(m => m || caches.match('./')))
     );
     return;
   }
