@@ -25,12 +25,12 @@
       --gold-dim: rgba(236, 194, 88, 0.38);
       --cream: #f8f5ec;
       --card-bg: #ffffff;
-      --red: #bc1120;
-      --black: #0d1118;
-      --suit-h: #bc1120;
-      --suit-d: #bc1120;
-      --suit-s: #0d1118;
-      --suit-c: #0d1118;
+      --red: #b80d1c;
+      --black: #090c12;
+      --suit-h: #b80d1c;
+      --suit-d: #b80d1c;
+      --suit-s: #090c12;
+      --suit-c: #090c12;
       --card-gold: #d49b1e;
       --card-gold-soft: rgba(212, 155, 30, 0.38);
       --ok: #2ecc71;
@@ -47,10 +47,10 @@
     }
 
     body.deck-4color {
-      --suit-h: #bc1120;
-      --suit-d: #0e4db8;
-      --suit-c: #0d6e35;
-      --suit-s: #0d1118;
+      --suit-h: #b80d1c;
+      --suit-d: #0b47b3;
+      --suit-c: #096630;
+      --suit-s: #090c12;
     }
 
     /* Felt themes (Emerald default, Royal Navy, Burgundy Velvet) */
@@ -87,9 +87,6 @@
     body.large-ui .hud-chip, body.large-ui .trump-badge { font-size: 15.5px; padding: 6px 12px; }
     body.large-ui .my-summary { font-size: 15.5px; }
     body.large-ui .bid-btn { min-width: 56px; height: 56px; font-size: 22px; }
-    body.large-ui .hand-card-wrap .card { width: 96px; height: 140px; }
-    body.large-ui .hand-card-wrap .card .card-corner { font-size: 23.5px; min-width: 21px; }
-    body.large-ui .hand-card-wrap .card .card-pip-sm { width: 16.5px; height: 16.5px; }
     body.large-ui .played-card-slot .who-tag { font-size: 13px; padding: 3px 9px; }
     body.large-ui .kahoot-title { font-size: 15px; }
     body.large-ui .kahoot-text { font-size: 14.5px; }
@@ -439,12 +436,78 @@
       font-weight: 950;
       box-shadow: 0 3px 12px rgba(0,0,0,0.42);
       white-space: nowrap;
+      cursor: pointer;
     }
     .trump-badge.red { color: var(--suit-h); }
     .trump-badge.suit-H { color: var(--suit-h); }
     .trump-badge.suit-D { color: var(--suit-d); }
     .trump-badge.suit-C { color: var(--suit-c); }
     .trump-badge.suit-S { color: var(--suit-s); }
+
+    /* Ultra-compact authentic visual miniature trump card in mobile topbar */
+    .trump-badge.is-mini-card {
+      position: relative;
+      width: 36px;
+      height: 46px;
+      padding: 2.5px 3.5px;
+      border-radius: 7px;
+      background: linear-gradient(158deg, #ffffff 0%, #fffdf6 62%, #faeed0 100%);
+      border: 2px solid #eab308;
+      box-shadow: 0 0 0 1.5px rgba(250, 204, 21, 0.32), 0 3px 10px rgba(0, 0, 0, 0.48);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .trump-badge.is-mini-card.is-back {
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #84142e 0%, #560a1c 70%, #3a0511 100%);
+      border-color: #ecc258;
+      color: #fde68a;
+      font-size: 15px;
+    }
+    .tmc-rank {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      font-size: 15px;
+      font-weight: 950;
+      line-height: 0.92;
+      letter-spacing: -0.06em;
+      z-index: 2;
+    }
+    .tmc-rank.r10 { font-size: 13px; letter-spacing: -0.1em; }
+    .tmc-star {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fde047, #ca8a04);
+      color: #291600;
+      font-size: 7.5px;
+      font-weight: 950;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 3;
+    }
+    .tmc-suit {
+      align-self: center;
+      width: 21px;
+      height: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1px;
+      z-index: 2;
+    }
+    .tmc-suit svg { width: 100%; height: 100%; display: block; }
+    .tmc-flip { animation: trumpFlip 0.65s cubic-bezier(0.22, 0.9, 0.32, 1); }
 
     .icon-btn {
       width: 32px; height: 32px;
@@ -2537,18 +2600,27 @@
       align-self: flex-start;
       min-width: 15px;
       gap: 1.5px;
+      padding: 1.5px 2.5px;
+      border-radius: 4.5px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
       font-size: 16px;
-      line-height: 0.94;
+      line-height: 0.92;
       letter-spacing: -0.04em;
+    }
+    .card.trump-outline .card-corner {
+      background: rgba(255, 251, 236, 0.95);
+      box-shadow: 0 0 0 1px rgba(255, 250, 230, 0.9);
     }
     .card-rank {
       display: block;
-      font-weight: 900;
+      font-weight: 950;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
     .card-rank.rank-10 {
-      letter-spacing: -0.1em;
-      font-size: 0.88em;
+      letter-spacing: -0.11em;
+      font-size: 0.86em;
     }
     .card-pip-sm {
       display: inline-flex;
@@ -2564,6 +2636,7 @@
     }
     .card.sm .card-corner {
       min-width: 13px;
+      padding: 1px 2px;
       font-size: 14px;
       gap: 1px;
     }
@@ -2771,38 +2844,52 @@
     .hand-scroll {
       display: flex;
       align-items: flex-end;
-      justify-content: flex-start;
+      justify-content: center;
       gap: 0;
-      padding: 26px 12px 6px;
-      overflow-x: auto;
+      padding: 20px 6px 5px;
+      overflow-x: hidden;
       overflow-y: visible;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
       scrollbar-width: none;
-      min-height: 138px;
+      min-height: var(--hand-min-h, 130px);
     }
     .hand-scroll::-webkit-scrollbar { display: none; }
 
     .hand-card-wrap {
       position: relative;
       margin-left: var(--card-overlap, -10px);
+      transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
+      transform-origin: center bottom;
       transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.2s ease, margin 0.2s ease;
       cursor: pointer;
       flex-shrink: 0;
       touch-action: manipulation;
     }
-    /* Safe centering without cutting off left cards when hand overflows horizontally! */
-    .hand-card-wrap:first-child { margin-left: auto; }
-    .hand-card-wrap:last-child { margin-right: auto; }
-    .hand-card-wrap.suit-gap { margin-left: calc(var(--card-overlap, -10px) + 12px); }
-    .hand-card-wrap .card { width: 76px; height: 112px; padding: 4.5px 5px; border-radius: 11px; }
-    .hand-card-wrap .card .card-corner { min-width: 16px; font-size: 17px; }
-    .hand-card-wrap .card .card-pip-sm { width: 12px; height: 12px; }
+    .hand-card-wrap:first-child { margin-left: 0; }
+    .hand-card-wrap.suit-gap { margin-left: calc(var(--card-overlap, -10px) + var(--hand-suit-gap, 8px)); }
+    .hand-card-wrap .card {
+      width: var(--hand-card-w, 76px);
+      height: var(--hand-card-h, 112px);
+      padding: var(--hand-card-pad, 3.5px 4.5px);
+      border-radius: var(--hand-card-rad, 11px);
+      box-shadow:
+        -2px 0 6px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 4px 12px rgba(0, 0, 0, 0.44);
+    }
+    .hand-card-wrap .card .card-corner {
+      min-width: var(--hand-corner-w, 16px);
+      font-size: var(--hand-corner-fs, 18px);
+    }
+    .hand-card-wrap .card .card-pip-sm {
+      width: var(--hand-pip-sz, 12px);
+      height: var(--hand-pip-sz, 12px);
+    }
     .hand-card-wrap.playable-glow .card {
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        0 0 0 1.5px rgba(236, 194, 88, 0.56),
-        0 6px 16px rgba(0, 0, 0, 0.44);
+        -2px 0 7px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 0 0 1.5px rgba(236, 194, 88, 0.62),
+        0 6px 16px rgba(0, 0, 0, 0.46);
     }
 
     .hand-card-wrap.deal-in {
@@ -2811,11 +2898,11 @@
     @keyframes dealCard {
       0% { opacity: 0; transform: translateY(-95px) scale(0.5) rotate(-14deg); }
       70% { opacity: 1; transform: translateY(3px) scale(1.03) rotate(1deg); }
-      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+      100% { opacity: 1; transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg)) scale(1); }
     }
 
     .hand-card-wrap.illegal { filter: brightness(0.56) saturate(0.45); opacity: 0.78; }
-    .hand-card-wrap.selected { transform: translateY(-17px) scale(1.06); z-index: 30; }
+    .hand-card-wrap.selected { transform: translateY(-16px) rotate(0deg) scale(1.07); z-index: 30; }
     .hand-card-wrap.selected .card {
       border-color: var(--gold-bright);
       box-shadow:
@@ -3869,16 +3956,16 @@
         display: none !important;
       }
       .topbar {
-        padding: 6px 8px;
+        padding: 4px 8px;
         gap: 6px;
       }
-      .topbar-group { gap: 6px; }
+      .topbar-group { gap: 7px; }
       .hud-chip {
         padding: 6px 10px;
         font-size: 13px;
         font-weight: 900;
       }
-      .trump-badge {
+      .trump-badge:not(.is-mini-card) {
         padding: 6px 12px;
         font-size: 14.5px;
         font-weight: 950;
@@ -3980,32 +4067,29 @@
         padding: 0;
       }
 
-      /* Simplified bottom dock + MUCH BIGGER, ULTRA-LEGIBLE HAND CARDS! */
+      /* Simplified compact bottom dock + dynamically fitted zero-scroll hand (1..10 cards!) */
       .bottom-dock {
-        padding: 6px 8px calc(8px + var(--safe-bottom));
-        gap: 6px;
+        padding: 5px 6px calc(6px + var(--safe-bottom));
+        gap: 4px;
       }
-      .dock-top { gap: 6px; }
+      .dock-top { gap: 6px; min-height: 36px; padding: 0 2px; }
       .dock-actions { gap: 6px; }
-      .dock-actions .icon-btn { width: 40px; height: 40px; font-size: 17px; }
+      .dock-actions .icon-btn { width: 38px; height: 38px; font-size: 16px; }
       #btn-confirm-play {
-        padding: 8px 14px;
-        font-size: 14px;
+        padding: 7px 13px;
+        font-size: 13.5px;
         font-weight: 900;
-        min-height: 40px;
+        min-height: 38px;
       }
-      .my-summary { font-size: 13.5px; gap: 6px; }
+      .my-summary { font-size: 13px; gap: 5px; }
       .my-summary .mobile-hide { display: none !important; }
-      .my-summary .seat-bid { font-size: 14px; padding: 3.5px 10px; }
-      .my-summary .tactical-hint { font-size: 12.5px; }
+      .my-summary .seat-bid { font-size: 13.5px; padding: 3px 9px; }
+      .my-summary .tactical-hint { font-size: 12px; }
       .hand-scroll {
-        padding: 22px 10px 6px;
-        min-height: 152px;
+        padding: 18px 4px 4px;
+        min-height: var(--hand-min-h, 114px);
       }
-      .hand-card-wrap .card { width: 90px; height: 132px; padding: 5px 5.5px; border-radius: 12px; }
-      .hand-card-wrap .card .card-corner { min-width: 20px; font-size: 23px; font-weight: 950; line-height: 1; }
-      .hand-card-wrap .card .card-pip-sm { width: 16px; height: 16px; }
-      .hand-card-wrap.selected { transform: translateY(-18px) scale(1.06); }
+      .hand-card-wrap.selected { transform: translateY(-15px) rotate(0deg) scale(1.07); }
 
       /* Kahoot feed sits cleanly below topbar + slim strip */
       .kahoot-feed {
@@ -4101,14 +4185,11 @@
       .played-card-slot .who-tag { font-size: 11px; padding: 1.5px 6px; }
     }
 
-    /* Extra-short phones (iPhone SE / compact Android <= 690px height) — STILL big & legible! */
+    /* Extra-short phones (iPhone SE / compact Android <= 690px height) — compact, zero-scroll & legible! */
     @media (max-height: 690px) and (max-width: 639px) {
-      .hand-scroll { min-height: 130px; padding-top: 16px; }
-      .hand-card-wrap .card { width: 78px; height: 114px; padding: 4px 4.5px; border-radius: 10px; }
-      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 20px; }
-      .hand-card-wrap .card .card-pip-sm { width: 14px; height: 14px; }
-      .bid-btn { height: 46px; font-size: 19px; }
-      .bottom-dock { padding: 5px 8px calc(6px + var(--safe-bottom)); gap: 4px; }
+      .hand-scroll { padding: 14px 4px 3px; }
+      .bid-btn { height: 44px; font-size: 18px; }
+      .bottom-dock { padding: 4px 6px calc(5px + var(--safe-bottom)); gap: 3px; }
     }
 
 
@@ -4306,10 +4387,7 @@
       .side-panel { width: 312px; }
       .kahoot-feed { right: 326px; width: 360px; }
       .chat-drawer { right: 326px; width: 410px; }
-      .hand-card-wrap .card { width: 102px; height: 150px; padding: 6px 6.5px; border-radius: 13px; }
-      .hand-card-wrap .card .card-corner { min-width: 22px; font-size: 24.5px; font-weight: 950; line-height: 1; }
-      .hand-card-wrap .card .card-pip-sm { width: 17px; height: 17px; }
-      .hand-scroll { min-height: 178px; padding-top: 28px; }
+      .hand-scroll { min-height: var(--hand-min-h, 168px); padding-top: 24px; }
       .played-card-slot .card.sm { width: 84px; height: 122px; padding: 5px 6px; border-radius: 11px; }
       .played-card-slot .card.sm .card-corner { min-width: 19px; font-size: 21px; font-weight: 950; }
       .played-card-slot .card.sm .card-pip-sm { width: 14px; height: 14px; }
@@ -4480,10 +4558,7 @@
       .trump-badge { font-size: 15.5px; padding: 6px 13px; font-weight: 950; border-width: 2px; }
       .banner-status { font-size: 15.5px; font-weight: 900; padding: 6.5px 19px; }
       .lead-suit-pill { font-size: 15px; font-weight: 900; padding: 5px 13px; }
-      .hand-scroll { min-height: 168px; padding-top: 26px; }
-      .hand-card-wrap .card { width: 98px; height: 144px; padding: 5.5px 6px; border-radius: 13px; }
-      .hand-card-wrap .card .card-corner { min-width: 21px; font-size: 23.5px; font-weight: 950; line-height: 1; }
-      .hand-card-wrap .card .card-pip-sm { width: 16.5px; height: 16.5px; }
+      .hand-scroll { min-height: var(--hand-min-h, 156px); padding-top: 22px; }
       .played-card-slot .card.sm { width: 82px; height: 118px; padding: 4.5px 5.5px; }
       .played-card-slot .card.sm .card-corner { font-size: 20px; font-weight: 950; }
       .played-card-slot .who-tag { font-size: 12.5px; font-weight: 900; }
@@ -4502,10 +4577,7 @@
       .banner-status { font-size: 14.5px; padding: 5.5px 17px; }
       .lead-suit-pill { font-size: 14px; padding: 4.5px 12px; }
       .bottom-dock { padding: 6px 14px 8px; gap: 5px; }
-      .hand-scroll { min-height: 138px; padding-top: 20px; padding-bottom: 4px; }
-      .hand-card-wrap .card { width: 84px; height: 122px; padding: 4.5px 5px; border-radius: 11px; }
-      .hand-card-wrap .card .card-corner { min-width: 19px; font-size: 20px; font-weight: 950; }
-      .hand-card-wrap .card .card-pip-sm { width: 14.5px; height: 14.5px; }
+      .hand-scroll { padding-top: 18px; padding-bottom: 4px; }
       .seat { min-width: 126px; max-width: 170px; padding: 6.5px 11px; gap: 2.5px; }
       .seat-name { font-size: 14px; }
       .seat-bid { font-size: 13px; padding: 3px 9.5px; }
@@ -4522,10 +4594,7 @@
       .lead-suit-pill { font-size: 10.5px; padding: 2px 8px; }
       .bottom-dock { padding: 3px 8px calc(4px + var(--safe-bottom)); gap: 3px; }
       .my-summary { font-size: 11px; gap: 4px; }
-      .hand-scroll { min-height: 74px; padding: 8px 8px 2px; }
-      .hand-card-wrap .card { width: 46px; height: 67px; padding: 2px 3px; border-radius: 7px; }
-      .hand-card-wrap .card .card-corner { min-width: 10px; font-size: 11.5px; }
-      .hand-card-wrap .card .card-pip-sm { width: 8px; height: 8px; }
+      .hand-scroll { padding: 8px 4px 2px; }
       .bid-btn { height: 32px; font-size: 14px; }
       .seat { min-width: 86px; max-width: 118px; padding: 3px 6px; gap: 1.5px; }
       .seat-name { font-size: 10.5px; }
@@ -4536,7 +4605,7 @@
     /* ---------- TOAST ---------- */
     .toast {
       position: fixed;
-      bottom: calc(var(--safe-bottom) + 202px);
+      bottom: calc(var(--safe-bottom) + 172px);
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       background: rgba(10, 32, 24, 0.96);
@@ -10805,15 +10874,15 @@
   };
 
   const PIP_LAYOUTS = {
-    2:  { scale: 1.12, pts: [[50,36,0],[50,110,1]] },
-    3:  { scale: 1.06, pts: [[50,32,0],[50,73,0],[50,114,1]] },
-    4:  { scale: 0.96, pts: [[34,35,0],[66,35,0],[34,111,1],[66,111,1]] },
-    5:  { scale: 0.92, pts: [[34,35,0],[66,35,0],[50,73,0],[34,111,1],[66,111,1]] },
-    6:  { scale: 0.88, pts: [[34,33,0],[66,33,0],[34,73,0],[66,73,0],[34,113,1],[66,113,1]] },
-    7:  { scale: 0.84, pts: [[34,32,0],[66,32,0],[50,52,0],[34,73,0],[66,73,0],[34,114,1],[66,114,1]] },
-    8:  { scale: 0.84, pts: [[34,32,0],[66,32,0],[50,52,0],[34,73,0],[66,73,0],[50,94,1],[34,114,1],[66,114,1]] },
-    9:  { scale: 0.78, pts: [[34,30,0],[66,30,0],[34,58,0],[66,58,0],[50,73,0],[34,88,1],[66,88,1],[34,116,1],[66,116,1]] },
-    10: { scale: 0.76, pts: [[34,29,0],[66,29,0],[50,44,0],[34,59,0],[66,59,0],[34,87,1],[66,87,1],[50,102,1],[34,117,1],[66,117,1]] }
+    2:  { scale: 1.06, pts: [[50,38,0],[50,108,1]] },
+    3:  { scale: 1.00, pts: [[50,35,0],[50,73,0],[50,111,1]] },
+    4:  { scale: 0.90, pts: [[37,37,0],[63,37,0],[37,109,1],[63,109,1]] },
+    5:  { scale: 0.86, pts: [[37,37,0],[63,37,0],[50,73,0],[37,109,1],[63,109,1]] },
+    6:  { scale: 0.82, pts: [[37,35,0],[63,35,0],[37,73,0],[63,73,0],[37,111,1],[63,111,1]] },
+    7:  { scale: 0.78, pts: [[37,34,0],[63,34,0],[50,53,0],[37,73,0],[63,73,0],[37,112,1],[63,112,1]] },
+    8:  { scale: 0.78, pts: [[37,34,0],[63,34,0],[50,53,0],[37,73,0],[63,73,0],[50,93,1],[37,112,1],[63,112,1]] },
+    9:  { scale: 0.72, pts: [[37,33,0],[63,33,0],[37,59,0],[63,59,0],[50,73,0],[37,87,1],[63,87,1],[37,113,1],[63,113,1]] },
+    10: { scale: 0.70, pts: [[37,32,0],[63,32,0],[50,46,0],[37,60,0],[63,60,0],[37,86,1],[63,86,1],[50,100,1],[37,114,1],[63,114,1]] }
   };
 
   function suitIconSVG(suit) {
@@ -10948,13 +11017,15 @@
       `;
     }
 
+    // Strict safe-zone inner frame (x=29..71, y=25..121) with SVG clipPath so illustrations & gold border NEVER touch top-left or bottom-right corner indices!
+    const clipId = `cf-${s}-${card.r}`;
     return `
-      <rect x="20" y="15" width="60" height="116" rx="7.5" fill="#fdf8ec" stroke="${gold}" stroke-width="1.45"/>
-      <rect x="22.5" y="17.5" width="55" height="111" rx="5.5" fill="none" stroke="${gold}" stroke-opacity="0.34" stroke-width="0.85"/>
-      <g transform="translate(50 73) scale(0.92) translate(-50 -73)">${portrait}</g>
-      <!-- Prominent French-deck upper-left & lower-right suit emblems inside the portrait frame -->
-      ${pipAt(s, 29, 27, 0.62, 0)}
-      ${pipAt(s, 71, 119, 0.62, 1)}
+      <defs><clipPath id="${clipId}"><rect x="29.5" y="25.5" width="41" height="95" rx="6"/></clipPath></defs>
+      <rect x="29" y="25" width="42" height="96" rx="6.5" fill="#fdf9ef" stroke="${gold}" stroke-width="1.3"/>
+      <g clip-path="url(#${clipId})">
+        <g transform="translate(50 74) scale(0.71) translate(-50 -73)">${portrait}</g>
+      </g>
+      <rect x="29" y="25" width="42" height="96" rx="6.5" fill="none" stroke="${gold}" stroke-width="1.3"/>
     `;
   }
 
@@ -10964,30 +11035,29 @@
     let body = '';
 
     if (card.r === 14) {
-      // Ornate Ace (extra heritage wreath for Ace of Spades)
+      // Ornate Ace strictly inside safe center frame (never touches top-left or bottom-right indices!)
       if (s === 'S') {
         body = `
-          <rect x="21" y="15" width="58" height="116" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.36" stroke-width="1"/>
-          <circle cx="50" cy="73" r="24" fill="rgba(207,160,50,0.09)" stroke="${gold}" stroke-width="1.2" stroke-dasharray="2.6 2.2"/>
-          <circle cx="50" cy="73" r="20" fill="none" stroke="${gold}" stroke-opacity="0.55" stroke-width="0.9"/>
-          <path d="M50 45L53 49L50 53L47 49Z M50 93L53 97L50 101L47 97Z" fill="${gold}"/>
-          ${pipAt('S', 50, 73, 1.85, 0)}
+          <rect x="25" y="20" width="50" height="106" rx="6.5" fill="none" stroke="${gold}" stroke-opacity="0.34" stroke-width="0.95"/>
+          <circle cx="50" cy="73" r="21" fill="rgba(207,160,50,0.09)" stroke="${gold}" stroke-width="1.15" stroke-dasharray="2.6 2.2"/>
+          <circle cx="50" cy="73" r="17.5" fill="none" stroke="${gold}" stroke-opacity="0.52" stroke-width="0.85"/>
+          ${pipAt('S', 50, 73, 1.72, 0)}
         `;
       } else {
         body = `
-          <rect x="21" y="15" width="58" height="116" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.3" stroke-width="0.9"/>
-          <polygon points="50,47 72,73 50,99 28,73" fill="rgba(207,160,50,0.07)" stroke="${gold}" stroke-opacity="0.55" stroke-width="1"/>
-          ${pipAt(s, 50, 73, 1.72, 0)}
+          <rect x="25" y="20" width="50" height="106" rx="6.5" fill="none" stroke="${gold}" stroke-opacity="0.28" stroke-width="0.9"/>
+          <polygon points="50,50 69,73 50,96 31,73" fill="rgba(207,160,50,0.07)" stroke="${gold}" stroke-opacity="0.5" stroke-width="0.95"/>
+          ${pipAt(s, 50, 73, 1.62, 0)}
         `;
       }
     } else if (card.r >= 11) {
       body = courtArtSVG(card);
     } else {
-      // Exact SAME authentic traditional pip layout (2..10 exact N pips) on BOTH hand cards AND table/ATOUT cards!
+      // Exact SAME authentic traditional pip layout (2..10 exact N pips) strictly clear of corner safe zones!
       const layout = PIP_LAYOUTS[card.r];
       const pips = layout.pts.map(([x, y, flip]) => pipAt(s, x, y, layout.scale, flip)).join('');
       body = `
-        <rect x="19" y="16" width="62" height="114" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.22" stroke-width="0.85"/>
+        <rect x="24" y="19" width="52" height="108" rx="6" fill="none" stroke="${gold}" stroke-opacity="0.2" stroke-width="0.8"/>
         ${pips}
       `;
     }
@@ -12098,16 +12168,30 @@
     }
 
     const isPhoneUI = window.innerWidth < 640;
+    const hudTrumpEl = $('hud-trump');
     if (v.trumpSuit && v.phase !== 'draw') {
       const tm = SUIT_META[v.trumpSuit];
       const tcRank = v.trumpCard ? (RANK_LABELS[v.trumpCard.r] || '') : '';
-      $('hud-trump').className = `trump-badge suit-${v.trumpSuit}` + (tm.red ? ' red' : '');
-      $('hud-trump').textContent = isPhoneUI
-        ? `ATOUT ${tm.symbol}${tcRank ? ' ' + tcRank : ' ' + tm.name}`
-        : `Atout : ${tm.symbol} ${tm.name}${tcRank ? ` (${tcRank})` : ''}`;
+      const trumpTitle = `Atout : ${tcRank ? tcRank + ' de ' : ''}${tm.name} ${tm.symbol}`;
+      hudTrumpEl.title = trumpTitle;
+      hudTrumpEl.setAttribute('aria-label', trumpTitle);
+      if (isPhoneUI) {
+        hudTrumpEl.className = `trump-badge is-mini-card suit-${v.trumpSuit}` + (tm.red ? ' red' : '') + (isFreshRoundDeal ? ' tmc-flip' : '');
+        const rCls = (v.trumpCard && v.trumpCard.r === 10) ? 'tmc-rank r10' : 'tmc-rank';
+        hudTrumpEl.innerHTML = `<span class="${rCls}">${escapeHtml(tcRank || tm.symbol)}</span><span class="tmc-star" aria-hidden="true">★</span><span class="tmc-suit">${suitIconSVG(v.trumpSuit)}</span>`;
+      } else {
+        hudTrumpEl.className = `trump-badge suit-${v.trumpSuit}` + (tm.red ? ' red' : '');
+        hudTrumpEl.textContent = `Atout : ${tm.symbol} ${tm.name}${tcRank ? ` (${tcRank})` : ''}`;
+      }
     } else {
-      $('hud-trump').className = 'trump-badge';
-      $('hud-trump').textContent = 'Atout —';
+      hudTrumpEl.title = 'Atout pas encore retourné';
+      if (isPhoneUI) {
+        hudTrumpEl.className = 'trump-badge is-mini-card is-back';
+        hudTrumpEl.textContent = '✦';
+      } else {
+        hudTrumpEl.className = 'trump-badge';
+        hudTrumpEl.textContent = 'Atout —';
+      }
     }
     $('hud-code').textContent = mode === 'solo' ? 'SOLO' : `#${v.code}`;
     $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
@@ -12369,27 +12453,94 @@
       bidBar.innerHTML = '';
     }
 
-    // Hand (diff-checked SVG DOM reuse + single delegated click handler = silky smooth, zero lag!)
+    // Hand (diff-checked SVG DOM reuse + mathematical ZERO-SCROLL dynamic sizing for 1..10 cards!)
     const handEl = $('hand-scroll');
     const sortedHand = sortHand(v.myHand || [], v.trumpSuit);
     const leadSuit = v.trick.length > 0 ? v.trick[0].card.s : null;
     if (!sortedHand.some(c => c.id === selectedCardId)) selectedCardId = null;
 
     const handCount = sortedHand.length;
-    const isSmallPhone = window.innerWidth < 640;
-    let overlapPx = -8;
-    if (isSmallPhone) {
-      // Generous fan spacing with 90px cards so EVERY top-left corner rank & suit stays 100% uncovered!
-      if (handCount <= 4) overlapPx = 4;
-      else if (handCount <= 6) overlapPx = -14;
-      else if (handCount <= 8) overlapPx = -28;
-      else overlapPx = -36;
-    } else if (window.innerWidth < 1120) {
-      overlapPx = handCount <= 6 ? 4 : (handCount <= 8 ? -12 : -22);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isSmallPhone = vw < 640;
+    const isLandscapeShort = vh <= 500;
+    let suitGaps = 0;
+    for (let i = 1; i < handCount; i++) if (sortedHand[i - 1].s !== sortedHand[i].s) suitGaps++;
+
+    const availW = Math.max(250, (handEl.clientWidth || vw) - (isSmallPhone ? 18 : 32));
+    let cardW = 94, suitGapPx = 10, maxStepBonus = 7;
+
+    if (isLandscapeShort) {
+      cardW = handCount <= 6 ? 50 : 44;
+      suitGapPx = 4; maxStepBonus = 4;
+    } else if (isSmallPhone) {
+      // Adaptive senior-friendly sizing on mobile: compact enough to keep felt HUGE & ZERO horizontal scroll even at 10 cards!
+      if (handCount <= 4) { cardW = 76; suitGapPx = 10; maxStepBonus = 8; }
+      else if (handCount === 5) { cardW = 72; suitGapPx = 8; maxStepBonus = 4; }
+      else if (handCount === 6) { cardW = 70; suitGapPx = 6; maxStepBonus = 3; }
+      else if (handCount === 7) { cardW = 68; suitGapPx = 5; maxStepBonus = 2; }
+      else if (handCount === 8) { cardW = 66; suitGapPx = 4; maxStepBonus = 2; }
+      else if (handCount === 9) { cardW = 64; suitGapPx = 4; maxStepBonus = 2; }
+      else { cardW = 62; suitGapPx = 3; maxStepBonus = 2; }
+      if (vh <= 690) cardW = Math.round(cardW * 0.90);
+      if (largeUiOn) cardW = Math.round(cardW * 1.06);
+    } else if (vw < 1120) {
+      // Tablet: spacious cards that still fit 10 cards without scroll
+      cardW = handCount <= 6 ? 94 : (handCount <= 8 ? 88 : 82);
+      if (vh <= 760) cardW = Math.round(cardW * 0.86);
+      if (largeUiOn) cardW = Math.round(cardW * 1.06);
+      suitGapPx = handCount >= 9 ? 6 : 10;
+      maxStepBonus = 6;
     } else {
-      overlapPx = handCount <= 7 ? 5 : -10;
+      // Desktop: large luxury cards that also fit 10 cards cleanly
+      cardW = handCount <= 7 ? 100 : 92;
+      if (vh <= 760) cardW = Math.round(cardW * 0.84);
+      if (largeUiOn) cardW = Math.round(cardW * 1.06);
+      suitGapPx = handCount >= 9 ? 8 : 12;
+      maxStepBonus = 7;
     }
+
+    // Mathematical zero-scroll fit solver: guarantees EVERY card's top-left index is uncovered & 100% of hand fits in availW!
+    const minVisibleStrip = isLandscapeShort ? 20 : (isSmallPhone ? 25 : 34);
+    let stepPx = cardW + maxStepBonus;
+    if (handCount > 1) {
+      let fitStep = Math.floor((availW - cardW - suitGaps * suitGapPx) / (handCount - 1));
+      if (fitStep < minVisibleStrip) {
+        suitGapPx = Math.min(suitGapPx, 2);
+        cardW = Math.max(46, Math.min(cardW, availW - minVisibleStrip * (handCount - 1) - suitGaps * suitGapPx));
+        fitStep = Math.floor((availW - cardW - suitGaps * suitGapPx) / (handCount - 1));
+      }
+      stepPx = Math.min(cardW + maxStepBonus, fitStep);
+    }
+    const cardH = Math.round(cardW * 1.46);
+    const overlapPx = handCount > 1 ? (stepPx - cardW) : 0;
+    const cornerFs = Math.max(13, +(cardW * 0.275).toFixed(1));
+    const cornerW = Math.max(13, Math.round(cardW * 0.27));
+    const pipSz = Math.max(9.5, +(cardW * 0.195).toFixed(1));
+
+    handEl.style.setProperty('--hand-card-w', `${cardW}px`);
+    handEl.style.setProperty('--hand-card-h', `${cardH}px`);
+    handEl.style.setProperty('--hand-corner-fs', `${cornerFs}px`);
+    handEl.style.setProperty('--hand-corner-w', `${cornerW}px`);
+    handEl.style.setProperty('--hand-pip-sz', `${pipSz}px`);
+    handEl.style.setProperty('--hand-card-pad', cardW < 60 ? '2.5px 3px' : (cardW < 76 ? '3px 4px' : '4px 5px'));
+    handEl.style.setProperty('--hand-card-rad', cardW < 60 ? '8px' : (cardW < 76 ? '10px' : '12px'));
+    handEl.style.setProperty('--hand-suit-gap', `${suitGapPx}px`);
     handEl.style.setProperty('--card-overlap', `${overlapPx}px`);
+    handEl.style.setProperty('--hand-min-h', `${cardH + (isSmallPhone ? 20 : 26)}px`);
+
+    const applyFanTransform = (wrap, idx) => {
+      if (isSmallPhone && !isLandscapeShort && handCount >= 5) {
+        const mid = (handCount - 1) / 2;
+        const norm = mid > 0 ? (idx - mid) / mid : 0; // -1 .. +1
+        const maxDeg = Math.min(4.2, handCount * 0.42);
+        wrap.style.setProperty('--fan-rot', `${(norm * maxDeg).toFixed(2)}deg`);
+        wrap.style.setProperty('--fan-y', `${Math.round(norm * norm * 4.5)}px`);
+      } else {
+        wrap.style.setProperty('--fan-rot', '0deg');
+        wrap.style.setProperty('--fan-y', '0px');
+      }
+    };
 
     const myPlayTurn = v.phase === 'play' && myTurnNow;
     currentHandContext = { myPlayTurn, sortedHand, leadSuit };
@@ -12397,7 +12548,6 @@
     const handKey = `${sortedHand.map(c => c.id).join(',')}|${v.trumpSuit || ''}`;
     if (handKey !== lastHandRenderKey || isFreshRoundDeal) {
       lastHandRenderKey = handKey;
-      const prevScrollLeft = isFreshRoundDeal ? 0 : handEl.scrollLeft;
       const frag = document.createDocumentFragment();
       sortedHand.forEach((c, idx) => {
         const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
@@ -12413,15 +12563,15 @@
           !legal ? 'illegal' : '',
           isSel ? 'selected' : ''
         ].filter(Boolean).join(' ');
-        if (isFreshRoundDeal) wrap.style.animationDelay = `${idx * 90}ms`;
+        applyFanTransform(wrap, idx);
+        if (isFreshRoundDeal) wrap.style.animationDelay = `${idx * 75}ms`;
         wrap.innerHTML = cardHTML(c, 'md', v.trumpSuit, true);
         frag.appendChild(wrap);
       });
       handEl.innerHTML = '';
       handEl.appendChild(frag);
-      if (!isFreshRoundDeal) handEl.scrollLeft = prevScrollLeft;
     } else {
-      // Zero SVG re-parse! Just update lightweight state classes in place
+      // Zero SVG re-parse! Just update lightweight state classes & fan curve in place
       const children = handEl.children;
       for (let i = 0; i < sortedHand.length && i < children.length; i++) {
         const c = sortedHand[i];
@@ -12431,6 +12581,7 @@
         wrap.classList.toggle('playable-glow', !!(myPlayTurn && legal));
         wrap.classList.toggle('illegal', !legal);
         wrap.classList.toggle('selected', isSel);
+        applyFanTransform(wrap, i);
       }
     }
 
@@ -16463,6 +16614,13 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     }
   });
 
+  $('hud-trump').onclick = () => {
+    if (view && view.trumpSuit && view.phase !== 'draw') {
+      const tm = SUIT_META[view.trumpSuit];
+      const rk = view.trumpCard ? (RANK_LABELS[view.trumpCard.r] || '') : '';
+      toast(`★ Atout de la manche : ${rk ? rk + ' de ' : ''}${tm.name} ${tm.symbol}`, 2400);
+    }
+  };
   $('hud-code').onclick = () => {
     if (mode === 'solo') toast('Mode Solo hors-ligne');
     else shareOrCopyInvite();
