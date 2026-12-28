@@ -12,7 +12,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c4230'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23ecc258' stroke-width='3'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23fffdf8'%3E%E2%99%A0%3C/text%3E%3C/svg%3E" />
   <title>Whist Ascenseur — Multijoueur en famille</title>
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script>
   <style>
     :root {
       --felt-core: #176b4f;
@@ -79,15 +78,18 @@
     }
 
     /* Accessibility / Large Reading Mode ("Confort visuel" for seniors & tablets/phones) */
-    body.large-ui .seat { min-width: 124px; padding: 8px 11px; }
-    body.large-ui .seat-name { font-size: 14.5px; }
-    body.large-ui .seat-bid { font-size: 13.5px; padding: 3.5px 11px; }
-    body.large-ui .seat-score { font-size: 13.5px; }
-    body.large-ui .banner-status { font-size: 15.5px; padding: 8px 18px; }
-    body.large-ui .hud-chip, body.large-ui .trump-badge { font-size: 14px; padding: 6px 11px; }
-    body.large-ui .my-summary { font-size: 14px; }
-    body.large-ui .bid-btn { min-width: 52px; height: 52px; font-size: 19px; }
-    body.large-ui .hand-card-wrap .card .card-corner { font-size: 20px; }
+    body.large-ui .seat { min-width: 132px; padding: 9px 12px; }
+    body.large-ui .seat-name { font-size: 16px; }
+    body.large-ui .seat-bid { font-size: 15px; padding: 4px 12px; }
+    body.large-ui .seat-score { font-size: 14.5px; }
+    body.large-ui .banner-status { font-size: 16.5px; padding: 8px 20px; }
+    body.large-ui .lead-suit-pill { font-size: 15.5px; padding: 5px 13px; }
+    body.large-ui .hud-chip, body.large-ui .trump-badge { font-size: 15.5px; padding: 6px 12px; }
+    body.large-ui .my-summary { font-size: 15.5px; }
+    body.large-ui .bid-btn { min-width: 56px; height: 56px; font-size: 22px; }
+    body.large-ui .hand-card-wrap .card { width: 96px; height: 140px; }
+    body.large-ui .hand-card-wrap .card .card-corner { font-size: 23.5px; min-width: 21px; }
+    body.large-ui .hand-card-wrap .card .card-pip-sm { width: 16.5px; height: 16.5px; }
     body.large-ui .played-card-slot .who-tag { font-size: 13px; padding: 3px 9px; }
     body.large-ui .kahoot-title { font-size: 15px; }
     body.large-ui .kahoot-text { font-size: 14.5px; }
@@ -3779,113 +3781,161 @@
     /* Non-animated static rank delta (prevents flashing on every trick) */
     .rank-delta.static { animation: none !important; }
 
-    /* Responsive mobile optimizations (< 640px) */
+    /* Responsive mobile optimizations (< 640px) — SIMPLIFIED, HIGH-CONTRAST SMARTPHONE PHILOSOPHY FOR GRANDPARENTS & SMALL SCREENS */
     @media (max-width: 639px) {
-      .topbar {
-        padding: 5px 6px;
-        gap: 4px;
+      /* Ultra-clean 4-element topbar: Round + HUGE Atout + Scores + Menu (secondary controls live inside ☰ Menu!) */
+      #hud-next,
+      #btn-toggle-side,
+      #hud-code,
+      #btn-deck-colors,
+      #btn-sound,
+      #btn-last-trick {
+        display: none !important;
       }
-      .topbar-group { gap: 4px; }
+      .topbar {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .topbar-group { gap: 6px; }
       .hud-chip {
-        padding: 4px 7px;
-        font-size: 11px;
+        padding: 6px 10px;
+        font-size: 13px;
+        font-weight: 900;
       }
       .trump-badge {
-        padding: 4px 7px;
-        font-size: 11px;
+        padding: 6px 12px;
+        font-size: 14.5px;
+        font-weight: 950;
+        border-width: 2px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
       }
       .icon-btn {
-        width: 35px;
-        height: 35px;
-        font-size: 15px;
-        border-radius: 10px;
-      }
-
-      /* Compact casino rail & seats so 5-8 players NEVER overlap the trick arena */
-      .casino-table-rail {
-        width: 95%;
-        height: 84%;
-        padding: 7px;
-        top: 49%;
-      }
-      .felt-inner-ring { inset: 10px; }
-      .seat {
-        min-width: 96px;
-        max-width: 136px;
-        padding: 5px 7px;
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
         border-radius: 12px;
       }
-      .seat-header { max-width: 122px; gap: 4px; }
-      .seat-avatar { width: 22px; height: 22px; font-size: 11px; }
-      .seat-name { font-size: 12px; }
-      .seat-rank-tag { font-size: 9.5px; padding: 1px 4px; }
-      .seat-stats { font-size: 10.5px; gap: 4px; }
-      .seat-bid { padding: 2px 7px; font-size: 11px; }
-      .seat-score { font-size: 11px; }
 
-      /* Trump corner readable on mobile */
-      .trump-corner { left: 7px; bottom: 5px; transform: scale(0.95); transform-origin: left bottom; }
-      .clockwise-hint { font-size: 9.5px; right: 6px; bottom: 3px; }
+      /* Slim 1-line collapsed live bar so the card table & hand get maximum vertical height */
+      .mobile-board-bar {
+        padding: 4px 10px;
+        font-size: 11.5px;
+        min-height: 26px;
+      }
+
+      /* Clean, uncluttered high-contrast opponent seats on phones */
+      .casino-table-rail {
+        width: 97%;
+        height: 88%;
+        padding: 6px;
+        top: 50%;
+      }
+      .felt-inner-ring { inset: 8px; }
+      .felt-watermark { opacity: 0.22; }
+      .seat {
+        min-width: 88px;
+        max-width: 132px;
+        padding: 5px 8px;
+        border-radius: 12px;
+        gap: 3px;
+      }
+      .seat-header { max-width: 118px; gap: 3px; }
+      .seat-avatar { display: none; }
+      .seat-name { font-size: 13px; font-weight: 900; }
+      .seat-rank-tag { display: none; }
+      .seat-stats { font-size: 12px; gap: 5px; }
+      .seat-bid { padding: 2.5px 8px; font-size: 13px; font-weight: 900; }
+      .seat-score { font-size: 11.5px; font-weight: 850; }
+
+      /* Hide redundant bottom-left trump card on phones (HUGE Atout pill is already always visible in topbar!) */
+      .trump-corner { display: none !important; }
+      .clockwise-hint { display: none; }
 
       /* Center trick arena sized generously for mobile viewports */
       .trick-arena {
-        width: min(315px, 82vw);
-        height: min(176px, 27vh);
+        width: min(335px, 88vw);
+        height: min(200px, 32vh);
       }
-      .table-status-bar {
-        padding: 4px 8px 4px;
-        gap: 3px;
-      }
-      .table-status-row { gap: 5px 7px; }
-      .banner-status {
+      .played-card-slot .who-tag {
         font-size: 11.5px;
-        padding: 4px 11px;
-      }
-      .lead-suit-pill {
-        font-size: 11.5px;
-        padding: 3px 9px;
+        font-weight: 900;
+        padding: 2px 7px;
       }
 
-      /* Thumb-friendly bid grid (44px+ Apple HIG hit targets) */
+      /* Clear, bold Turn + Lead Suit bar */
+      .table-status-bar {
+        padding: 5px 8px 4px;
+        gap: 4px;
+      }
+      .table-status-row { gap: 6px 8px; }
+      .banner-status {
+        font-size: 13.5px;
+        font-weight: 900;
+        padding: 5px 13px;
+      }
+      .lead-suit-pill {
+        font-size: 13.5px;
+        font-weight: 900;
+        padding: 4px 11px;
+        border-width: 1.5px;
+      }
+
+      /* Huge thumb-friendly bid buttons (50px+ senior-friendly targets) */
       .action-bar.show {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
-        gap: 6px;
-        padding: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+        gap: 7px;
+        padding: 9px;
       }
-      .action-bar .bid-header,
+      .action-bar .bid-header {
+        grid-column: 1 / -1;
+        font-size: 13.5px;
+      }
       .action-bar .bid-forb-note {
         grid-column: 1 / -1;
+        font-size: 12.5px !important;
       }
       .bid-btn {
         min-width: 0;
         width: 100%;
-        height: 44px;
-        font-size: 16.5px;
+        height: 50px;
+        font-size: 20px;
+        font-weight: 950;
         padding: 0;
       }
 
-      /* Dock ergonomics */
+      /* Simplified bottom dock + MUCH BIGGER, ULTRA-LEGIBLE HAND CARDS! */
       .bottom-dock {
         padding: 6px 8px calc(8px + var(--safe-bottom));
         gap: 6px;
       }
-      .dock-actions .icon-btn { width: 38px; height: 38px; font-size: 16px; }
-      .my-summary { font-size: 12px; gap: 5px; }
-      .hand-scroll {
-        padding: 23px 10px 5px;
-        min-height: 124px;
+      .dock-top { gap: 6px; }
+      .dock-actions { gap: 6px; }
+      .dock-actions .icon-btn { width: 40px; height: 40px; font-size: 17px; }
+      #btn-confirm-play {
+        padding: 8px 14px;
+        font-size: 14px;
+        font-weight: 900;
+        min-height: 40px;
       }
-      .hand-card-wrap .card { width: 68px; height: 100px; padding: 4px 4px; border-radius: 10px; }
-      .hand-card-wrap .card .card-corner { min-width: 15px; font-size: 15.5px; }
-      .hand-card-wrap .card .card-pip-sm { width: 11px; height: 11px; }
-      .hand-card-wrap.selected { transform: translateY(-16px) scale(1.05); }
+      .my-summary { font-size: 13.5px; gap: 6px; }
+      .my-summary .mobile-hide { display: none !important; }
+      .my-summary .seat-bid { font-size: 14px; padding: 3.5px 10px; }
+      .my-summary .tactical-hint { font-size: 12.5px; }
+      .hand-scroll {
+        padding: 22px 10px 6px;
+        min-height: 144px;
+      }
+      .hand-card-wrap .card { width: 84px; height: 124px; padding: 4.5px 5px; border-radius: 12px; }
+      .hand-card-wrap .card .card-corner { min-width: 19px; font-size: 21px; font-weight: 950; line-height: 1; }
+      .hand-card-wrap .card .card-pip-sm { width: 15px; height: 15px; }
+      .hand-card-wrap.selected { transform: translateY(-18px) scale(1.06); }
 
-      /* Kahoot feed sits below topbar + mobile board strip */
+      /* Kahoot feed sits cleanly below topbar + slim strip */
       .kahoot-feed {
-        top: calc(var(--safe-top) + 86px);
+        top: calc(var(--safe-top) + 84px);
         right: 8px;
-        width: min(285px, calc(100vw - 16px));
+        width: min(295px, calc(100vw - 16px));
       }
 
       /* Mobile Bottom-Sheet Modals with Sticky Header & Tabs */
@@ -3952,35 +4002,36 @@
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    /* Smartphones (<= 520px): slimmer side seats + compact trick arena so side seats NEVER touch played cards */
+    /* Narrow smartphones (<= 520px): hide emoji shortcut in dock so confirm button + contract stay huge; crisp seats */
     @media (max-width: 520px) {
+      #btn-react-toggle { display: none !important; }
       .seat {
-        min-width: 76px;
-        max-width: 98px;
-        padding: 4px 5px;
-        border-radius: 10px;
+        min-width: 78px;
+        max-width: 106px;
+        padding: 4px 6px;
+        border-radius: 11px;
       }
-      .seat-header { max-width: 88px; gap: 3px; }
-      .seat-avatar { width: 19px; height: 19px; font-size: 10px; }
-      .seat-name { font-size: 11px; }
-      .seat-stats { font-size: 9.5px; gap: 3px; }
-      .seat-bid { padding: 1.5px 5px; font-size: 10px; }
-      .seat-score { font-size: 10px; }
+      .seat-header { max-width: 96px; gap: 2px; }
+      .seat-name { font-size: 12.5px; }
+      .seat-stats { font-size: 11.5px; gap: 4px; }
+      .seat-bid { padding: 2px 7px; font-size: 12.5px; }
+      .seat-score { font-size: 11px; }
       .trick-arena {
-        width: min(196px, 53vw);
-        height: min(170px, 27vh);
+        width: min(240px, 64vw);
+        height: min(190px, 31vh);
       }
-      .played-card-slot .card.sm { width: 50px; height: 74px; padding: 3px 3px; border-radius: 7px; }
-      .played-card-slot .card.sm .card-corner { font-size: 13px; min-width: 12px; }
-      .played-card-slot .who-tag { font-size: 9.5px; padding: 1px 5px; }
+      .played-card-slot .card.sm { width: 58px; height: 84px; padding: 3.5px 4px; border-radius: 8px; }
+      .played-card-slot .card.sm .card-corner { font-size: 15.5px; min-width: 14px; font-weight: 950; }
+      .played-card-slot .who-tag { font-size: 11px; padding: 1.5px 6px; }
     }
 
-    /* Extra-short phones (iPhone SE / Android compact) */
-    @media (max-height: 690px) and (max-width: 839px) {
-      .hand-scroll { min-height: 98px; padding-top: 14px; }
-      .hand-card-wrap .card { width: 58px; height: 85px; padding: 3px 3.5px; }
-      .hand-card-wrap .card .card-corner { min-width: 12px; font-size: 13.5px; }
-      .bid-btn { height: 38px; font-size: 15px; }
+    /* Extra-short phones (iPhone SE / compact Android <= 690px height) — STILL big & legible! */
+    @media (max-height: 690px) and (max-width: 639px) {
+      .hand-scroll { min-height: 122px; padding-top: 16px; }
+      .hand-card-wrap .card { width: 74px; height: 108px; padding: 3.5px 4px; border-radius: 10px; }
+      .hand-card-wrap .card .card-corner { min-width: 17px; font-size: 19px; }
+      .hand-card-wrap .card .card-pip-sm { width: 13.5px; height: 13.5px; }
+      .bid-btn { height: 44px; font-size: 18px; }
       .bottom-dock { padding: 5px 8px calc(6px + var(--safe-bottom)); gap: 4px; }
     }
 
@@ -4120,12 +4171,13 @@
       margin: 0 2px;
     }
 
-    /* ---------- PC / DESKTOP LUXURY OPTIMIZATIONS (>= 840px & >= 1120px) ---------- */
+    /* ---------- PC / DESKTOP LUXURY OPTIMIZATIONS (>= 840px & >= 1120px) — ENHANCED MAIN-ELEMENT VISIBILITY ---------- */
     @media (min-width: 840px) {
       .kbd-hint { display: block; }
       .topbar { padding: 8px 14px; }
-      .hud-chip, .trump-badge { font-size: 12.5px; padding: 5px 10px; }
-      .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+      .hud-chip { font-size: 13.5px; padding: 5.5px 11px; font-weight: 850; }
+      .trump-badge { font-size: 14.5px; padding: 6px 13px; font-weight: 950; border-width: 2px; }
+      .icon-btn { width: 36px; height: 36px; font-size: 16px; }
       .icon-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(236, 194, 88, 0.45); }
       .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
       .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,0.17); border-color: rgba(236, 194, 88, 0.4); }
@@ -4143,21 +4195,25 @@
 
       /* Wider desktop table felt & unobstructed bottom-right Chat Drawer beside the sidebar */
       .casino-table-rail {
-        width: min(92%, 820px);
-        height: 85%;
+        width: min(92%, 840px);
+        height: 86%;
         padding: 12px;
       }
       .trick-arena {
-        width: min(360px, 55vw);
-        height: min(192px, 31vh);
+        width: min(380px, 56vw);
+        height: min(210px, 34vh);
       }
-      .banner-status { font-size: 14.5px; padding: 7px 18px; }
-      .seat { min-width: 128px; max-width: 172px; padding: 8px 12px; }
-      .seat-name { font-size: 13.5px; }
-      .seat-stats { font-size: 12px; }
-      .seat-bid { font-size: 12.5px; padding: 3px 10px; }
+      .banner-status { font-size: 15.5px; font-weight: 900; padding: 7px 20px; }
+      .lead-suit-pill { font-size: 14.5px; font-weight: 900; padding: 5px 13px; }
+      .seat { min-width: 134px; max-width: 184px; padding: 8px 13px; }
+      .seat-name { font-size: 14.5px; font-weight: 900; }
+      .seat-stats { font-size: 13px; }
+      .seat-bid { font-size: 13.5px; font-weight: 900; padding: 3.5px 11px; }
+      .seat-score { font-size: 13px; font-weight: 850; }
       .bottom-dock { padding: 9px 16px 12px; }
-      .my-summary { font-size: 13.5px; }
+      .my-summary { font-size: 14.5px; }
+      .my-summary .seat-bid { font-size: 14.5px; padding: 4px 12px; }
+      .bid-btn { min-width: 52px; height: 52px; font-size: 20px; }
 
       .chat-drawer {
         left: auto;
@@ -4174,15 +4230,16 @@
       .side-panel { width: 312px; }
       .kahoot-feed { right: 326px; width: 360px; }
       .chat-drawer { right: 326px; width: 410px; }
-      .hand-card-wrap .card { width: 86px; height: 126px; padding: 5px 5.5px; border-radius: 12px; }
-      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 19px; }
-      .hand-card-wrap .card .card-pip-sm { width: 13.5px; height: 13.5px; }
-      .hand-scroll { min-height: 156px; padding-top: 28px; }
-      .played-card-slot .card.sm { width: 70px; height: 102px; padding: 4px 5px; border-radius: 10px; }
-      .played-card-slot .card.sm .card-corner { min-width: 15px; font-size: 16.5px; }
-      .played-card-slot .card.sm .card-pip-sm { width: 11px; height: 11px; }
-      .trump-corner .card.sm { width: 62px; height: 90px; }
-      .trump-corner .lbl { font-size: 10.5px; padding: 2px 8px; }
+      .hand-card-wrap .card { width: 94px; height: 138px; padding: 5.5px 6px; border-radius: 13px; }
+      .hand-card-wrap .card .card-corner { min-width: 21px; font-size: 22px; font-weight: 950; line-height: 1; }
+      .hand-card-wrap .card .card-pip-sm { width: 15.5px; height: 15.5px; }
+      .hand-scroll { min-height: 168px; padding-top: 28px; }
+      .played-card-slot .card.sm { width: 76px; height: 110px; padding: 4.5px 5.5px; border-radius: 11px; }
+      .played-card-slot .card.sm .card-corner { min-width: 17px; font-size: 19px; font-weight: 950; }
+      .played-card-slot .card.sm .card-pip-sm { width: 13px; height: 13px; }
+      .played-card-slot .who-tag { font-size: 12px; font-weight: 900; padding: 2px 8px; }
+      .trump-corner .card.sm { width: 66px; height: 96px; }
+      .trump-corner .lbl { font-size: 11.5px; padding: 2.5px 9px; }
       .who-grid { max-width: 820px; gap: 14px; }
       .panel { max-width: 470px; }
     }
@@ -4341,29 +4398,42 @@
     }
     .menu-seg-btn:active { transform: scale(0.95); }
 
-    /* iPad / Tablet ergonomics (portrait & landscape 700px..1119px) */
-    @media (min-width: 700px) and (max-width: 1119px) {
-      .hand-card-wrap .card { width: 80px; height: 118px; }
-      .hand-card-wrap .card .card-corner { font-size: 18px; }
-      .played-card-slot .card.sm { width: 66px; height: 96px; }
-      .seat { min-width: 122px; padding: 7px 11px; }
-      .bid-btn { min-width: 50px; height: 50px; font-size: 18px; }
+    /* iPad / Tablet ergonomics (portrait & landscape 640px..1119px) — LARGE LEGIBLE CARDS & CONTROLS */
+    @media (min-width: 640px) and (max-width: 1119px) {
+      .hud-chip { font-size: 13.5px; padding: 5.5px 10px; }
+      .trump-badge { font-size: 14.5px; padding: 5.5px 12px; font-weight: 950; border-width: 2px; }
+      .banner-status { font-size: 15px; font-weight: 900; padding: 6px 18px; }
+      .lead-suit-pill { font-size: 14.5px; font-weight: 900; padding: 5px 12px; }
+      .hand-scroll { min-height: 156px; padding-top: 24px; }
+      .hand-card-wrap .card { width: 88px; height: 130px; padding: 5px 5.5px; border-radius: 12px; }
+      .hand-card-wrap .card .card-corner { min-width: 20px; font-size: 21px; font-weight: 950; line-height: 1; }
+      .hand-card-wrap .card .card-pip-sm { width: 15px; height: 15px; }
+      .played-card-slot .card.sm { width: 72px; height: 104px; padding: 4px 5px; }
+      .played-card-slot .card.sm .card-corner { font-size: 18px; font-weight: 950; }
+      .played-card-slot .who-tag { font-size: 12px; font-weight: 900; }
+      .seat { min-width: 128px; padding: 7px 11px; }
+      .seat-name { font-size: 14px; font-weight: 900; }
+      .seat-bid { font-size: 13.5px; font-weight: 900; padding: 3px 10px; }
+      .my-summary { font-size: 14.5px; }
+      .my-summary .seat-bid { font-size: 14.5px; padding: 3.5px 11px; }
+      .bid-btn { min-width: 52px; height: 52px; font-size: 20px; }
     }
 
     /* Short laptops & iPad Landscape (placed AFTER desktop/tablet width rules so height wins cascade!) */
     @media (min-width: 840px) and (max-height: 760px) {
       .topbar { padding: 5px 12px; }
       .table-status-bar { padding: 4px 10px 3px; gap: 2px; }
-      .banner-status { font-size: 13px; padding: 4px 14px; }
-      .bottom-dock { padding: 6px 14px 8px; gap: 4px; }
-      .hand-scroll { min-height: 118px; padding-top: 18px; padding-bottom: 3px; }
-      .hand-card-wrap .card { width: 70px; height: 102px; padding: 4px 4.5px; border-radius: 10px; }
-      .hand-card-wrap .card .card-corner { min-width: 15px; font-size: 16px; }
-      .hand-card-wrap .card .card-pip-sm { width: 11px; height: 11px; }
-      .seat { min-width: 114px; max-width: 156px; padding: 5px 9px; gap: 2px; }
-      .seat-name { font-size: 12.5px; }
-      .seat-bid { font-size: 11.5px; padding: 2px 8px; }
-      .seat-score { font-size: 11.5px; }
+      .banner-status { font-size: 14px; padding: 5px 16px; }
+      .lead-suit-pill { font-size: 13.5px; padding: 4px 11px; }
+      .bottom-dock { padding: 6px 14px 8px; gap: 5px; }
+      .hand-scroll { min-height: 132px; padding-top: 20px; padding-bottom: 4px; }
+      .hand-card-wrap .card { width: 80px; height: 116px; padding: 4.5px 5px; border-radius: 11px; }
+      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 19px; font-weight: 950; }
+      .hand-card-wrap .card .card-pip-sm { width: 13.5px; height: 13.5px; }
+      .seat { min-width: 122px; max-width: 166px; padding: 6px 10px; gap: 2.5px; }
+      .seat-name { font-size: 13.5px; }
+      .seat-bid { font-size: 12.5px; padding: 2.5px 9px; }
+      .seat-score { font-size: 12px; }
     }
 
     /* Landscape smartphones (e.g. 844x390, 932x430, 812x375, 740x360) — wins over ALL width rules! */
@@ -4390,7 +4460,7 @@
     /* ---------- TOAST ---------- */
     .toast {
       position: fixed;
-      bottom: calc(var(--safe-bottom) + 124px);
+      bottom: calc(var(--safe-bottom) + 186px);
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       background: rgba(10, 32, 24, 0.96);
@@ -4514,7 +4584,7 @@
       <div class="row" style="max-width: 440px; width: 100%; justify-content: space-between; padding: 0 4px;">
         <span id="conn-pill" class="status-pill">
           <span id="conn-dot" class="dot warn"></span>
-          <span id="conn-label">Prêt (Multijoueur P2P)</span>
+          <span id="conn-label">Prêt (Multijoueur en ligne)</span>
         </span>
         <div class="row" style="gap:6px;">
           <span id="cloud-pill" class="status-pill" style="cursor:pointer;" title="Configuration Cloud">
@@ -4931,6 +5001,11 @@
       </h2>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button id="menu-share" class="btn btn-primary">📤 Partager le code / lien</button>
+        <div class="grid-2" style="gap:8px;">
+          <button id="menu-side" class="btn btn-secondary btn-sm" style="padding:10px 8px;">📈 Ascenseur</button>
+          <button id="menu-last-trick" class="btn btn-secondary btn-sm" style="padding:10px 8px;">⏮ Dernier pli</button>
+        </div>
+        <button id="menu-sound" class="btn btn-secondary">🔊 Son : Activé</button>
         <button id="menu-4color" class="btn btn-secondary">🎨 Cartes 4 couleurs : Classique</button>
         <button id="menu-onetap" class="btn btn-secondary">⚡ Jeu en 1 clic : Désactivé</button>
         <button id="menu-largeui" class="btn btn-secondary">🔍 Grande lecture (confort visuel) : Normal</button>
@@ -5016,19 +5091,18 @@
     C: { symbol: '♣', name: 'Trèfle', red: false }
   };
   const RANK_LABELS = { 14: 'A', 13: 'R', 12: 'D', 11: 'V', 10: '10', 9: '9', 8: '8', 7: '7', 6: '6', 5: '5', 4: '4', 3: '3', 2: '2' };
-  const PEER_PREFIX = 'whist-asc-fam-';
+  const RELAY_PREFIX = 'whist-asc-fam-v3';
   const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const BOT_NAMES = ['Léo', 'Chloé', 'Lucas', 'Emma', 'Hugo', 'Léa', 'Théo', 'Inès'];
 
-  const ICE_CONFIG = {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun3.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
-    ]
-  };
+  // Zero-dependency WSS Multi-Relay list (100% TLS WebSocket — works on Android 4G/5G CGNAT, WhatsApp WebViews, iOS & PC!)
+  const MQTT_RELAYS = [
+    { key: 'hivemq', url: 'wss://broker.hivemq.com:8884/mqtt' },
+    { key: 'emqx',   url: 'wss://broker.emqx.io:8084/mqtt' },
+    { key: 'mosq',   url: 'wss://test.mosquitto.org:8081/mqtt' }
+  ];
+  const NTFY_BASE = 'https://ntfy.sh';
+  const NTFY_WSS  = 'wss://ntfy.sh';
 
   /* =========================================================
      PERMANENT CLOUD CONFIG (OPTIONAL — PRE-FILL FOR GITHUB PAGES)
@@ -6445,52 +6519,29 @@
       return;
     }
 
-    // Online Host resume: reopen PeerJS on the EXACT same 4-character table code!
+    // Online Host resume: reopen Multi-Relay WSS room on the EXACT same 4-character table code!
     const btn = $('btn-resume-session');
     btn.disabled = true;
     btn.textContent = 'Réouverture de la table…';
     showAlert('home-alert', '');
     try {
-      await waitPeerLib();
       teardownNetwork();
       const code = snap.code;
-      await new Promise((resolve, reject) => {
-        const p = new window.Peer(PEER_PREFIX + code, { config: ICE_CONFIG, debug: 0 });
-        let settled = false;
-        const timeout = setTimeout(() => {
-          if (!settled) { settled = true; try { p.destroy(); } catch (_) {} reject(new Error('Impossible de rouvrir le code ' + code + ' (délai dépassé).')); }
-        }, 12000);
-
-        p.on('open', () => {
-          if (settled) return;
-          settled = true; clearTimeout(timeout);
-          peer = p;
-          roomCode = code;
-          mode = 'host';
-          // Mark remote human guests as disconnected until their devices reconnect cleanly
-          restored.players.forEach(pl => {
-            if (!pl.isBot && pl.id !== myId) pl.connected = false;
-          });
-          state = restored;
-          attachHostListeners();
-          setConnStatus(`En ligne • Table ${code}`, 'ok');
-          requestWakeLock();
-          resolve();
-        });
-        p.on('error', err => {
-          if (settled) return;
-          settled = true; clearTimeout(timeout);
-          try { p.destroy(); } catch (_) {}
-          reject(new Error(err && err.type === 'unavailable-id'
-            ? `La table ${code} est encore verrouillée quelques secondes. Réessaie dans 5s.`
-            : (err.message || 'Erreur réseau lors de la reprise.')));
-        });
+      await openHostRelayRoom(code);
+      roomCode = code;
+      mode = 'host';
+      restored.players.forEach(pl => {
+        if (!pl.isBot && pl.id !== myId) pl.connected = false;
       });
-
+      state = restored;
+      startHostHeartbeat();
+      setConnStatus(`En ligne • Table ${code}`, 'ok');
+      requestWakeLock();
       showScreen('game');
       broadcastState();
       toast(`🔄 Table ${code} rouverte ! Les autres joueurs peuvent se reconnecter.`, 4000);
     } catch (e) {
+      teardownNetwork();
       showAlert('home-alert', e.message || String(e));
     } finally {
       btn.disabled = false;
@@ -9215,8 +9266,386 @@
   }
 
   /* =========================================================
-     PEERJS MULTIPLAYER NETWORKING
+     ZERO-DEPENDENCY WSS MULTI-RELAY NETWORKING (100% ANDROID / iOS / 4G / PC COMPATIBLE!)
+     - Uses native browser WebSocket + fetch ONLY (zero PeerJS CDN, zero WebRTC/NAT/TURN failures!)
+     - Redundant MQTT-over-WSS relays (HiveMQ + EMQX + Mosquitto) + Port-443 ntfy.sh auto-chunked fallback!
+     - Automatic message deduplication (_mid) + instant mobile resume on screen unlock / app switch!
      ========================================================= */
+  const _relayEnc = new TextEncoder();
+  const _relayDec = new TextDecoder();
+
+  function mqttEncVarInt(len) {
+    const out = [];
+    do {
+      let b = len % 128;
+      len = Math.floor(len / 128);
+      if (len > 0) b |= 128;
+      out.push(b);
+    } while (len > 0);
+    return out;
+  }
+  function mqttEncStr(s) {
+    const b = _relayEnc.encode(s);
+    const out = new Uint8Array(2 + b.length);
+    out[0] = (b.length >> 8) & 255;
+    out[1] = b.length & 255;
+    out.set(b, 2);
+    return out;
+  }
+  function mqttPktConnect(clientId) {
+    const proto = mqttEncStr('MQTT');
+    const cid = mqttEncStr(clientId);
+    const rem = proto.length + 4 + cid.length;
+    const vl = mqttEncVarInt(rem);
+    const buf = new Uint8Array(1 + vl.length + rem);
+    let o = 0;
+    buf[o++] = 0x10;
+    for (let i = 0; i < vl.length; i++) buf[o++] = vl[i];
+    buf.set(proto, o); o += proto.length;
+    buf[o++] = 4; buf[o++] = 2; buf[o++] = 0; buf[o++] = 35; // MQTT 3.1.1, cleanSession=1, keepAlive=35s
+    buf.set(cid, o);
+    return buf;
+  }
+  function mqttPktSubscribe(pktId, topic) {
+    const t = mqttEncStr(topic);
+    const rem = 2 + t.length + 1;
+    const vl = mqttEncVarInt(rem);
+    const buf = new Uint8Array(1 + vl.length + rem);
+    let o = 0;
+    buf[o++] = 0x82;
+    for (let i = 0; i < vl.length; i++) buf[o++] = vl[i];
+    buf[o++] = (pktId >> 8) & 255;
+    buf[o++] = pktId & 255;
+    buf.set(t, o); o += t.length;
+    buf[o] = 0; // QoS 0
+    return buf;
+  }
+  function mqttPktPublish(topic, payloadStr) {
+    const t = mqttEncStr(topic);
+    const p = _relayEnc.encode(payloadStr);
+    const rem = t.length + p.length;
+    const vl = mqttEncVarInt(rem);
+    const buf = new Uint8Array(1 + vl.length + rem);
+    let o = 0;
+    buf[o++] = 0x30;
+    for (let i = 0; i < vl.length; i++) buf[o++] = vl[i];
+    buf.set(t, o); o += t.length;
+    buf.set(p, o);
+    return buf;
+  }
+  const MQTT_PINGREQ = new Uint8Array([0xC0, 0x00]);
+
+  function mqttParseFrames(buf, onConnack, onPublish) {
+    let off = 0;
+    while (off + 2 <= buf.length) {
+      const hdr = buf[off];
+      const type = hdr >> 4;
+      let mult = 1, rem = 0, i = off + 1, done = false;
+      while (i < buf.length) {
+        const b = buf[i++];
+        rem += (b & 127) * mult;
+        if ((b & 128) === 0) { done = true; break; }
+        mult *= 128;
+      }
+      if (!done || i + rem > buf.length) break;
+      const body = buf.subarray(i, i + rem);
+      if (type === 2 && body.length >= 2) {
+        onConnack(body[1]);
+      } else if (type === 3 && body.length >= 2) {
+        const tlen = (body[0] << 8) | body[1];
+        const qos = (hdr >> 1) & 3;
+        const pStart = 2 + tlen + (qos > 0 ? 2 : 0);
+        if (pStart <= body.length) {
+          const topic = _relayDec.decode(body.subarray(2, 2 + tlen));
+          const payload = _relayDec.decode(body.subarray(pStart));
+          onPublish(topic, payload);
+        }
+      }
+      off = i + rem;
+    }
+    return off === 0 ? buf : buf.slice(off);
+  }
+
+  function makeRelayMid() {
+    return Date.now().toString(36).slice(-4) + cryptoRandomInt(1679615).toString(36).padStart(4, '0');
+  }
+
+  // Unified Multi-Relay Hub: manages HiveMQ + EMQX + Mosquitto WSS connections + Port-443 ntfy.sh fallback!
+  function createRelayHub(code, role, subTopic, ntfySubTopic, onMessage) {
+    let closed = false;
+    let pktSeq = 1;
+    const sockets = new Map(); // key -> { ws, ready, pingIv, reconTimer, rxBuf, attempts }
+    const seenMids = new Set();
+    const seenOrder = [];
+    const chunkBuf = new Map(); // chunkId -> { parts[], got, total, ts }
+    let ntfyWs = null;
+    let ntfyReconTimer = null;
+    let ntfyReady = false;
+    let firstReadyCbs = [];
+
+    const markSeen = mid => {
+      if (!mid) return false;
+      if (seenMids.has(mid)) return true;
+      seenMids.add(mid);
+      seenOrder.push(mid);
+      if (seenOrder.length > 350) seenMids.delete(seenOrder.shift());
+      return false;
+    };
+
+    const deliverJson = (rawStr, relayKey) => {
+      let obj;
+      try { obj = JSON.parse(rawStr); } catch (_) { return; }
+      if (!obj || typeof obj !== 'object') return;
+      // Reassemble port-443 ntfy chunks transparently if needed
+      if (obj._ck && Number.isInteger(obj._i) && Number.isInteger(obj._n)) {
+        let entry = chunkBuf.get(obj._ck);
+        if (!entry) {
+          entry = { parts: new Array(obj._n).fill(null), got: 0, total: obj._n, ts: Date.now() };
+          chunkBuf.set(obj._ck, entry);
+        }
+        if (entry.parts[obj._i] === null) {
+          entry.parts[obj._i] = String(obj._d || '');
+          entry.got += 1;
+        }
+        if (entry.got < entry.total) return;
+        chunkBuf.delete(obj._ck);
+        try {
+          let joined = entry.parts.join('');
+          if (obj._b64) {
+            const bin = atob(joined);
+            const bytes = new Uint8Array(bin.length);
+            for (let bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+            joined = _relayDec.decode(bytes);
+          }
+          obj = JSON.parse(joined);
+        } catch (_) { return; }
+      }
+      if (obj._mid && markSeen(obj._mid)) return;
+      onMessage(obj, relayKey);
+    };
+
+    const notifyReady = key => {
+      const cbs = firstReadyCbs.slice();
+      firstReadyCbs = [];
+      cbs.forEach(fn => { try { fn(key); } catch (_) {} });
+    };
+
+    const openMqtt = broker => {
+      if (closed) return;
+      const entry = sockets.get(broker.key) || { ws: null, ready: false, pingIv: null, reconTimer: null, rxBuf: new Uint8Array(0), attempts: 0 };
+      sockets.set(broker.key, entry);
+      clearTimeout(entry.reconTimer);
+      clearInterval(entry.pingIv);
+      if (entry.ws) { try { entry.ws.onclose = null; entry.ws.close(); } catch (_) {} }
+      entry.ready = false;
+      entry.rxBuf = new Uint8Array(0);
+
+      let ws;
+      try {
+        ws = new WebSocket(broker.url, ['mqtt']);
+        ws.binaryType = 'arraybuffer';
+      } catch (_) {
+        scheduleMqttRecon(broker);
+        return;
+      }
+      entry.ws = ws;
+
+      ws.onopen = () => {
+        if (closed || entry.ws !== ws) return;
+        const cid = `wh_${role}_${code}_${cryptoRandomInt(999999).toString(36)}`;
+        try { ws.send(mqttPktConnect(cid)); } catch (_) {}
+      };
+      ws.onmessage = ev => {
+        if (closed || entry.ws !== ws) return;
+        const chunk = new Uint8Array(ev.data);
+        const merged = new Uint8Array(entry.rxBuf.length + chunk.length);
+        merged.set(entry.rxBuf);
+        merged.set(chunk, entry.rxBuf.length);
+        entry.rxBuf = mqttParseFrames(
+          merged,
+          rc => {
+            if (rc === 0) {
+              entry.ready = true;
+              entry.attempts = 0;
+              try { ws.send(mqttPktSubscribe(pktSeq++, subTopic)); } catch (_) {}
+              clearInterval(entry.pingIv);
+              entry.pingIv = setInterval(() => {
+                if (!closed && entry.ready && ws.readyState === 1) {
+                  try { ws.send(MQTT_PINGREQ); } catch (_) {}
+                }
+              }, 20000);
+              notifyReady(broker.key);
+            } else {
+              try { ws.close(); } catch (_) {}
+            }
+          },
+          (_tp, payloadStr) => deliverJson(payloadStr, broker.key)
+        );
+      };
+      ws.onerror = () => { /* handled cleanly on close */ };
+      ws.onclose = () => {
+        clearInterval(entry.pingIv);
+        entry.ready = false;
+        if (!closed && entry.ws === ws) scheduleMqttRecon(broker);
+      };
+    };
+
+    const scheduleMqttRecon = broker => {
+      if (closed) return;
+      const entry = sockets.get(broker.key);
+      if (!entry) return;
+      entry.attempts = Math.min(6, (entry.attempts || 0) + 1);
+      const delay = Math.min(12000, 1200 * Math.pow(1.6, entry.attempts - 1));
+      clearTimeout(entry.reconTimer);
+      entry.reconTimer = setTimeout(() => { if (!closed) openMqtt(broker); }, delay);
+    };
+
+    // Port-443 HTTPS/WSS emergency relay (ntfy.sh) — works even behind strictest firewalls blocking 8884/8084!
+    const openNtfy = () => {
+      if (closed || !ntfySubTopic) return;
+      if (ntfyWs && (ntfyWs.readyState === 0 || ntfyWs.readyState === 1)) return;
+      clearTimeout(ntfyReconTimer);
+      try {
+        const ws = new WebSocket(`${NTFY_WSS}/${ntfySubTopic}/ws`);
+        ntfyWs = ws;
+        ws.onopen = () => {
+          if (closed || ntfyWs !== ws) return;
+          ntfyReady = true;
+          notifyReady('ntfy');
+        };
+        ws.onmessage = ev => {
+          if (closed || ntfyWs !== ws) return;
+          try {
+            const d = JSON.parse(ev.data);
+            if (d && d.event === 'message' && typeof d.message === 'string') {
+              deliverJson(d.message, 'ntfy');
+            }
+          } catch (_) {}
+        };
+        ws.onerror = () => {};
+        ws.onclose = () => {
+          ntfyReady = false;
+          if (!closed && ntfyWs === ws) {
+            ntfyReconTimer = setTimeout(() => { if (!closed) openNtfy(); }, 3500);
+          }
+        };
+      } catch (_) {}
+    };
+
+    const postNtfy = async (topicName, jsonStr) => {
+      if (closed || !topicName) return;
+      // Split by UTF-8 safe byte budget (< 3200 bytes/msg so ntfy.sh never converts to attachment!)
+      const rawBytes = _relayEnc.encode(jsonStr);
+      if (rawBytes.length <= 3200) {
+        fetch(`${NTFY_BASE}/${topicName}`, { method: 'POST', body: jsonStr }).catch(() => {});
+        return;
+      }
+      const b64 = (() => {
+        let bin = '';
+        for (let i = 0; i < rawBytes.length; i++) bin += String.fromCharCode(rawBytes[i]);
+        return btoa(bin);
+      })();
+      const CHUNK = 2800;
+      const ck = makeRelayMid();
+      const total = Math.ceil(b64.length / CHUNK);
+      for (let i = 0; i < total; i++) {
+        if (closed) return;
+        const part = JSON.stringify({ _ck: ck, _b64: 1, _i: i, _n: total, _d: b64.slice(i * CHUNK, (i + 1) * CHUNK) });
+        try { await fetch(`${NTFY_BASE}/${topicName}`, { method: 'POST', body: part }); } catch (_) {}
+        if (i + 1 < total) await new Promise(r => setTimeout(r, 90));
+      }
+    };
+
+    // Connect all 3 fast MQTT WSS relays immediately!
+    MQTT_RELAYS.forEach(openMqtt);
+    // Host also opens passive receive-only port-443 ntfy listener (0 POSTs unless a guest needs port 443!)
+    if (role === 'host') openNtfy();
+
+    return {
+      code,
+      role,
+      enablePort443Fallback: () => openNtfy(),
+      hasOpenRelay: () => {
+        for (const e of sockets.values()) if (e.ready && e.ws && e.ws.readyState === 1) return true;
+        return ntfyReady;
+      },
+      waitFirstOpen: (timeoutMs = 10000) => new Promise((resolve, reject) => {
+        for (const [k, e] of sockets.entries()) {
+          if (e.ready && e.ws && e.ws.readyState === 1) return resolve(k);
+        }
+        if (ntfyReady) return resolve('ntfy');
+        let done = false;
+        const tm = setTimeout(() => {
+          if (!done) { done = true; reject(new Error('Impossible de joindre le serveur multijoueur. Vérifie ta connexion Internet.')); }
+        }, timeoutMs);
+        firstReadyCbs.push(k => { if (!done) { done = true; clearTimeout(tm); resolve(k); } });
+      }),
+      wakeAll: () => {
+        if (closed) return;
+        MQTT_RELAYS.forEach(b => {
+          const e = sockets.get(b.key);
+          if (!e || !e.ready || !e.ws || e.ws.readyState !== 1) openMqtt(b);
+        });
+        if ((role === 'host' || ntfyWs) && !ntfyReady) openNtfy();
+      },
+      send: (mqttTopic, ntfyTopic, payloadObj, preferredKey = null, redundant = false) => {
+        if (closed) return false;
+        const msg = Object.assign({ _mid: makeRelayMid() }, payloadObj);
+        const raw = JSON.stringify(msg);
+        if (preferredKey === 'ntfy') {
+          postNtfy(ntfyTopic, raw);
+          return true;
+        }
+        const openKeys = [];
+        for (const [k, e] of sockets.entries()) {
+          if (e.ready && e.ws && e.ws.readyState === 1) openKeys.push(k);
+        }
+        if (openKeys.length > 0) {
+          const pkt = mqttPktPublish(mqttTopic, raw);
+          const targets = [];
+          if (preferredKey && openKeys.includes(preferredKey)) targets.push(preferredKey);
+          for (let i = 0; i < openKeys.length; i++) {
+            if (!targets.includes(openKeys[i])) {
+              targets.push(openKeys[i]);
+              if (!redundant && targets.length >= 1) break;
+              if (redundant && targets.length >= 2) break;
+            }
+          }
+          targets.forEach(k => {
+            const e = sockets.get(k);
+            if (e && e.ws && e.ws.readyState === 1) { try { e.ws.send(pkt); } catch (_) {} }
+          });
+          return true;
+        }
+        // Fallback to port-443 ntfy if no MQTT socket is currently open
+        if (ntfyTopic) {
+          openNtfy();
+          postNtfy(ntfyTopic, raw);
+          return true;
+        }
+        return false;
+      },
+      destroy: () => {
+        closed = true;
+        firstReadyCbs = [];
+        sockets.forEach(e => {
+          clearTimeout(e.reconTimer);
+          clearInterval(e.pingIv);
+          if (e.ws) { try { e.ws.onclose = null; e.ws.close(); } catch (_) {} }
+        });
+        sockets.clear();
+        clearTimeout(ntfyReconTimer);
+        if (ntfyWs) { try { ntfyWs.onclose = null; ntfyWs.close(); } catch (_) {} ntfyWs = null; }
+        ntfyReady = false;
+      }
+    };
+  }
+
+  function topicC2H(code) { return `${RELAY_PREFIX}/${code}/c2h`; }
+  function topicH2C(code, pid) { return `${RELAY_PREFIX}/${code}/h2c/${pid}`; }
+  function ntfyC2H(code) { return `whist_fam_v3_${code}_c2h`; }
+  function ntfyH2C(code, pid) { return `whist_fam_v3_${code}_${String(pid).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 28)}`; }
+
   function teardownNetwork() {
     clearInterval(heartbeatTimer);
     clearTimeout(botTimer);
@@ -9240,16 +9669,159 @@
     resetRenderCaches();
   }
 
-  function waitPeerLib() {
-    return new Promise((resolve, reject) => {
-      if (typeof window.Peer !== 'undefined') return resolve();
-      let tries = 0;
-      const iv = setInterval(() => {
-        tries++;
-        if (typeof window.Peer !== 'undefined') { clearInterval(iv); resolve(); }
-        else if (tries > 66) { clearInterval(iv); reject(new Error('Bibliothèque multijoueur inaccessible (vérifie ta connexion Internet).')); }
-      }, 150);
-    });
+  function makeVirtualGuestConn(code, pid, relayKey) {
+    return {
+      open: true,
+      pid,
+      relayKey: relayKey || null,
+      lastSeen: Date.now(),
+      send(msgObj) {
+        if (!this.open || !peer) return;
+        const important = msgObj && (msgObj.type === 'state' || msgObj.type === 'kicked' || msgObj.type === 'error');
+        peer.send(topicH2C(code, pid), ntfyH2C(code, pid), msgObj, this.relayKey, important);
+      },
+      close() { this.open = false; }
+    };
+  }
+
+  function handleHostIncoming(code, msg, relayKey) {
+    if (mode !== 'host' || !state || !msg || typeof msg !== 'object') return;
+    const pid = String(msg.id || msg._from || '').slice(0, 40);
+    if (!pid) return;
+
+    const existingConn = guestConns.get(pid) || spectatorConns.get(pid);
+    if (existingConn) {
+      existingConn.lastSeen = Date.now();
+      if (relayKey) existingConn.relayKey = relayKey;
+    }
+
+    if (msg.type === 'ping') {
+      const c = existingConn || makeVirtualGuestConn(code, pid, relayKey);
+      c.send({ type: 'pong' });
+      const pl = state.players.find(x => x.id === pid);
+      if (pl && !pl.isBot && !pl.connected) {
+        pl.connected = true;
+        guestConns.set(pid, c);
+        broadcastState();
+      }
+      return;
+    }
+
+    if (msg.type === 'sync') {
+      const c = existingConn || makeVirtualGuestConn(code, pid, relayKey);
+      const pl = state.players.find(x => x.id === pid);
+      if (pl && !pl.isBot) {
+        pl.connected = true;
+        guestConns.set(pid, c);
+        c.send({ type: 'state', view: sanitizeViewFor(pid) });
+        broadcastState();
+        return;
+      }
+      const sp = (state.spectators || []).find(x => x.id === pid);
+      if (sp) {
+        sp.connected = true;
+        spectatorConns.set(pid, c);
+        c.send({ type: 'state', view: sanitizeViewFor(pid) });
+        return;
+      }
+      // Fall through to join if player wasn't in table yet
+    }
+
+    if (msg.type === 'join' || msg.type === 'sync') {
+      const pname = String(msg.name || 'Joueur').trim().slice(0, 16) || 'Joueur';
+      const avEmoji = String(msg.avatarEmoji || '').slice(0, 4);
+      const avColor = Number.isInteger(msg.avatarColor) ? msg.avatarColor : null;
+      const vConn = makeVirtualGuestConn(code, pid, relayKey);
+
+      if (pid === myId) {
+        safeRejectConn(vConn, { type: 'error', message: `Le profil « ${getMyName()} » est déjà utilisé par l’hôte ! Choisis ton propre profil.` });
+        return;
+      }
+      const existing = state.players.find(pl => pl.id === pid);
+      if (existing) {
+        const wasOffline = !existing.connected;
+        const wasBot = !!existing.isBot;
+        existing.isBot = false;
+        existing.connected = true;
+        existing.name = pname;
+        existing.avatarEmoji = avEmoji || existing.avatarEmoji;
+        if (avColor !== null) existing.avatarColor = avColor;
+        guestConns.set(pid, vConn);
+        if (wasBot) toast(`${existing.name} a repris sa place au Bot IA !`);
+        else if (wasOffline) toast(`${existing.name} est revenu !`);
+        vConn.send({ type: 'state', view: sanitizeViewFor(pid) });
+        broadcastState();
+        return;
+      }
+      if (state.phase !== 'lobby' || state.players.length >= 8) {
+        if (!Array.isArray(state.spectators)) state.spectators = [];
+        let spec = state.spectators.find(s => s.id === pid);
+        if (!spec) {
+          spec = { id: pid, name: pname, avatarEmoji: avEmoji || '👀', avatarColor: avColor ?? 0, connected: true };
+          state.spectators.push(spec);
+          toast(`👀 ${pname} regarde la partie en direct !`);
+        } else {
+          spec.name = pname;
+          spec.avatarEmoji = avEmoji || spec.avatarEmoji;
+          if (avColor !== null) spec.avatarColor = avColor;
+          spec.connected = true;
+        }
+        spectatorConns.set(pid, vConn);
+        vConn.send({ type: 'state', view: sanitizeViewFor(pid) });
+        broadcastState();
+        return;
+      }
+      state.players.push(makePlayerObj(pid, pname, false, false, avEmoji, avColor));
+      guestConns.set(pid, vConn);
+      toast(`${pname} a rejoint la table !`);
+      vConn.send({ type: 'state', view: sanitizeViewFor(pid) });
+      broadcastState();
+      return;
+    }
+
+    if (msg.type === 'action') {
+      const a = msg.action;
+      const pl = msg.payload || {};
+      if (a === 'draw') hostPickDrawCard(pid, pl.poolIdx);
+      else if (a === 'bid') hostPlaceBid(pid, pl.value);
+      else if (a === 'play') hostPlayCard(pid, pl.cardId);
+      else if (a === 'react') hostReact(pid, pl.emoji);
+      else if (a === 'nudge') hostNudge(pid);
+      else if (a === 'chat') hostSendChat(pid, pl.text);
+      else if (a === 'joinAsPlayer') hostPromoteSpectator(pid);
+    }
+  }
+
+  function startHostHeartbeat() {
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(() => {
+      if (mode !== 'host' || !state) return;
+      const now = Date.now();
+      let changed = false;
+      guestConns.forEach((c, pid) => {
+        if (now - (c.lastSeen || 0) > 36000) {
+          const pl = state.players.find(x => x.id === pid);
+          if (pl && !pl.isBot && pl.connected) {
+            pl.connected = false;
+            changed = true;
+          }
+        }
+      });
+      spectatorConns.forEach((c, pid) => {
+        if (now - (c.lastSeen || 0) > 36000) {
+          const sp = (state.spectators || []).find(x => x.id === pid);
+          if (sp && sp.connected) { sp.connected = false; changed = true; }
+        }
+      });
+      if (changed) broadcastState();
+    }, 10000);
+  }
+
+  async function openHostRelayRoom(code) {
+    const hub = createRelayHub(code, 'host', topicC2H(code), ntfyC2H(code), (msg, rk) => handleHostIncoming(code, msg, rk));
+    peer = hub;
+    await hub.waitFirstOpen(10000);
+    return hub;
   }
 
   async function hostCreateRoom() {
@@ -9260,185 +9832,30 @@
     $('btn-create-room').textContent = 'Création de la table…';
 
     try {
-      await waitPeerLib();
       teardownNetwork();
-      let attempts = 0;
-      const tryCreate = () => new Promise((resolve, reject) => {
-        const code = genCode();
-        const p = new window.Peer(PEER_PREFIX + code, { config: ICE_CONFIG, debug: 0 });
-        let settled = false;
-        const timeout = setTimeout(() => {
-          if (!settled) { settled = true; try { p.destroy(); } catch (_) {} reject(new Error('Délai dépassé sur le serveur PeerJS.')); }
-        }, 12000);
-
-        p.on('open', () => {
-          if (settled) return;
-          settled = true; clearTimeout(timeout);
-          peer = p;
-          roomCode = code;
-          mode = 'host';
-          state = createInitialState(code, name);
-          attachHostListeners();
-          setConnStatus(`En ligne • Table ${code}`, 'ok');
-          requestWakeLock();
-          resolve();
-        });
-
-        p.on('error', err => {
-          if (settled) return;
-          if (err && err.type === 'unavailable-id' && attempts < 4) {
-            attempts++;
-            settled = true; clearTimeout(timeout);
-            try { p.destroy(); } catch (_) {}
-            tryCreate().then(resolve).catch(reject);
-            return;
-          }
-          settled = true; clearTimeout(timeout);
-          try { p.destroy(); } catch (_) {}
-          reject(new Error(err.message || 'Impossible de contacter le serveur multijoueur.'));
-        });
-      });
-
-      await tryCreate();
+      const code = genCode();
+      await openHostRelayRoom(code);
+      roomCode = code;
+      mode = 'host';
+      state = createInitialState(code, name);
+      startHostHeartbeat();
+      setConnStatus(`En ligne • Table ${code}`, 'ok');
+      requestWakeLock();
       showScreen('lobby');
       broadcastState();
       if (!isPublicShareableUrl()) {
-        showAlert('lobby-alert', 'Astuce : publie d’abord ce fichier en ligne (Tiiny.host, Netlify ou GitHub Pages) pour partager un lien cliquable.');
+        showAlert('lobby-alert', 'Astuce : ouvre le lien GitHub Pages en ligne pour inviter facilement tes proches.');
       } else {
         showAlert('lobby-alert', '');
       }
     } catch (e) {
+      teardownNetwork();
       showAlert('home-alert', 'Erreur : ' + (e.message || e));
       setConnStatus('Hors-ligne', 'err');
     } finally {
       $('btn-create-room').disabled = false;
       $('btn-create-room').textContent = '🎲 Créer une table en ligne';
     }
-  }
-
-  function attachHostListeners() {
-    peer.on('connection', conn => {
-      let playerId = null;
-
-      conn.on('data', msg => {
-        if (!msg || typeof msg !== 'object') return;
-        if (msg.type === 'ping') {
-          try { conn.send({ type: 'pong' }); } catch (_) {}
-          return;
-        }
-        if (msg.type === 'join') {
-          const pid = String(msg.id || '').slice(0, 40);
-          const pname = String(msg.name || 'Joueur').trim().slice(0, 16) || 'Joueur';
-          if (!pid) return;
-          playerId = pid;
-
-          const avEmoji = String(msg.avatarEmoji || '').slice(0, 4);
-          const avColor = Number.isInteger(msg.avatarColor) ? msg.avatarColor : null;
-          if (pid === myId) {
-            safeRejectConn(conn, { type: 'error', message: `Le profil « ${getMyName()} » est déjà utilisé par l’hôte ! Choisis ton propre profil.` });
-            return;
-          }
-          const existing = state.players.find(pl => pl.id === pid);
-          if (existing) {
-            const prevConn = guestConns.get(pid);
-            if (!existing.isBot && existing.connected && prevConn && prevConn.open && prevConn !== conn) {
-              safeRejectConn(conn, { type: 'error', message: `Le profil « ${existing.name} » est déjà connecté à cette table !` });
-              return;
-            }
-            if (prevConn && prevConn !== conn) { try { prevConn.close(); } catch (_) {} }
-            const wasBot = !!existing.isBot;
-            existing.isBot = false;
-            existing.connected = true;
-            existing.name = pname;
-            existing.avatarEmoji = avEmoji || existing.avatarEmoji;
-            if (avColor !== null) existing.avatarColor = avColor;
-            guestConns.set(pid, conn);
-            toast(wasBot ? `${existing.name} a repris sa place au Bot IA !` : `${existing.name} est revenu !`);
-            broadcastState();
-            return;
-          }
-          if (state.phase !== 'lobby' || state.players.length >= 8) {
-            // Welcome latecomers or extra friends as Live Spectators instead of rejecting them!
-            if (!Array.isArray(state.spectators)) state.spectators = [];
-            const prevSpecConn = spectatorConns.get(pid);
-            if (prevSpecConn && prevSpecConn !== conn) { try { prevSpecConn.close(); } catch (_) {} }
-            let spec = state.spectators.find(s => s.id === pid);
-            if (!spec) {
-              spec = { id: pid, name: pname, avatarEmoji: avEmoji || '👀', avatarColor: avColor ?? 0, connected: true };
-              state.spectators.push(spec);
-            } else {
-              spec.name = pname;
-              spec.avatarEmoji = avEmoji || spec.avatarEmoji;
-              if (avColor !== null) spec.avatarColor = avColor;
-              spec.connected = true;
-            }
-            spectatorConns.set(pid, conn);
-            toast(`👀 ${pname} regarde la partie en direct !`);
-            broadcastState();
-            return;
-          }
-          state.players.push(makePlayerObj(pid, pname, false, false, avEmoji, avColor));
-          guestConns.set(pid, conn);
-          toast(`${pname} a rejoint la table !`);
-          broadcastState();
-          return;
-        }
-
-        if (msg.type === 'action' && playerId) {
-          const a = msg.action;
-          const pl = msg.payload || {};
-          if (a === 'draw') hostPickDrawCard(playerId, pl.poolIdx);
-          else if (a === 'bid') hostPlaceBid(playerId, pl.value);
-          else if (a === 'play') hostPlayCard(playerId, pl.cardId);
-          else if (a === 'react') hostReact(playerId, pl.emoji);
-          else if (a === 'nudge') hostNudge(playerId);
-          else if (a === 'chat') hostSendChat(playerId, pl.text);
-          else if (a === 'joinAsPlayer') hostPromoteSpectator(playerId);
-        }
-      });
-
-      const handleClose = () => {
-        if (!playerId || !state) return;
-        if (guestConns.get(playerId) === conn) {
-          guestConns.delete(playerId);
-          const pl = state.players.find(x => x.id === playerId);
-          if (pl && !pl.isBot) { pl.connected = false; broadcastState(); }
-        } else if (spectatorConns.get(playerId) === conn) {
-          spectatorConns.delete(playerId);
-          const sp = (state.spectators || []).find(x => x.id === playerId);
-          if (sp) { sp.connected = false; broadcastState(); }
-        }
-      };
-      conn.on('close', handleClose);
-      conn.on('error', handleClose);
-    });
-
-    peer.on('disconnected', () => {
-      setConnStatus('Reconnexion…', 'warn');
-      try { peer.reconnect(); } catch (_) {}
-    });
-
-    heartbeatTimer = setInterval(() => {
-      if (mode !== 'host' || !state) return;
-      guestConns.forEach((c, pid) => {
-        if (!c.open) {
-          guestConns.delete(pid);
-          const pl = state.players.find(x => x.id === pid);
-          if (pl && !pl.isBot) { pl.connected = false; broadcastState(); }
-        } else {
-          try { c.send({ type: 'ping' }); } catch (_) {}
-        }
-      });
-      spectatorConns.forEach((c, pid) => {
-        if (!c.open) {
-          spectatorConns.delete(pid);
-          const sp = (state.spectators || []).find(x => x.id === pid);
-          if (sp) { sp.connected = false; broadcastState(); }
-        } else {
-          try { c.send({ type: 'ping' }); } catch (_) {}
-        }
-      });
-    }, 8000);
   }
 
   let isGuestConnecting = false;
@@ -9479,77 +9896,126 @@
     }
 
     try {
-      await waitPeerLib();
       if (!isReconnect) {
         teardownNetwork();
       } else {
         clearTimeout(reconnectTimer);
+        clearInterval(heartbeatTimer);
         if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
         if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
       }
 
+      const prof = getActiveProfile();
+      const joinPayload = {
+        type: isReconnect ? 'sync' : 'join',
+        id: myId,
+        _from: myId,
+        name,
+        avatarEmoji: prof ? prof.avatarEmoji : '',
+        avatarColor: prof ? prof.avatarColor : 0
+      };
+
       await new Promise((resolve, reject) => {
-        const p = new window.Peer({ config: ICE_CONFIG, debug: 0 });
         let settled = false;
-        const timeout = setTimeout(() => {
-          if (!settled) { settled = true; try { p.destroy(); } catch (_) {} reject(new Error('Table introuvable ou délai dépassé.')); }
-        }, 12000);
+        let activeRelayKey = null;
+        let retryIv = null;
+        let fallbackTm = null;
+        let lastHostPongAt = Date.now();
 
-        p.on('open', () => {
-          peer = p;
-          roomCode = code;
-          mode = 'guest';
-          const conn = p.connect(PEER_PREFIX + code, { reliable: true });
-          hostConn = conn;
+        const cleanupTimers = () => {
+          clearTimeout(timeout);
+          clearInterval(retryIv);
+          clearTimeout(fallbackTm);
+        };
 
-          conn.on('open', () => {
-            const prof = getActiveProfile();
-            conn.send({ type: 'join', id: myId, name, avatarEmoji: prof ? prof.avatarEmoji : '', avatarColor: prof ? prof.avatarColor : 0 });
-          });
-
-          conn.on('data', msg => {
-            if (!msg || typeof msg !== 'object') return;
-            if (msg.type === 'ping') { try { conn.send({ type: 'pong' }); } catch (_) {} return; }
-            if (msg.type === 'error') {
-              if (!settled) { settled = true; clearTimeout(timeout); reject(new Error(msg.message)); }
-              else toast(msg.message, 3500);
-              return;
+        const hub = createRelayHub(code, 'guest', topicH2C(code, myId), ntfyH2C(code, myId), (msg, rk) => {
+          if (!msg || typeof msg !== 'object') return;
+          lastHostPongAt = Date.now();
+          if (rk) activeRelayKey = rk;
+          if (msg.type === 'pong') return;
+          if (msg.type === 'error') {
+            if (!settled) { settled = true; cleanupTimers(); reject(new Error(msg.message)); }
+            else toast(msg.message, 3500);
+            return;
+          }
+          if (msg.type === 'kicked') {
+            toast('Tu as été retiré de la table.');
+            teardownNetwork();
+            showScreen('home');
+            return;
+          }
+          if (msg.type === 'state') {
+            if (!settled) {
+              settled = true;
+              cleanupTimers();
+              resolve();
             }
-            if (msg.type === 'kicked') {
-              toast('Tu as été retiré de la table.');
-              teardownNetwork();
-              showScreen('home');
-              return;
-            }
-            if (msg.type === 'state') {
-              if (!settled) { settled = true; clearTimeout(timeout); resolve(); }
-              guestReconnectAttempts = 0;
-              view = msg.view;
-              setConnStatus(`Connecté • ${code}`, 'ok');
-              requestWakeLock();
-              render();
-            }
-          });
-
-          conn.on('close', () => {
-            if (mode === 'guest' && hostConn === conn) {
-              setConnStatus('Connexion perdue…', 'warn');
-              toast('Connexion perdue avec l’hôte, reconnexion…');
-              scheduleGuestReconnect(code);
-            }
-          });
-
-          conn.on('error', () => {
-            if (!settled) { settled = true; clearTimeout(timeout); reject(new Error('Impossible de se connecter à cette table.')); }
-          });
-        });
-
-        p.on('error', err => {
-          if (!settled) {
-            settled = true; clearTimeout(timeout);
-            reject(new Error(err && err.type === 'peer-unavailable' ? `Aucune table trouvée avec le code ${code}.` : (err.message || 'Erreur réseau.')));
+            guestReconnectAttempts = 0;
+            view = msg.view;
+            setConnStatus(`Connecté • ${code}`, 'ok');
+            requestWakeLock();
+            render();
           }
         });
+
+        peer = hub;
+        roomCode = code;
+        mode = 'guest';
+
+        hostConn = {
+          open: true,
+          send(msgObj) {
+            if (!this.open || !peer) return;
+            const out = Object.assign({ id: myId, _from: myId }, msgObj);
+            peer.send(topicC2H(code), ntfyC2H(code), out, activeRelayKey, true);
+          },
+          close() { this.open = false; }
+        };
+
+        const sendJoinAttempt = (useNtfyToo = false) => {
+          if (settled || mode !== 'guest' || peer !== hub) return;
+          hub.send(topicC2H(code), ntfyC2H(code), joinPayload, null, true);
+          if (useNtfyToo) hub.send(topicC2H(code), ntfyC2H(code), joinPayload, 'ntfy', false);
+        };
+
+        const timeout = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            cleanupTimers();
+            reject(new Error(`Aucune table active trouvée pour le code ${code}. Vérifie le code avec l’hôte ou que sa page est bien ouverte.`));
+          }
+        }, 13500);
+
+        hub.waitFirstOpen(6000).then(() => {
+          sendJoinAttempt(false);
+        }).catch(() => {
+          // All MQTT ports blocked -> immediately activate port-443 ntfy fallback!
+          hub.enablePort443Fallback();
+          setTimeout(() => sendJoinAttempt(true), 400);
+        });
+
+        // At 2.6s, if still waiting for host reply, automatically also open Port-443 ntfy fallback!
+        fallbackTm = setTimeout(() => {
+          if (!settled) {
+            hub.enablePort443Fallback();
+            setTimeout(() => sendJoinAttempt(true), 350);
+          }
+        }, 2600);
+
+        retryIv = setInterval(() => {
+          if (!settled) sendJoinAttempt(false);
+        }, 2000);
+
+        // Once connected, keep socket & liveness alive on Android 4G/5G!
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(() => {
+          if (mode !== 'guest' || !hostConn || !hostConn.open) return;
+          hostConn.send({ type: 'ping' });
+          if (Date.now() - lastHostPongAt > 28000 && peer) {
+            peer.wakeAll();
+            hostConn.send(Object.assign({}, joinPayload, { type: 'sync' }));
+          }
+        }, 9000);
       });
     } catch (e) {
       if (isReconnect && guestReconnectAttempts < 4) {
@@ -9585,17 +10051,34 @@
     }, delay);
   }
 
-  // Single unified mobile resume listener (avoids duplicate reconnects when returning from another app!)
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      if (mode !== 'idle') requestWakeLock();
-      if (mode === 'guest' && roomCode && (!hostConn || !hostConn.open) && !isGuestConnecting) {
+  // Unified mobile resume & network-recovery listeners (Android app switch / Wi-Fi <-> 4G handoff!)
+  function resumeMobileNetwork() {
+    if (mode !== 'idle') requestWakeLock();
+    if (peer && typeof peer.wakeAll === 'function') peer.wakeAll();
+    if (mode === 'guest' && roomCode && !isGuestConnecting) {
+      if (hostConn && hostConn.open) {
+        const prof = getActiveProfile();
+        setTimeout(() => {
+          if (mode === 'guest' && hostConn && hostConn.open) {
+            hostConn.send({ type: 'sync', id: myId, name: getMyName(), avatarEmoji: prof ? prof.avatarEmoji : '', avatarColor: prof ? prof.avatarColor : 0 });
+          }
+        }, 350);
+      } else {
         guestReconnectAttempts = 0;
         toast('🔄 Reconnexion rapide à la table…', 2000);
         guestJoinRoom(roomCode, true);
-      } else if (mode === 'host' && peer && peer.disconnected) {
-        try { peer.reconnect(); } catch (_) {}
       }
+    } else if (mode === 'host' && state) {
+      setTimeout(() => { if (mode === 'host' && state) broadcastState(); }, 450);
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') resumeMobileNetwork();
+  });
+  window.addEventListener('online', () => {
+    if (mode === 'host' || mode === 'guest') {
+      toast('📶 Connexion rétablie, synchronisation…', 2200);
+      resumeMobileNetwork();
     }
   });
 
@@ -10351,8 +10834,8 @@
     const safeH = Math.max(72, Math.floor(openBottom - openTop));
     const arenaCenterY = (openTop + openBottom) / 2;
 
-    const tagH = H < 275 ? 15 : (H < 380 ? 18 : 21);
-    const maxDesktopH = W >= 1120 ? 96 : (W >= 700 ? 88 : 74);
+    const tagH = H < 275 ? 17 : (H < 380 ? 20 : 23);
+    const maxDesktopH = W >= 1120 ? 110 : (W >= 640 ? 98 : 92);
 
     // Spatial row assignments for 5..8 players (exact left-to-right correspondence with seats around the table!)
     const rowSplits = {
@@ -10554,12 +11037,13 @@
       return;
     }
 
-    // Measure live ATOUT trump corner box (on extreme landscape phones where H < 155px, hide redundant
-    // corner card because #hud-trump in topbar already shows the trump suit — prevents left-seat squeeze!)
+    // Hide redundant bottom-left ATOUT card on smartphones (< 640px) or ultra-short screens because
+    // the topbar #hud-trump badge already shows the huge, unmistakable ATOUT suit + card rank!
     const trumpEl = $('trump-corner');
     const hasTrumpData = !!(view.trumpCard && view.phase !== 'draw');
+    const showCornerTrump = hasTrumpData && window.innerWidth >= 640 && H >= 165;
     if (trumpEl) {
-      trumpEl.style.display = (hasTrumpData && H >= 155) ? 'flex' : 'none';
+      trumpEl.style.display = showCornerTrump ? 'flex' : 'none';
     }
     const trumpVisible = trumpEl && trumpEl.style.display !== 'none';
     const trumpW = trumpVisible ? (trumpEl.offsetWidth || 56) : 0;
@@ -10633,11 +11117,11 @@
 
     tw.style.setProperty('--trick-card-w', geom.cardW + 'px');
     tw.style.setProperty('--trick-card-h', geom.cardH + 'px');
-    tw.style.setProperty('--trick-card-font', Math.max(10.5, +(geom.cardH * 0.165).toFixed(1)) + 'px');
-    tw.style.setProperty('--trick-corner-w', Math.max(10, Math.round(geom.cardW * 0.22)) + 'px');
-    tw.style.setProperty('--trick-pip-sm', Math.max(7.5, +(geom.cardW * 0.16).toFixed(1)) + 'px');
-    tw.style.setProperty('--trick-card-pad', geom.cardH < 64 ? '2.5px 3px' : '3.5px 4.5px');
-    tw.style.setProperty('--trick-card-rad', geom.cardH < 64 ? '7px' : '9px');
+    tw.style.setProperty('--trick-card-font', Math.max(12.5, +(geom.cardH * 0.19).toFixed(1)) + 'px');
+    tw.style.setProperty('--trick-corner-w', Math.max(12, Math.round(geom.cardW * 0.24)) + 'px');
+    tw.style.setProperty('--trick-pip-sm', Math.max(9.5, +(geom.cardW * 0.185).toFixed(1)) + 'px');
+    tw.style.setProperty('--trick-card-pad', geom.cardH < 64 ? '2.5px 3.5px' : '4px 5px');
+    tw.style.setProperty('--trick-card-rad', geom.cardH < 64 ? '7px' : '10px');
 
     if (cz) {
       cz.style.top = geom.arenaCenterY + 'px';
@@ -11091,9 +11575,10 @@
     const rankById = {};
     standings.forEach(s => { rankById[s.id] = s.rank; });
 
-    // On short or landscape mobile screens, auto-collapse the live scoreboard during active card play so the table gets maximum room
-    if (!mobileBoardUserToggled && window.innerWidth < 840 && (window.innerHeight < 760 || (window.innerWidth > window.innerHeight && window.innerHeight < 580))) {
-      const shouldCollapse = (v.phase === 'play' || v.phase === 'draw');
+    // On ALL smartphones (< 640px), keep the mobile live table collapsed by default so the card table & hand stay HUGE and crystal-clear!
+    // (Users can still expand it anytime with 1 tap on the slim bar or open 📊 Scores.)
+    if (!mobileBoardUserToggled && window.innerWidth < 840) {
+      const shouldCollapse = window.innerWidth < 640 || ((window.innerHeight < 760 || (window.innerWidth > window.innerHeight && window.innerHeight < 580)) && (v.phase === 'play' || v.phase === 'draw'));
       const mb = $('mobile-board');
       if (mb) {
         mb.classList.toggle('collapsed', shouldCollapse);
@@ -11210,10 +11695,14 @@
       $('hud-next').textContent = '🏁 Finale';
     }
 
+    const isPhoneUI = window.innerWidth < 640;
     if (v.trumpSuit && v.phase !== 'draw') {
       const tm = SUIT_META[v.trumpSuit];
+      const tcRank = v.trumpCard ? (RANK_LABELS[v.trumpCard.r] || '') : '';
       $('hud-trump').className = `trump-badge suit-${v.trumpSuit}` + (tm.red ? ' red' : '');
-      $('hud-trump').textContent = `${tm.symbol} ${tm.name}`;
+      $('hud-trump').textContent = isPhoneUI
+        ? `ATOUT ${tm.symbol}${tcRank ? ' ' + tcRank : ' ' + tm.name}`
+        : `Atout : ${tm.symbol} ${tm.name}${tcRank ? ` (${tcRank})` : ''}`;
     } else {
       $('hud-trump').className = 'trump-badge';
       $('hud-trump').textContent = 'Atout —';
@@ -11267,16 +11756,16 @@
         const cls = ['seat', isTurn ? 'turn' : '', isWin ? 'winner' : '', !p.connected && !p.isBot ? 'offline' : ''].filter(Boolean).join(' ');
 
         const bidCls = p.bid === null ? 'wait' : (v.phase === 'bid' ? '' : (p.tricks === p.bid ? 'exact' : (p.tricks > p.bid ? 'over' : '')));
-        let bidTxt = '⏳ Contrat ?';
+        let bidTxt = isPhoneUI ? '⏳ ?' : '⏳ Contrat ?';
         if (p.bid !== null) {
           if (v.phase === 'bid') {
-            bidTxt = `🎯 Contrat : ${p.bid}`;
+            bidTxt = isPhoneUI ? `Dem. ${p.bid}` : `🎯 Contrat : ${p.bid}`;
           } else if (p.tricks === p.bid) {
-            bidTxt = `✅ Plis ${p.tricks}/${p.bid}`;
+            bidTxt = isPhoneUI ? `✅ ${p.tricks}/${p.bid}` : `✅ Plis ${p.tricks}/${p.bid}`;
           } else if (p.tricks > p.bid) {
-            bidTxt = `💥 Plis ${p.tricks}/${p.bid}`;
+            bidTxt = isPhoneUI ? `💥 ${p.tricks}/${p.bid}` : `💥 Plis ${p.tricks}/${p.bid}`;
           } else {
-            bidTxt = `🎯 Plis ${p.tricks}/${p.bid}`;
+            bidTxt = isPhoneUI ? `🎯 ${p.tricks}/${p.bid}` : `🎯 Plis ${p.tricks}/${p.bid}`;
           }
         }
         const showRecentBid = activeBidBubble && activeBidBubble.seat === idx && now < activeBidBubble.expiresAt;
@@ -11407,18 +11896,22 @@
         } else {
           const diff = me.bid - me.tricks;
           const bCls = diff === 0 ? 'exact' : (diff < 0 ? 'over' : '');
-          contractHtml = `<span class="seat-bid ${bCls}">🎯 Contrat : ${me.bid} • Plis ${me.tricks}/${me.bid}</span>`;
+          contractHtml = isPhoneUI
+            ? `<span class="seat-bid ${bCls}">${diff === 0 ? '✅' : (diff < 0 ? '💥' : '🎯')} Plis ${me.tricks}/${me.bid}</span>`
+            : `<span class="seat-bid ${bCls}">🎯 Contrat : ${me.bid} • Plis ${me.tricks}/${me.bid}</span>`;
           if (diff === 0) hintHtml = `<span class="tactical-hint ok">✅ Bon !</span>`;
           else if (diff > 0) hintHtml = `<span class="tactical-hint">Encore ${diff} pli${diff > 1 ? 's' : ''}</span>`;
           else hintHtml = `<span class="tactical-hint over">💥 +${-diff}</span>`;
         }
       }
       $('my-summary').innerHTML = `
-        ${avatarBadgeHTML(me)}
-        <span class="badge badge-gold">${myRankStr}</span>
-        <span>${escapeHtml(me.name)}</span>
-        ${me.streak >= 3 ? `<span class="badge badge-fire">🔥${me.streak}</span>` : (me.missedStreak >= 3 ? `<span class="streak-mini cold">🥶${me.missedStreak}</span>` : '')}
-        <span class="badge">${me.score}p</span>
+        <span class="mobile-hide" style="display:inline-flex;align-items:center;gap:5px;">
+          ${avatarBadgeHTML(me)}
+          <span class="badge badge-gold">${myRankStr}</span>
+          <span>${escapeHtml(me.name)}</span>
+          ${me.streak >= 3 ? `<span class="badge badge-fire">🔥${me.streak}</span>` : (me.missedStreak >= 3 ? `<span class="streak-mini cold">🥶${me.missedStreak}</span>` : '')}
+          <span class="badge">${me.score}p</span>
+        </span>
         ${contractHtml}
         ${hintHtml}
       `;
@@ -11475,17 +11968,18 @@
     if (!sortedHand.some(c => c.id === selectedCardId)) selectedCardId = null;
 
     const handCount = sortedHand.length;
-    const isSmallPhone = window.innerWidth < 460;
+    const isSmallPhone = window.innerWidth < 640;
     let overlapPx = -8;
     if (isSmallPhone) {
-      if (handCount <= 4) overlapPx = 2;
+      // Generous fan spacing with 84px cards so EVERY top-left corner rank & suit stays 100% uncovered!
+      if (handCount <= 4) overlapPx = 5;
       else if (handCount <= 6) overlapPx = -10;
-      else if (handCount <= 8) overlapPx = -18;
-      else overlapPx = -24;
-    } else if (window.innerWidth < 840) {
-      overlapPx = handCount <= 5 ? 3 : (handCount <= 8 ? -10 : -16);
+      else if (handCount <= 8) overlapPx = -24;
+      else overlapPx = -32;
+    } else if (window.innerWidth < 1120) {
+      overlapPx = handCount <= 6 ? 5 : (handCount <= 8 ? -8 : -16);
     } else {
-      overlapPx = handCount <= 6 ? 4 : -8;
+      overlapPx = handCount <= 7 ? 6 : -6;
     }
     handEl.style.setProperty('--card-overlap', `${overlapPx}px`);
 
@@ -15419,7 +15913,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     else toast('Termine d’abord la partie pour partager le podium !');
   };
   $('btn-start-game').onclick = () => sendAction('start');
-  $('btn-leave-lobby').onclick = () => { clearActiveSession(); teardownNetwork(); setConnStatus('Prêt (Multijoueur P2P)', 'warn'); showScreen('home'); };
+  $('btn-leave-lobby').onclick = () => { clearActiveSession(); teardownNetwork(); setConnStatus('Prêt (Multijoueur en ligne)', 'warn'); showScreen('home'); };
 
   // Mobile live board collapse/expand toggle (immediately re-solves table geometry!)
   $('mobile-board-bar').onclick = () => {
@@ -15577,14 +16071,25 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     };
   });
 
-  $('btn-sound').onclick = () => {
+  function toggleSoundSetting() {
     soundOn = !soundOn;
     localStorage.setItem('whist_sound', soundOn ? '1' : '0');
     $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    if ($('menu-sound')) $('menu-sound').textContent = soundOn ? '🔊 Son : Activé' : '🔇 Son : Coupé';
     if (soundOn) playSound('bid');
+  }
+  $('btn-sound').onclick = toggleSoundSetting;
+  if ($('menu-sound')) $('menu-sound').onclick = toggleSoundSetting;
+  if ($('menu-side')) $('menu-side').onclick = () => { closeModal('modal-menu'); setSideOpen(true); };
+  if ($('menu-last-trick')) $('menu-last-trick').onclick = () => {
+    closeModal('modal-menu');
+    if (view && view.lastCompletedTrick) { renderLastTrickModal(); openModal('modal-last-trick'); }
+    else toast('Aucun pli terminé sur cette manche.');
   };
   $('btn-menu').onclick = () => {
     const isHost = (mode === 'host' || mode === 'solo');
+    if ($('menu-sound')) $('menu-sound').textContent = soundOn ? '🔊 Son : Activé' : '🔇 Son : Coupé';
+    if ($('menu-last-trick')) $('menu-last-trick').style.opacity = (view && view.lastCompletedTrick) ? '1' : '0.5';
     const humans = (view ? view.players : []).filter(p => !p.isBot && !p.isHost);
     if (isHost && humans.length > 0) {
       $('menu-host-controls').style.display = 'block';
@@ -15613,7 +16118,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
     teardownNetwork();
     closeModal('modal-round');
     closeModal('modal-gameover');
-    setConnStatus('Prêt (Multijoueur P2P)', 'warn');
+    setConnStatus('Prêt (Multijoueur en ligne)', 'warn');
     showScreen('home');
   };
 
@@ -15622,7 +16127,7 @@ create policy "public_matches" on whist_matches for all using (true) with check 
   $('btn-gameover-home').onclick = () => {
     teardownNetwork();
     closeModal('modal-gameover');
-    setConnStatus('Prêt (Multijoueur P2P)', 'warn');
+    setConnStatus('Prêt (Multijoueur en ligne)', 'warn');
     showScreen('home');
   };
 
