@@ -24,22 +24,22 @@
       --gold-bright: #ffe08a;
       --gold-dim: rgba(236, 194, 88, 0.38);
       --cream: #f8f5ec;
-      --card-bg: #fffdf8;
-      --red: #c61e2b;
-      --black: #181c26;
-      --suit-h: #c61e2b;
-      --suit-d: #c61e2b;
-      --suit-s: #181c26;
-      --suit-c: #181c26;
-      --card-gold: #cfa032;
-      --card-gold-soft: rgba(207, 160, 50, 0.34);
+      --card-bg: #ffffff;
+      --red: #bc1120;
+      --black: #0d1118;
+      --suit-h: #bc1120;
+      --suit-d: #bc1120;
+      --suit-s: #0d1118;
+      --suit-c: #0d1118;
+      --card-gold: #d49b1e;
+      --card-gold-soft: rgba(212, 155, 30, 0.38);
       --ok: #2ecc71;
       --warn: #f59e0b;
       --danger: #ef4444;
       --fire: #ff6b2b;
-      --panel: rgba(8, 26, 20, 0.94);
-      --panel-border: rgba(236, 194, 88, 0.3);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      --panel: rgba(6, 22, 17, 0.96);
+      --panel-border: rgba(236, 194, 88, 0.36);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
@@ -47,10 +47,10 @@
     }
 
     body.deck-4color {
-      --suit-h: #c61e2b;
-      --suit-d: #145cc4;
-      --suit-c: #147a3f;
-      --suit-s: #181c26;
+      --suit-h: #bc1120;
+      --suit-d: #0e4db8;
+      --suit-c: #0d6e35;
+      --suit-s: #0d1118;
     }
 
     /* Felt themes (Emerald default, Royal Navy, Burgundy Velvet) */
@@ -430,13 +430,14 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 10px;
-      background: linear-gradient(160deg, #ffffff 0%, #f5ecda 100%);
+      background: linear-gradient(160deg, #ffffff 0%, #fffdf5 100%);
+      border: 1.5px solid #d8a228;
       color: var(--suit-s);
-      font-size: 13px;
-      font-weight: 900;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.34);
+      font-size: 13.5px;
+      font-weight: 950;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.42);
       white-space: nowrap;
     }
     .trump-badge.red { color: var(--suit-h); }
@@ -1246,23 +1247,25 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      min-width: 112px;
-      max-width: 158px;
+      min-width: 114px;
+      max-width: 162px;
       padding: 7px 10px;
       border-radius: 14px;
-      background: rgba(5, 21, 16, 0.93);
-      border: 1.5px solid rgba(255,255,255,0.2);
-      box-shadow: 0 7px 18px rgba(0,0,0,0.5);
+      background: rgba(4, 17, 13, 0.96);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.56);
       transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
     .seat.turn {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(236, 194, 88, 0.38), 0 10px 26px rgba(0,0,0,0.56);
+      border-color: #ffe08a;
+      border-width: 2px;
+      box-shadow: 0 0 0 3.5px rgba(236, 194, 88, 0.45), 0 10px 26px rgba(0,0,0,0.6);
       transform: translate(-50%, -50%) scale(1.06);
     }
     .seat.winner {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.45), 0 10px 26px rgba(0,0,0,0.58);
+      border-color: #4ade80;
+      border-width: 2px;
+      box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.52), 0 10px 26px rgba(0,0,0,0.6);
       transform: translate(-50%, -50%) scale(1.08);
     }
     .seat.offline { opacity: 0.55; border-style: dashed; }
@@ -1271,20 +1274,21 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      max-width: 142px;
+      max-width: 146px;
     }
     .seat-rank-tag {
       font-size: 10.5px;
       font-weight: 900;
       padding: 1px 5px;
       border-radius: 6px;
-      background: rgba(236, 194, 88, 0.24);
-      color: #fde68a;
+      background: rgba(236, 194, 88, 0.28);
+      color: #fef08a;
       flex-shrink: 0;
     }
     .seat-name {
-      font-size: 13px;
-      font-weight: 850;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #ffffff;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1294,8 +1298,8 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      font-size: 11.5px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 850;
       width: 100%;
     }
     .seat-bid {
@@ -1304,34 +1308,34 @@
       gap: 3px;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 900;
       letter-spacing: 0.1px;
-      background: rgba(236, 194, 88, 0.22);
-      border: 1px solid rgba(236, 194, 88, 0.58);
-      color: #fef08a;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      background: rgba(236, 194, 88, 0.28);
+      border: 1.5px solid rgba(250, 204, 21, 0.72);
+      color: #fff7b2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.32);
       white-space: nowrap;
     }
     .seat-bid.wait {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.18);
-      color: rgba(248,245,236,0.72);
-      font-weight: 750;
+      background: rgba(255,255,255,0.13);
+      border-color: rgba(255,255,255,0.26);
+      color: rgba(255,253,245,0.84);
+      font-weight: 800;
     }
     .seat-bid.exact {
-      background: rgba(34, 197, 94, 0.28);
-      border-color: rgba(74, 222, 128, 0.72);
-      color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.42);
+      border-color: rgba(74, 222, 128, 0.88);
+      color: #dcfce7;
     }
     .seat-bid.over {
-      background: rgba(239, 68, 68, 0.34);
-      border-color: rgba(248, 113, 113, 0.78);
-      color: #fecaca;
+      background: rgba(220, 38, 38, 0.48);
+      border-color: rgba(248, 113, 113, 0.9);
+      color: #fee2e2;
     }
     .seat-score {
-      color: var(--gold-bright);
-      font-size: 12px;
+      color: #ffe89e;
+      font-size: 12.5px;
       font-weight: 900;
     }
 
@@ -1839,39 +1843,40 @@
     }
 
     .banner-status {
-      padding: 5px 15px;
+      padding: 5.5px 16px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1.5px solid rgba(255,255,255,0.18);
-      font-size: 13.5px;
-      font-weight: 850;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1.5px solid rgba(255,255,255,0.24);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
       text-align: center;
       max-width: 100%;
     }
     .banner-status.my-turn {
-      border-color: var(--gold);
-      background: rgba(42, 33, 8, 0.95);
-      color: #fef08a;
-      box-shadow: 0 0 0 2px rgba(236, 194, 88, 0.25), 0 4px 16px rgba(0,0,0,0.45);
+      border: 2px solid #ffe08a;
+      background: linear-gradient(135deg, rgba(66, 48, 8, 0.96), rgba(40, 29, 6, 0.98));
+      color: #fffbeb;
+      box-shadow: 0 0 0 2.5px rgba(236, 194, 88, 0.34), 0 4px 18px rgba(0,0,0,0.5);
     }
     .banner-status.win-banner {
-      border-color: var(--ok);
-      background: rgba(7, 42, 26, 0.95);
-      color: #86efac;
+      border: 2px solid #4ade80;
+      background: rgba(7, 46, 28, 0.96);
+      color: #dcfce7;
     }
 
     .lead-suit-pill {
       display: none;
       align-items: center;
       gap: 5px;
-      padding: 4px 12px;
+      padding: 4.5px 13px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.56);
-      border: 1.5px solid rgba(236, 194, 88, 0.36);
-      font-size: 12.5px;
-      font-weight: 850;
-      color: rgba(248,245,236,0.95);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.26);
+      background: rgba(4, 16, 12, 0.9);
+      border: 1.5px solid rgba(236, 194, 88, 0.62);
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.34);
     }
     .lead-suit-pill.show { display: inline-flex; }
 
@@ -2211,16 +2216,18 @@
     }
 
     .played-card-slot .who-tag {
-      font-size: 11.5px;
-      font-weight: 850;
-      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(0,0,0,0.82);
-      color: #fff;
-      max-width: 96px;
+      background: rgba(4, 14, 11, 0.92);
+      border: 1px solid rgba(255,255,255,0.24);
+      color: #ffffff;
+      max-width: 104px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.42);
       transition: background 0.35s, color 0.35s;
     }
 
@@ -2482,26 +2489,26 @@
       100% { transform: perspective(550px) rotateY(0deg) scale(1); opacity: 1; }
     }
 
-    /* ---------- CARDS (LUXURY FRENCH SVG DECK) ---------- */
+    /* ---------- CARDS (LUXURY HIGH-CONTRAST FRENCH SVG DECK) ---------- */
     .card {
       position: relative;
       width: 64px;
       height: 94px;
       border-radius: 10px;
-      background: linear-gradient(158deg, #ffffff 0%, #fcf8ef 56%, #f3ead6 100%);
-      border: 1px solid #d5cab2;
+      background: linear-gradient(158deg, #ffffff 0%, #fffdf7 62%, #f6efe0 100%);
+      border: 1.5px solid #cbbda0;
       color: var(--suit-s);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 4px 5px;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 -1px 0 rgba(173, 154, 118, 0.24),
-        0 2px 4px rgba(0, 0, 0, 0.24),
-        0 6px 14px rgba(0, 0, 0, 0.36);
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(160, 140, 102, 0.28),
+        0 2px 5px rgba(0, 0, 0, 0.32),
+        0 8px 18px rgba(0, 0, 0, 0.44);
       font-family: 'Georgia', 'Times New Roman', ui-serif, serif;
-      font-weight: 800;
+      font-weight: 900;
       line-height: 1;
       flex-shrink: 0;
       overflow: hidden;
@@ -2582,12 +2589,12 @@
     }
 
     .card.trump-outline {
-      background: linear-gradient(158deg, #fffef8 0%, #fdf4da 58%, #f4e1ad 100%);
-      border-color: #dba836;
+      background: linear-gradient(158deg, #ffffff 0%, #fef6df 58%, #f6e2ab 100%);
+      border: 1.5px solid #d89b1c;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        0 0 0 1.5px rgba(236, 194, 88, 0.72),
-        0 5px 14px rgba(0, 0, 0, 0.4);
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 0 0 2px rgba(244, 198, 72, 0.84),
+        0 6px 16px rgba(0, 0, 0, 0.48);
     }
     .card.trump-outline::after {
       content: '';
@@ -2857,15 +2864,84 @@
     }
 
     .next-preview-box {
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.3);
-      color: #a7f3d0;
-      font-size: 12.5px;
-      font-weight: 700;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1.5px solid rgba(52, 211, 153, 0.38);
+      color: #d1fae5;
+      font-size: 13px;
+      font-weight: 800;
       margin-top: 8px;
       text-align: center;
+    }
+
+    /* Persistent End-of-Round Announcement Banner inside #modal-round (NEVER hidden behind the modal!) */
+    .round-modal-flash {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 14px;
+      margin: 4px 0 12px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(16, 40, 32, 0.96) 0%, rgba(10, 26, 22, 0.98) 100%);
+      border: 1.5px solid rgba(236, 194, 88, 0.65);
+      border-left: 4.5px solid var(--gold);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: roundFlashPop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.12);
+    }
+    @keyframes roundFlashPop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .round-modal-flash.tone-crown {
+      border-color: rgba(250, 204, 21, 0.85);
+      border-left-color: #facc15;
+      background: linear-gradient(135deg, rgba(64, 46, 8, 0.96) 0%, rgba(18, 36, 24, 0.98) 100%);
+    }
+    .round-modal-flash.tone-up {
+      border-color: rgba(52, 211, 153, 0.78);
+      border-left-color: #34d399;
+      background: linear-gradient(135deg, rgba(10, 52, 38, 0.96) 0%, rgba(8, 30, 23, 0.98) 100%);
+    }
+    .round-modal-flash.tone-fire {
+      border-color: rgba(255, 122, 47, 0.8);
+      border-left-color: #ff6b2b;
+      background: linear-gradient(135deg, rgba(70, 24, 10, 0.96) 0%, rgba(30, 17, 14, 0.98) 100%);
+    }
+    .round-modal-flash.tone-cold {
+      border-color: rgba(248, 113, 113, 0.72);
+      border-left-color: #ef4444;
+      background: linear-gradient(135deg, rgba(56, 16, 24, 0.96) 0%, rgba(20, 24, 42, 0.98) 100%);
+    }
+    .round-modal-flash.tone-fun {
+      border-color: rgba(192, 132, 252, 0.78);
+      border-left-color: #c084fc;
+      background: linear-gradient(135deg, rgba(46, 20, 68, 0.96) 0%, rgba(16, 28, 38, 0.98) 100%);
+    }
+    .rmf-icon {
+      font-size: 27px;
+      line-height: 1.05;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+    }
+    .rmf-body { min-width: 0; flex: 1; }
+    .rmf-title {
+      font-size: 14.5px;
+      font-weight: 950;
+      color: #ffe89e;
+      letter-spacing: 0.15px;
+      line-height: 1.25;
+    }
+    .round-modal-flash.tone-up .rmf-title { color: #a7f3d0; }
+    .round-modal-flash.tone-fire .rmf-title { color: #fed7aa; }
+    .round-modal-flash.tone-cold .rmf-title { color: #fecaca; }
+    .round-modal-flash.tone-fun .rmf-title { color: #e9d5ff; }
+    .rmf-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.42;
+      margin-top: 3px;
     }
 
     .awards-grid {
@@ -2888,19 +2964,19 @@
     table.score-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 14px;
       margin: 10px 0;
     }
     table.score-table th, table.score-table td {
-      padding: 8px 6px;
+      padding: 9px 6px;
       text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
     }
-    table.score-table th { font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+    table.score-table th { font-size: 11.5px; font-weight: 850; text-transform: uppercase; color: rgba(255,248,225,0.78); }
     table.score-table td:first-child, table.score-table th:first-child { text-align: left; }
 
-    .delta-pos { color: #6ee7b7; font-weight: 850; }
-    .delta-neg { color: #fca5a5; font-weight: 850; }
+    .delta-pos { color: #86efac; font-weight: 900; }
+    .delta-neg { color: #fca5a5; font-weight: 900; }
 
     .rules-list {
       margin: 8px 0 0;
@@ -3825,13 +3901,13 @@
 
       /* Clean, uncluttered high-contrast opponent seats on phones */
       .casino-table-rail {
-        width: 97%;
-        height: 88%;
+        width: 98%;
+        height: 92%;
         padding: 6px;
         top: 50%;
       }
       .felt-inner-ring { inset: 8px; }
-      .felt-watermark { opacity: 0.22; }
+      .felt-watermark { opacity: 0.07; }
       .seat {
         min-width: 88px;
         max-width: 132px;
@@ -3924,11 +4000,11 @@
       .my-summary .tactical-hint { font-size: 12.5px; }
       .hand-scroll {
         padding: 22px 10px 6px;
-        min-height: 144px;
+        min-height: 152px;
       }
-      .hand-card-wrap .card { width: 84px; height: 124px; padding: 4.5px 5px; border-radius: 12px; }
-      .hand-card-wrap .card .card-corner { min-width: 19px; font-size: 21px; font-weight: 950; line-height: 1; }
-      .hand-card-wrap .card .card-pip-sm { width: 15px; height: 15px; }
+      .hand-card-wrap .card { width: 90px; height: 132px; padding: 5px 5.5px; border-radius: 12px; }
+      .hand-card-wrap .card .card-corner { min-width: 20px; font-size: 23px; font-weight: 950; line-height: 1; }
+      .hand-card-wrap .card .card-pip-sm { width: 16px; height: 16px; }
       .hand-card-wrap.selected { transform: translateY(-18px) scale(1.06); }
 
       /* Kahoot feed sits cleanly below topbar + slim strip */
@@ -4027,11 +4103,11 @@
 
     /* Extra-short phones (iPhone SE / compact Android <= 690px height) — STILL big & legible! */
     @media (max-height: 690px) and (max-width: 639px) {
-      .hand-scroll { min-height: 122px; padding-top: 16px; }
-      .hand-card-wrap .card { width: 74px; height: 108px; padding: 3.5px 4px; border-radius: 10px; }
-      .hand-card-wrap .card .card-corner { min-width: 17px; font-size: 19px; }
-      .hand-card-wrap .card .card-pip-sm { width: 13.5px; height: 13.5px; }
-      .bid-btn { height: 44px; font-size: 18px; }
+      .hand-scroll { min-height: 130px; padding-top: 16px; }
+      .hand-card-wrap .card { width: 78px; height: 114px; padding: 4px 4.5px; border-radius: 10px; }
+      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 20px; }
+      .hand-card-wrap .card .card-pip-sm { width: 14px; height: 14px; }
+      .bid-btn { height: 46px; font-size: 19px; }
       .bottom-dock { padding: 5px 8px calc(6px + var(--safe-bottom)); gap: 4px; }
     }
 
@@ -4195,25 +4271,25 @@
 
       /* Wider desktop table felt & unobstructed bottom-right Chat Drawer beside the sidebar */
       .casino-table-rail {
-        width: min(92%, 840px);
-        height: 86%;
+        width: min(95%, 880px);
+        height: 88%;
         padding: 12px;
       }
       .trick-arena {
-        width: min(380px, 56vw);
-        height: min(210px, 34vh);
+        width: min(410px, 58vw);
+        height: min(230px, 36vh);
       }
-      .banner-status { font-size: 15.5px; font-weight: 900; padding: 7px 20px; }
-      .lead-suit-pill { font-size: 14.5px; font-weight: 900; padding: 5px 13px; }
-      .seat { min-width: 134px; max-width: 184px; padding: 8px 13px; }
-      .seat-name { font-size: 14.5px; font-weight: 900; }
-      .seat-stats { font-size: 13px; }
-      .seat-bid { font-size: 13.5px; font-weight: 900; padding: 3.5px 11px; }
-      .seat-score { font-size: 13px; font-weight: 850; }
+      .banner-status { font-size: 16px; font-weight: 900; padding: 7.5px 22px; }
+      .lead-suit-pill { font-size: 15px; font-weight: 900; padding: 5.5px 14px; }
+      .seat { min-width: 138px; max-width: 188px; padding: 8.5px 13px; }
+      .seat-name { font-size: 15px; font-weight: 900; }
+      .seat-stats { font-size: 13.5px; }
+      .seat-bid { font-size: 14px; font-weight: 900; padding: 3.5px 11px; }
+      .seat-score { font-size: 13.5px; font-weight: 900; }
       .bottom-dock { padding: 9px 16px 12px; }
-      .my-summary { font-size: 14.5px; }
-      .my-summary .seat-bid { font-size: 14.5px; padding: 4px 12px; }
-      .bid-btn { min-width: 52px; height: 52px; font-size: 20px; }
+      .my-summary { font-size: 15px; }
+      .my-summary .seat-bid { font-size: 15px; padding: 4px 12px; }
+      .bid-btn { min-width: 54px; height: 54px; font-size: 21px; }
 
       .chat-drawer {
         left: auto;
@@ -4230,16 +4306,16 @@
       .side-panel { width: 312px; }
       .kahoot-feed { right: 326px; width: 360px; }
       .chat-drawer { right: 326px; width: 410px; }
-      .hand-card-wrap .card { width: 94px; height: 138px; padding: 5.5px 6px; border-radius: 13px; }
-      .hand-card-wrap .card .card-corner { min-width: 21px; font-size: 22px; font-weight: 950; line-height: 1; }
-      .hand-card-wrap .card .card-pip-sm { width: 15.5px; height: 15.5px; }
-      .hand-scroll { min-height: 168px; padding-top: 28px; }
-      .played-card-slot .card.sm { width: 76px; height: 110px; padding: 4.5px 5.5px; border-radius: 11px; }
-      .played-card-slot .card.sm .card-corner { min-width: 17px; font-size: 19px; font-weight: 950; }
-      .played-card-slot .card.sm .card-pip-sm { width: 13px; height: 13px; }
-      .played-card-slot .who-tag { font-size: 12px; font-weight: 900; padding: 2px 8px; }
-      .trump-corner .card.sm { width: 66px; height: 96px; }
-      .trump-corner .lbl { font-size: 11.5px; padding: 2.5px 9px; }
+      .hand-card-wrap .card { width: 102px; height: 150px; padding: 6px 6.5px; border-radius: 13px; }
+      .hand-card-wrap .card .card-corner { min-width: 22px; font-size: 24.5px; font-weight: 950; line-height: 1; }
+      .hand-card-wrap .card .card-pip-sm { width: 17px; height: 17px; }
+      .hand-scroll { min-height: 178px; padding-top: 28px; }
+      .played-card-slot .card.sm { width: 84px; height: 122px; padding: 5px 6px; border-radius: 11px; }
+      .played-card-slot .card.sm .card-corner { min-width: 19px; font-size: 21px; font-weight: 950; }
+      .played-card-slot .card.sm .card-pip-sm { width: 14px; height: 14px; }
+      .played-card-slot .who-tag { font-size: 12.5px; font-weight: 900; padding: 2.5px 9px; }
+      .trump-corner .card.sm { width: 70px; height: 102px; }
+      .trump-corner .lbl { font-size: 12px; padding: 3px 10px; }
       .who-grid { max-width: 820px; gap: 14px; }
       .panel { max-width: 470px; }
     }
@@ -4400,40 +4476,40 @@
 
     /* iPad / Tablet ergonomics (portrait & landscape 640px..1119px) — LARGE LEGIBLE CARDS & CONTROLS */
     @media (min-width: 640px) and (max-width: 1119px) {
-      .hud-chip { font-size: 13.5px; padding: 5.5px 10px; }
-      .trump-badge { font-size: 14.5px; padding: 5.5px 12px; font-weight: 950; border-width: 2px; }
-      .banner-status { font-size: 15px; font-weight: 900; padding: 6px 18px; }
-      .lead-suit-pill { font-size: 14.5px; font-weight: 900; padding: 5px 12px; }
-      .hand-scroll { min-height: 156px; padding-top: 24px; }
-      .hand-card-wrap .card { width: 88px; height: 130px; padding: 5px 5.5px; border-radius: 12px; }
-      .hand-card-wrap .card .card-corner { min-width: 20px; font-size: 21px; font-weight: 950; line-height: 1; }
-      .hand-card-wrap .card .card-pip-sm { width: 15px; height: 15px; }
-      .played-card-slot .card.sm { width: 72px; height: 104px; padding: 4px 5px; }
-      .played-card-slot .card.sm .card-corner { font-size: 18px; font-weight: 950; }
-      .played-card-slot .who-tag { font-size: 12px; font-weight: 900; }
-      .seat { min-width: 128px; padding: 7px 11px; }
-      .seat-name { font-size: 14px; font-weight: 900; }
-      .seat-bid { font-size: 13.5px; font-weight: 900; padding: 3px 10px; }
-      .my-summary { font-size: 14.5px; }
-      .my-summary .seat-bid { font-size: 14.5px; padding: 3.5px 11px; }
-      .bid-btn { min-width: 52px; height: 52px; font-size: 20px; }
+      .hud-chip { font-size: 14px; padding: 6px 11px; font-weight: 850; }
+      .trump-badge { font-size: 15.5px; padding: 6px 13px; font-weight: 950; border-width: 2px; }
+      .banner-status { font-size: 15.5px; font-weight: 900; padding: 6.5px 19px; }
+      .lead-suit-pill { font-size: 15px; font-weight: 900; padding: 5px 13px; }
+      .hand-scroll { min-height: 168px; padding-top: 26px; }
+      .hand-card-wrap .card { width: 98px; height: 144px; padding: 5.5px 6px; border-radius: 13px; }
+      .hand-card-wrap .card .card-corner { min-width: 21px; font-size: 23.5px; font-weight: 950; line-height: 1; }
+      .hand-card-wrap .card .card-pip-sm { width: 16.5px; height: 16.5px; }
+      .played-card-slot .card.sm { width: 82px; height: 118px; padding: 4.5px 5.5px; }
+      .played-card-slot .card.sm .card-corner { font-size: 20px; font-weight: 950; }
+      .played-card-slot .who-tag { font-size: 12.5px; font-weight: 900; }
+      .seat { min-width: 134px; padding: 8px 12px; }
+      .seat-name { font-size: 14.5px; font-weight: 900; }
+      .seat-bid { font-size: 14px; font-weight: 900; padding: 3.5px 11px; }
+      .my-summary { font-size: 15px; }
+      .my-summary .seat-bid { font-size: 15px; padding: 4px 12px; }
+      .bid-btn { min-width: 54px; height: 54px; font-size: 21px; }
     }
 
     /* Short laptops & iPad Landscape (placed AFTER desktop/tablet width rules so height wins cascade!) */
     @media (min-width: 840px) and (max-height: 760px) {
       .topbar { padding: 5px 12px; }
       .table-status-bar { padding: 4px 10px 3px; gap: 2px; }
-      .banner-status { font-size: 14px; padding: 5px 16px; }
-      .lead-suit-pill { font-size: 13.5px; padding: 4px 11px; }
+      .banner-status { font-size: 14.5px; padding: 5.5px 17px; }
+      .lead-suit-pill { font-size: 14px; padding: 4.5px 12px; }
       .bottom-dock { padding: 6px 14px 8px; gap: 5px; }
-      .hand-scroll { min-height: 132px; padding-top: 20px; padding-bottom: 4px; }
-      .hand-card-wrap .card { width: 80px; height: 116px; padding: 4.5px 5px; border-radius: 11px; }
-      .hand-card-wrap .card .card-corner { min-width: 18px; font-size: 19px; font-weight: 950; }
-      .hand-card-wrap .card .card-pip-sm { width: 13.5px; height: 13.5px; }
-      .seat { min-width: 122px; max-width: 166px; padding: 6px 10px; gap: 2.5px; }
-      .seat-name { font-size: 13.5px; }
-      .seat-bid { font-size: 12.5px; padding: 2.5px 9px; }
-      .seat-score { font-size: 12px; }
+      .hand-scroll { min-height: 138px; padding-top: 20px; padding-bottom: 4px; }
+      .hand-card-wrap .card { width: 84px; height: 122px; padding: 4.5px 5px; border-radius: 11px; }
+      .hand-card-wrap .card .card-corner { min-width: 19px; font-size: 20px; font-weight: 950; }
+      .hand-card-wrap .card .card-pip-sm { width: 14.5px; height: 14.5px; }
+      .seat { min-width: 126px; max-width: 170px; padding: 6.5px 11px; gap: 2.5px; }
+      .seat-name { font-size: 14px; }
+      .seat-bid { font-size: 13px; padding: 3px 9.5px; }
+      .seat-score { font-size: 12.5px; }
     }
 
     /* Landscape smartphones (e.g. 844x390, 932x430, 812x375, 740x360) — wins over ALL width rules! */
@@ -4460,7 +4536,7 @@
     /* ---------- TOAST ---------- */
     .toast {
       position: fixed;
-      bottom: calc(var(--safe-bottom) + 186px);
+      bottom: calc(var(--safe-bottom) + 202px);
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       background: rgba(10, 32, 24, 0.96);
@@ -4845,6 +4921,7 @@
         <span id="round-modal-title">Fin de la manche</span>
         <span id="round-modal-sub" class="badge badge-gold"></span>
       </h2>
+      <div id="round-modal-flash" class="round-modal-flash" style="display:none;"></div>
       <div id="round-modal-body"></div>
       <div id="round-next-preview" class="next-preview-box"></div>
       <div style="height:12px;"></div>
@@ -6293,6 +6370,7 @@
       specialEventSeq: 0,
       feedEvents: [], // [{ id, icon, title, text, tone }]
       feedSeq: 0,
+      roundHighlightEvent: null, // Persistent announcement shown inside #modal-round!
       lastDuelAlertRound: -99,
       lastReaction: null, // { id, seat, emoji }
       reactionSeq: 0,
@@ -6389,6 +6467,7 @@
       bidVerdict: s.bidVerdict,
       specialEvent: s.specialEvent,
       feedEvents: s.feedEvents,
+      roundHighlightEvent: s.roundHighlightEvent || null,
       lastReaction: s.lastReaction,
       lastNudge: s.lastNudge,
       chatMessages: s.chatMessages,
@@ -6514,6 +6593,7 @@
     if (typeof restored.trickCounter !== 'number') restored.trickCounter = 0;
     if (typeof restored.lastTrickFeedAt !== 'number') restored.lastTrickFeedAt = -99;
     if (typeof restored.lastLeaderAlertRound !== 'number') restored.lastLeaderAlertRound = -99;
+    if (!('roundHighlightEvent' in restored)) restored.roundHighlightEvent = null;
 
     if (snap.mode === 'solo') {
       teardownNetwork();
@@ -6927,6 +7007,7 @@
     state.lastCompletedTrick = null;
     state.lastBidEvent = null;
     state.bidVerdict = null;
+    state.roundHighlightEvent = null;
     state.phase = 'bid';
     state.turnSeat = state.roundStarter;
     state.banner = `Contrats — à ${state.players[state.turnSeat].name} d’annoncer`;
@@ -7295,6 +7376,17 @@
       if (!state.roundVoidSuits) state.roundVoidSuits = {};
       if (!state.roundVoidSuits[seat]) state.roundVoidSuits[seat] = {};
       state.roundVoidSuits[seat][leadSuit] = true;
+      // 0%-false-positive forced-sweep trump-void inference: if last seat MUST sweep every remaining trick
+      // (bid - tricks >= hand.length) and still refuses to cut a non-trump winner, they hold 0 trumps!
+      const actorP = state.players[seat];
+      if (state.trick.length === state.players.length - 1 && leadSuit !== state.trumpSuit && card.s !== state.trumpSuit &&
+          actorP && actorP.bid !== null && (actorP.bid - actorP.tricks) >= hand.length) {
+        const wSeatPrev = computeTrickWinner(state.trick, state.trumpSuit);
+        const wEntPrev = state.trick.find(t => t.seat === wSeatPrev);
+        if (wEntPrev && wEntPrev.card.s !== state.trumpSuit) {
+          state.roundVoidSuits[seat][state.trumpSuit] = true;
+        }
+      }
     } else if (leadSuit && card.s === leadSuit && leadSuit !== state.trumpSuit) {
       const actorP = state.players[seat];
       if (actorP && actorP.bid !== null && actorP.tricks < actorP.bid) {
@@ -7443,6 +7535,20 @@
         const cardsLeftNow = (state.hands[winPlayer.id] || []).length;
 
         let midEv = null;
+        // Detect tightest last-card steal (+1 rank in same suit) & trump-lead wars!
+        const leadTrickSuit = state.trick[0] ? state.trick[0].card.s : null;
+        const lastTrickEntry = state.trick[state.trick.length - 1];
+        const trumpsInTrick = state.trick.filter(x => x.card.s === state.trumpSuit);
+        let closeStealVictim = null;
+        if (lastTrickEntry && lastTrickEntry.seat === winnerSeat && winCard && state.trick.length >= 3) {
+          const prevTrickOnly = state.trick.slice(0, -1);
+          const prevWSeat = computeTrickWinner(prevTrickOnly, state.trumpSuit);
+          const prevWEnt = prevTrickOnly.find(x => x.seat === prevWSeat);
+          if (prevWEnt && prevWEnt.card.s === winCard.s && winCard.r === prevWEnt.card.r + 1 && prevWEnt.card.r >= 10) {
+            closeStealVictim = { name: state.players[prevWSeat].name, card: prevWEnt.card };
+          }
+        }
+
         if (wasZero && state.cardsPerRound >= 2) {
           const leadTag = isLeaderNow ? '👑 Même le patron craque ! ' : (isLastNow ? '💀 Quand rien ne veut sourire… ' : '');
           const byTxt = poisonedBy ? `par ${poisonedBy.name} 😈` : 'tout seul comme un grand 😅';
@@ -7451,7 +7557,11 @@
             { icon: '💥', title: `Rêve de zéro envolé !`, text: `${leadTag}${wn} voulait la paix à 0… et se retrouve embarqué ${byTxt} !`, tone: 'cold' },
             { icon: '🪤', title: `Piège à zéro refermé !`, text: `${leadTag}Clac ! ${wn} saute sur la mine ${byTxt} — le zéro est déjà mort 😂 !`, tone: 'cold' },
             { icon: '😬', title: `Raté pour la discrétion !`, text: `${leadTag}${wn} comptait passer inaperçu à 0, mais se fait attraper ${byTxt} !`, tone: 'cold' },
-            { icon: '🚨', title: `Alerte zéro cramé !`, text: `${leadTag}${wn} ramasse un pli indésirable ${poisonedBy ? `à cause de ${poisonedBy.name} 😈` : 'tout seul 😅'} — contrat à 0 aux oubliettes !`, tone: 'cold' }
+            { icon: '🚨', title: `Alerte zéro cramé !`, text: `${leadTag}${wn} ramasse un pli indésirable ${poisonedBy ? `à cause de ${poisonedBy.name} 😈` : 'tout seul 😅'} — contrat à 0 aux oubliettes !`, tone: 'cold' },
+            { icon: '🫥', title: `Camouflage grillé !`, text: `${leadTag}${wn} jouait l’homme invisible à 0… démasqué en plein vol ${byTxt} 😂 !`, tone: 'cold' },
+            { icon: '🫧', title: `Bulle éclatée !`, text: `${leadTag}Pof ! Le joli zéro de ${wn} vole en éclats ${byTxt} — ça pique !`, tone: 'cold' },
+            { icon: '🎯', title: `Zéro pulvérisé !`, text: `${leadTag}${wn} voulait rester les mains vides : raté ${byTxt} !`, tone: 'cold' },
+            { icon: '🪦', title: `RIP le contrat à 0 !`, text: `${leadTag}Minute de silence pour le zéro de ${wn}, torpillé ${byTxt} 😂 !`, tone: 'cold' }
           ]);
         } else if (poisonedBy && winPlayer.bid >= 1 && winPlayer.tricks === winPlayer.bid + 1) {
           const pn = poisonedBy.name;
@@ -7461,7 +7571,10 @@
             { icon: '😈', title: `Générosité suspecte !`, text: `${pn} offre un pli bonus non demandé ${posTag}${wn} (${winPlayer.tricks}/${winPlayer.bid}) — quel vice !`, tone: 'cold' },
             { icon: '🧨', title: `Contrat dynamité !`, text: `Et boum ! ${pn} colle le pli de trop sur le dos de ${wn} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'cold' },
             { icon: '🐍', title: `Coup bas de ${pn} !`, text: `${wn} était peinard à ${winPlayer.bid}/${winPlayer.bid}… ${pn} lui glisse un ${winPlayer.tricks}e pli dans la poche !`, tone: 'cold' },
-            { icon: '🎭', title: `Piège tendu par ${pn} !`, text: `${wn} ne voulait plus rien toucher, ${pn} l’oblige à ramasser (${winPlayer.tricks}/${winPlayer.bid}) — cruel 😂 !`, tone: 'cold' }
+            { icon: '🎭', title: `Piège tendu par ${pn} !`, text: `${wn} ne voulait plus rien toucher, ${pn} l’oblige à ramasser (${winPlayer.tricks}/${winPlayer.bid}) — cruel 😂 !`, tone: 'cold' },
+            { icon: '🧁', title: `Supplément indigeste !`, text: `${pn} sert un pli de trop ${posTag}${wn} (${winPlayer.tricks}/${winPlayer.bid}) — l’addition va être salée !`, tone: 'cold' },
+            { icon: '🔪', title: `Sabotage chirurgical !`, text: `${pn} visait juste : ${wn} était à son contrat et dérape à ${winPlayer.tricks}/${winPlayer.bid} 😈 !`, tone: 'cold' },
+            { icon: '📦', title: `Colis piégé livré !`, text: `Livraison express de ${pn} pour ${wn} : 1 pli en trop (${winPlayer.tricks}/${winPlayer.bid}) — sans retour possible 😂 !`, tone: 'cold' }
           ]);
         } else if (winPlayer.trickWinStreak === 3 || winPlayer.trickWinStreak === 5) {
           const stN = winPlayer.trickWinStreak;
@@ -7472,7 +7585,9 @@
               { icon: '🤡', title: `Freins coupés pour ${wn} !`, text: `${leadJab}${wn} ramasse ${stN} plis de suite alors qu’il a déjà dépassé son ${winPlayer.bid} (${winPlayer.tricks}/${winPlayer.bid}) — quelqu’un pour l’arrêter ? 😂`, tone: 'cold' },
               { icon: '💣', title: `Indigestion de plis !`, text: `${wn} rafle ${stN} plis d’affilée… dommage, il n’en voulait que ${winPlayer.bid} (${winPlayer.tricks}/${winPlayer.bid}) — au Whist ça fait mal !`, tone: 'cold' },
               { icon: '🔥', title: `Auto-combustion (×${stN}) !`, text: `${wn} empile ${stN} plis d’affilée et explose son contrat de ${winPlayer.bid} (${winPlayer.tricks}/${winPlayer.bid}) — trop de plis = catastrophe !`, tone: 'cold' },
-              { icon: '🤦', title: `Ça déborde chez ${wn} !`, text: `Déjà ${winPlayer.tricks} plis sur ${winPlayer.bid} demandés (${stN} de suite) : ${wn} ne sait plus s’arrêter !`, tone: 'cold' }
+              { icon: '🤦', title: `Ça déborde chez ${wn} !`, text: `Déjà ${winPlayer.tricks} plis sur ${winPlayer.bid} demandés (${stN} de suite) : ${wn} ne sait plus s’arrêter !`, tone: 'cold' },
+              { icon: '🚂', title: `Train fou sans conducteur !`, text: `${wn} avale ${stN} plis consécutifs alors que son contrat (${winPlayer.bid}) est déjà explosé (${winPlayer.tricks}/${winPlayer.bid}) 😂 !`, tone: 'cold' },
+              { icon: '🎈', title: `Surchauffe fatale : ${wn}`, text: `On lui avait dit d’en faire ${winPlayer.bid}, il en est déjà à ${winPlayer.tricks} (${stN} de suite) — mauvais timing !`, tone: 'cold' }
             ]);
           } else {
             const remNeed = winPlayer.bid - winPlayer.tricks;
@@ -7482,7 +7597,33 @@
               { icon: '⚡', title: `Mode turbo : ${wn} !`, text: `${stN} plis d’affilée dans l’escarcelle de ${wn} (${winPlayer.tricks}/${winPlayer.bid}) — ça déroule !`, tone: 'fire' },
               { icon: '🚀', title: `Festival de ${wn} !`, text: `${wn} domine la table avec ${stN} plis consécutifs : ${tail}`, tone: 'up' },
               { icon: '👑', title: `Main de fer : ${wn} !`, text: `Personne ne passe devant ${wn} sur les ${stN} derniers plis (${winPlayer.tricks}/${winPlayer.bid}) — solide !`, tone: 'fire' },
-              { icon: '🎯', title: `En pilote automatique !`, text: `${wn} enchaîne ${stN} plis propres vers son contrat (${winPlayer.tricks}/${winPlayer.bid}) — du velours ✨ !`, tone: 'up' }
+              { icon: '🎯', title: `En pilote automatique !`, text: `${wn} enchaîne ${stN} plis propres vers son contrat (${winPlayer.tricks}/${winPlayer.bid}) — du velours ✨ !`, tone: 'up' },
+              { icon: '🌪️', title: `Ouragan ${wn} (×${stN}) !`, text: `${wn} balaie la table ${stN} fois de suite : ${tail}`, tone: 'fire' },
+              { icon: '🎸', title: `Solo magistral de ${wn} !`, text: `Et de ${stN} plis d’affilée pour ${wn} (${winPlayer.tricks}/${winPlayer.bid}) — le public applaudit 👏 !`, tone: 'up' }
+            ]);
+          }
+        } else if (closeStealVictim && !overBusted && winPlayer.bid !== null) {
+          const ct = cardText(winCard), vt = cardText(closeStealVictim.card), vn = closeStealVictim.name;
+          midEv = pickFreshFeed('mid_last_card_steal', [
+            { icon: '🦊', title: `Vol au millimètre !`, text: `${wn} coiffe ${vn} sur le poteau : ${ct} sur ${vt} (${winPlayer.tricks}/${winPlayer.bid}) — cruel !`, tone: 'fun' },
+            { icon: '⚡', title: `Braquage en dernier !`, text: `${vn} y croyait avec son ${vt}… ${wn} dégaine le ${ct} au buzzer (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'fire' },
+            { icon: '😈', title: `Pickpocket de la table !`, text: `${wn} chipe le pli à ${vn} d’un souffle (${ct} vs ${vt}) — ça va râler 😂 !`, tone: 'fun' },
+            { icon: '🎯', title: `Précision suisse !`, text: `Juste ce qu’il fallait : ${wn} pose ${ct} pile au-dessus du ${vt} de ${vn} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'up' },
+            { icon: '🥊', title: `KO au gong !`, text: `Dernière carte du pli : ${wn} sort ${ct} et douche les espoirs de ${vn} (${vt}) !`, tone: 'fire' }
+          ]);
+        } else if (leadTrickSuit === state.trumpSuit && trumpsInTrick.length >= 3 && winCard && winCard.r >= 12) {
+          const ct = cardText(winCard);
+          if (overBusted) {
+            midEv = pickFreshFeed('mid_trump_war_bad', [
+              { icon: '💥', title: `Bataille d’atouts fatale !`, text: `${trumpsInTrick.length} atouts sur le tapis ! ${wn} gagne au ${ct}… mais explose son contrat (${winPlayer.tricks}/${winPlayer.bid}) 😬 !`, tone: 'cold' },
+              { icon: '⚔️', title: `Atout trop puissant !`, text: `Pluie d’atouts : le ${ct} de ${wn} l’emporte malgré lui (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'cold' }
+            ]);
+          } else {
+            midEv = pickFreshFeed('mid_trump_war_ok', [
+              { icon: '⚔️', title: `Choc des atouts !`, text: `${trumpsInTrick.length} atouts jetés dans l’arène — ${wn} impose sa loi avec ${ct} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'fire' },
+              { icon: '👑', title: `Patron de l’atout : ${wn} !`, text: `Duel d’atouts remporté haut la main par ${wn} avec ${ct} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'crown' },
+              { icon: '🔥', title: `Artillerie lourde !`, text: `Ça claque de l’atout partout : ${wn} rafle la mise au ${ct} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'fire' },
+              { icon: '🛡️', title: `Nettoyage d’atouts !`, text: `${trumpsInTrick.length} atouts tombés d’un coup — ${wn} reste debout avec ${ct} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'up' }
             ]);
           }
         } else if (winCard && winCard.r <= 3 && winCard.s !== state.trumpSuit) {
@@ -7492,7 +7633,9 @@
               { icon: '🤡', title: `Piégé par un ${ct} !`, text: `La honte suprême ! ${wn} ramasse un pli de trop (${winPlayer.tricks}/${winPlayer.bid}) avec un minuscule ${ct} 😂 !`, tone: 'cold' },
               { icon: '💀', title: `Trahison du ${ct} !`, text: `Incroyable poisse : ${wn} explose son contrat (${winPlayer.tricks}/${winPlayer.bid}) à cause d’un pauvre ${ct} !`, tone: 'cold' },
               { icon: '🙈', title: `Même un ${ct} fait mal !`, text: `${wn} pensait dormir tranquille avec son ${ct}… et ramasse un pli en trop (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'cold' },
-              { icon: '😂', title: `Piège miniature !`, text: `Se faire cramer son contrat (${winPlayer.tricks}/${winPlayer.bid}) par un ${ct} : ${wn} entre dans la légende !`, tone: 'cold' }
+              { icon: '😂', title: `Piège miniature !`, text: `Se faire cramer son contrat (${winPlayer.tricks}/${winPlayer.bid}) par un ${ct} : ${wn} entre dans la légende !`, tone: 'cold' },
+              { icon: '🫠', title: `Mauvaise blague du ${ct} !`, text: `Un tout petit ${ct} qui fait exploser le contrat de ${wn} (${winPlayer.tricks}/${winPlayer.bid}) — fallait l’inventer !`, tone: 'cold' },
+              { icon: '💣', title: `Micro-mine activée !`, text: `${wn} pose son inoffensif ${ct}… et repart avec un pli en trop (${winPlayer.tricks}/${winPlayer.bid}) 😂 !`, tone: 'cold' }
             ]);
           } else {
             const cb = isLastNow ? 'Le dernier refuse d’abdiquer ! ' : '';
@@ -7500,18 +7643,47 @@
               { icon: '🐜', title: `Braquage miniature !`, text: `${cb}${wn} chipe le pli à toute la table avec un minuscule ${ct} (${winPlayer.tricks}/${winPlayer.bid}) — magnifique !`, tone: 'up' },
               { icon: '🎩', title: `Tour de magie !`, text: `${cb}${wn} rafle le pli avec un tout petit ${ct} (${winPlayer.tricks}/${winPlayer.bid}) — quel culot ✨ !`, tone: 'up' },
               { icon: '😂', title: `Hold-up au ${ct} !`, text: `Toute la table s’incline devant le minuscule ${ct} de ${wn} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'fun' },
-              { icon: '✨', title: `Micro-carte, maxi-effet !`, text: `${wn} transforme un simple ${ct} en pli gagnant (${winPlayer.tricks}/${winPlayer.bid}) — chapeau !`, tone: 'up' }
+              { icon: '✨', title: `Micro-carte, maxi-effet !`, text: `${wn} transforme un simple ${ct} en pli gagnant (${winPlayer.tricks}/${winPlayer.bid}) — chapeau !`, tone: 'up' },
+              { icon: '🐭', title: `David bat Goliath !`, text: `Avec un tout petit ${ct}, ${wn} embarque le pli au nez de tout le monde (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'up' },
+              { icon: '😎', title: `Classe insolente !`, text: `Pas besoin d’As : ${wn} encaisse le pli au ${ct} (${winPlayer.tricks}/${winPlayer.bid}) !`, tone: 'fun' }
             ]);
           }
-        } else if (cardsLeftNow >= 1 && cardsLeftNow <= 2) {
-          // Cheeky mid-round alert: someone who bid high still has 0 tricks with almost no cards left!
+        } else if (!overBusted && winPlayer.bid >= 3 && winPlayer.tricks === winPlayer.bid && cardsLeftNow >= 2) {
+          midEv = pickFreshFeed('mid_contract_locked', [
+            { icon: '🔒', title: `Contrat atteint : ${wn} !`, text: `${wn} boucle déjà ses ${winPlayer.bid} plis (${winPlayer.tricks}/${winPlayer.bid}) — maintenant place au slalom sur les ${cardsLeftNow} dernières cartes !`, tone: 'up' },
+            { icon: '🛡️', title: `Mode esquive activé !`, text: `${wn} tient son gros contrat à ${winPlayer.bid} plis — interdiction d’en toucher un de plus !`, tone: 'gold' },
+            { icon: '🎯', title: `Objectif ${winPlayer.bid}/${winPlayer.bid} validé !`, text: `${wn} a rempli sa mission en avance — la table va-t-elle lui tendre un piège ? 😈`, tone: 'gold' },
+            { icon: '😎', title: `Mission presque accomplie !`, text: `${wn} est pile à ${winPlayer.bid}/${winPlayer.bid} avec ${cardsLeftNow} cartes en main — défense maximale !`, tone: 'up' }
+          ]);
+        } else if (cardsLeftNow === 1 && state.cardsPerRound >= 4) {
+          const zeroTight = state.players.find(pl => pl.bid === 0 && pl.tricks === 0);
           const stranded = state.players.find(pl => pl.bid >= 2 && pl.tricks === 0 && (state.hands[pl.id] || []).length < pl.bid);
+          if (zeroTight) {
+            const zn = zeroTight.name;
+            midEv = pickFreshFeed('mid_zero_sweat', [
+              { icon: '🥷', title: `Zéro en suspense : ${zn} !`, text: `Dernière carte ! ${zn} tient encore son 0 parfait sur ${state.cardsPerRound} plis — tension maximale !`, tone: 'gold' },
+              { icon: '🧊', title: `Sang-froid de ${zn} !`, text: `Plus qu’un pli à esquiver pour valider un 0 héroïque sur ${state.cardsPerRound} cartes !`, tone: 'up' },
+              { icon: '👀', title: `Tous les yeux sur ${zn} !`, text: `${zn} est à 1 carte du 0 parfait — qui va tenter de lui glisser le dernier pli ? 😈`, tone: 'fun' }
+            ]);
+          } else if (stranded) {
+            const sn = stranded.name;
+            midEv = pickFreshFeed('mid_dry_spell', [
+              { icon: '🏜️', title: `Désert absolu pour ${sn} !`, text: `${sn} avait annoncé ${stranded.bid} plis… toujours 0 au compteur et plus assez de cartes ! 🌵`, tone: 'cold' },
+              { icon: '🔭', title: `Plis portés disparus !`, text: `Avis de recherche : les ${stranded.bid} plis promis par ${sn} restent introuvables (0/${stranded.bid}) 😂 !`, tone: 'cold' },
+              { icon: '📉', title: `Mission impossible pour ${sn} !`, text: `Mathématiquement cuit : ${sn} est toujours à 0/${stranded.bid} avec ${cardsLeftNow} carte en main !`, tone: 'cold' },
+              { icon: '😅', title: `Trop optimiste, ${sn} ?`, text: `${sn} visait ${stranded.bid} plis mais reste bloqué à 0 — dur dur !`, tone: 'cold' },
+              { icon: '🌵', title: `Sécheresse totale chez ${sn}`, text: `Zéro pli encaissé sur ${stranded.bid} annoncés — la manche s’annonce très chère pour ${sn} !`, tone: 'cold' },
+              { icon: '🪫', title: `Batterie à plat pour ${sn} !`, text: `Plus que 1 carte et toujours 0/${stranded.bid} pour ${sn} — il faudra se refaire à la prochaine !`, tone: 'cold' }
+            ]);
+          }
+        } else if (cardsLeftNow === 2) {
+          const stranded = state.players.find(pl => pl.bid >= 3 && pl.tricks === 0);
           if (stranded) {
             const sn = stranded.name;
             midEv = pickFreshFeed('mid_dry_spell', [
               { icon: '🏜️', title: `Désert absolu pour ${sn} !`, text: `${sn} avait annoncé ${stranded.bid} plis… toujours 0 au compteur et plus assez de cartes ! 🌵`, tone: 'cold' },
               { icon: '🔭', title: `Plis portés disparus !`, text: `Avis de recherche : les ${stranded.bid} plis promis par ${sn} restent introuvables (0/${stranded.bid}) 😂 !`, tone: 'cold' },
-              { icon: '📉', title: `Mission impossible pour ${sn} !`, text: `Mathématiquement cuit : ${sn} est toujours à 0/${stranded.bid} avec ${cardsLeftNow} carte${cardsLeftNow > 1 ? 's' : ''} en main !`, tone: 'cold' },
+              { icon: '📉', title: `Mission impossible pour ${sn} !`, text: `Mathématiquement cuit : ${sn} est toujours à 0/${stranded.bid} avec ${cardsLeftNow} cartes en main !`, tone: 'cold' },
               { icon: '😅', title: `Trop optimiste, ${sn} ?`, text: `${sn} visait ${stranded.bid} plis mais reste bloqué à 0 — la suite s’annonce compliquée !`, tone: 'cold' }
             ]);
           }
@@ -7666,7 +7838,10 @@
             { icon: '⚡', title: `Putsch en tête !`, text: `Changement de trône : ${ns.name} détrône ${vName} et prend les commandes (${scTxt}) !`, tone: 'crown' },
             { icon: '🏆', title: `${ns.name} passe devant !`, text: `Exit ${vName}, c’est désormais ${ns.name} qui mène la danse avec ${scTxt} !`, tone: 'crown' },
             { icon: '👑', title: `La couronne change de tête !`, text: `${ns.name} double ${vName} et s’installe au sommet (${scTxt}) — ça chauffe !`, tone: 'crown' },
-            { icon: '🚀', title: `Nouveau leader : ${ns.name} !`, text: `${ns.name} s’empare de la 1ère place${victimTxt} (${scTxt}) — tiendra-t-il la cadence ?`, tone: 'crown' }
+            { icon: '🚀', title: `Nouveau leader : ${ns.name} !`, text: `${ns.name} s’empare de la 1ère place${victimTxt} (${scTxt}) — tiendra-t-il la cadence ?`, tone: 'crown' },
+            { icon: '🦁', title: `Roi de la table : ${ns.name} !`, text: `Passage de relais au sommet : ${ns.name} (${scTxt}) déloge ${vName} et prend la tête !`, tone: 'crown' },
+            { icon: '🔥', title: `Révolution en tête !`, text: `${vName} perd sa couronne au profit de ${ns.name} (${scTxt}) — la bataille est lancée !`, tone: 'crown' },
+            { icon: '🌟', title: `${ns.name} prend le pouvoir !`, text: `Coup d’éclat : ${ns.name} grimpe sur le trône (${scTxt}) devant ${vName} !`, tone: 'crown' }
           ]);
           rankInsights.push({ priority: 110, ...ev });
         } else if (rDelta >= 2) {
@@ -7675,7 +7850,9 @@
             { icon: '📈', title: `Fulgurante montée !`, text: `Fusée ${ns.name} ! +${rDelta} places au classement, le voilà ${formatRank(ns.rank)} (${scTxt}) ✨ !`, tone: 'up' },
             { icon: '⚡', title: `Retour canon de ${ns.name} !`, text: `${ns.name} avale ${rDelta} adversaires d’un coup et débarque ${formatRank(ns.rank)} (${scTxt}) !`, tone: 'up' },
             { icon: '🌟', title: `Accélération éclair !`, text: `Belle envolée : ${ns.name} bondit de ${rDelta} rangs pour s’installer ${formatRank(ns.rank)} (${scTxt}) 👏 !`, tone: 'up' },
-            { icon: '🔥', title: `Opération remontada !`, text: `${ns.name} met le turbo (+${rDelta} places → ${formatRank(ns.rank)}, ${scTxt}) — la concurrence tremble !`, tone: 'up' }
+            { icon: '🔥', title: `Opération remontada !`, text: `${ns.name} met le turbo (+${rDelta} places → ${formatRank(ns.rank)}, ${scTxt}) — la concurrence tremble !`, tone: 'up' },
+            { icon: '🏎️', title: `Dépassement par l’extérieur !`, text: `Vroum ! ${ns.name} double ${rDelta} joueurs en une manche et file ${formatRank(ns.rank)} (${scTxt}) !`, tone: 'up' },
+            { icon: '🧗', title: `Ascension express : ${ns.name} !`, text: `+${rDelta} places gagnées d’un seul coup pour ${ns.name} (${formatRank(ns.rank)}, ${scTxt}) — chapeau !`, tone: 'up' }
           ]);
           rankInsights.push({ priority: 91 + rDelta * 3, ...ev });
         } else if (rDelta <= -2) {
@@ -7685,7 +7862,9 @@
             { icon: '🪂', title: `Parachute oublié !`, text: `${ns.name} dégringole de ${lost} places sans filet et atterrit ${formatRank(ns.rank)} (${scTxt}) 😬 !`, tone: 'cold' },
             { icon: '💥', title: `Trou d’air pour ${ns.name} !`, text: `Ouch ! −${lost} places au classement pour ${ns.name}, désormais ${formatRank(ns.rank)} (${scTxt}) !`, tone: 'cold' },
             { icon: '🛷', title: `Glissade express !`, text: `${ns.name} perd ${lost} rangs en une manche et file ${formatRank(ns.rank)} (${scTxt}) — attention à la pente !`, tone: 'cold' },
-            { icon: '😬', title: `Descente brutale !`, text: `Gros coup dur : ${ns.name} recule de ${lost} places (${formatRank(ns.rank)}, ${scTxt}) !`, tone: 'cold' }
+            { icon: '😬', title: `Descente brutale !`, text: `Gros coup dur : ${ns.name} recule de ${lost} places (${formatRank(ns.rank)}, ${scTxt}) !`, tone: 'cold' },
+            { icon: '🕳️', title: `Trappe ouverte sous ${ns.name} !`, text: `Boum ! −${lost} rangs en une seule manche : ${ns.name} retombe ${formatRank(ns.rank)} (${scTxt}) 😂 !`, tone: 'cold' },
+            { icon: '⛷️', title: `Hors-piste pour ${ns.name} !`, text: `${ns.name} dévale ${lost} places au classement (${formatRank(ns.rank)}, ${scTxt}) — va falloir remonter !`, tone: 'cold' }
           ]);
           rankInsights.push({ priority: 89 + lost * 3, ...ev });
         } else if (ns.rank <= 3 && oldR >= 4 && curRound >= 2 && nPlayers >= 4) {
@@ -7693,7 +7872,8 @@
             { icon: '🥉', title: `Cap sur le podium !`, text: `${ns.name} grimpe ${formatRank(ns.rank)} (${scTxt}) et débarque sur le podium ✨ !`, tone: 'up' },
             { icon: '🎉', title: `Bienvenue dans le Top 3 !`, text: `${ns.name} s’invite sur le podium (${formatRank(ns.rank)}, ${scTxt}) — jolie percée 👏 !`, tone: 'up' },
             { icon: '🏅', title: `Podium débloqué !`, text: `${ns.name} intègre le trio de tête (${formatRank(ns.rank)}, ${scTxt}) — ça sent bon !`, tone: 'up' },
-            { icon: '✨', title: `${ns.name} vise les médailles !`, text: `Belle poussée : ${ns.name} monte ${formatRank(ns.rank)} (${scTxt}) et rejoint le podium !`, tone: 'up' }
+            { icon: '✨', title: `${ns.name} vise les médailles !`, text: `Belle poussée : ${ns.name} monte ${formatRank(ns.rank)} (${scTxt}) et rejoint le podium !`, tone: 'up' },
+            { icon: '🚀', title: `Entrée fracassante au Top 3 !`, text: `${ns.name} s’installe sur la boîte (${formatRank(ns.rank)}, ${scTxt}) — bien joué !`, tone: 'up' }
           ]);
           rankInsights.push({ priority: 79, ...ev });
         }
@@ -7730,7 +7910,10 @@
           { icon: '⚡', title: `Série brûlante : ${pn} !`, text: `Et de ${p.streak} de suite pour ${pn} (${scTxt}) — tout lui réussit en ce moment ✨ !`, tone: 'fire' },
           { icon: '🎯', title: `Sniper en action (×${p.streak}) !`, text: `${pn} vise juste ${p.streak} manches d’affilée (${scTxt}) — la concurrence est prévenue !`, tone: 'up' },
           { icon: '🚀', title: `Intouchable : ${pn} !`, text: `${p.streak} contrats validés consécutivement ${posTag} (${scTxt}) — superbe dynamique 👏 !`, tone: 'fire' },
-          { icon: '✨', title: `État de grâce pour ${pn} !`, text: `On dirait que ${pn} lit dans les cartes : ${p.streak} réussites d’affilée (${scTxt}) !`, tone: 'up' }
+          { icon: '✨', title: `État de grâce pour ${pn} !`, text: `On dirait que ${pn} lit dans les cartes : ${p.streak} réussites d’affilée (${scTxt}) !`, tone: 'up' },
+          { icon: '🏆', title: `Série royale : ${pn} (×${p.streak}) !`, text: `Inarrêtable ! ${pn} enchaîne ${p.streak} contrats validés ${posTag} (${scTxt}) 👏 !`, tone: 'crown' },
+          { icon: '💎', title: `Horloge suisse : ${pn} !`, text: `${p.streak} manches d’affilée pile dans le mille (${scTxt}) — quelle maîtrise !`, tone: 'up' },
+          { icon: '☄️', title: `Comète ${pn} (×${p.streak}) !`, text: `Tout ce que ${pn} touche se transforme en points (${scTxt}) — la table cherche la parade !`, tone: 'fire' }
         ]);
         streakInsights.push({ priority: 112 + p.streak * 5, ...ev });
       } else if (p.missedStreak >= 3) {
@@ -7748,7 +7931,10 @@
               { icon: '😬', title: `Rien ne passe pour ${pn} !`, text: `${ms} manches sans valider un contrat (${scTxt}) — le GPS des annonces est totalement déréglé 🧭 !`, tone: 'cold' },
               { icon: '🌧️', title: `Orage sur ${pn} (×${ms}) !`, text: `${pn} collectionne ${ms} échecs d’affilée — qui lui prête un parapluie ? ☔`, tone: 'cold' },
               { icon: '💀', title: `Panique à bord chez ${pn} !`, text: `Et de ${ms} ratés consécutifs pour ${pn} (${formatRank(myRank)}) — la table se régale 😈 !`, tone: 'cold' },
-              { icon: '📉', title: `Brouillard total : ${pn}`, text: `${pn} loupe son ${ms}e contrat de suite — ça devient un style artistique 😂 !`, tone: 'cold' }
+              { icon: '📉', title: `Brouillard total : ${pn}`, text: `${pn} loupe son ${ms}e contrat de suite — ça devient un style artistique 😂 !`, tone: 'cold' },
+              { icon: '🧭', title: `Boussole cassée : ${pn} (×${ms})`, text: `${ms} ratés consécutifs pour ${pn} (${scTxt}) — on t’offre un GPS pour la prochaine ? 😂`, tone: 'cold' },
+              { icon: '🫣', title: `Aïe aïe aïe, ${pn} !`, text: `${pn} signe un ${ms}e faux pas d’affilée — les cartes ne veulent vraiment pas coopérer !`, tone: 'cold' },
+              { icon: '🧊', title: `Période glaciaire chez ${pn}`, text: `Toujours pas de contrat validé depuis ${ms} manches (${scTxt}) — sortez la doudoune 🧥 !`, tone: 'cold' }
             ]);
         streakInsights.push({ priority: 108 + ms * 4, ...ev });
       } else if (prevStreak >= 3 && !exact) {
@@ -7795,7 +7981,9 @@
             { icon: '🐢', title: `Compteur au ralenti !`, text: `À ce rythme (${scTxt}, ${l4Txt}), ${pn} va finir la partie la semaine prochaine 😂 !`, tone: 'cold' },
             { icon: '🚧', title: `Embouteillage pour ${pn} !`, text: `${pn} fait du surplace (${l4Txt}, total ${scTxt}) — quelqu’un peut desserrer le frein à main ? 🐌`, tone: 'cold' },
             { icon: '⏳', title: `Mode tortue activé : ${pn}`, text: `${pn} plafonne à ${scTxt} après ${roundsDone} manches (${l4Txt}) — la fusée refuse de décoller !`, tone: 'cold' },
-            { icon: '🦥', title: `Zéro urgence pour ${pn} !`, text: `Progression ultra-zen pour ${pn} (${formatRank(myRank)}, ${l4Txt}) — la table file devant !`, tone: 'cold' }
+            { icon: '🦥', title: `Zéro urgence pour ${pn} !`, text: `Progression ultra-zen pour ${pn} (${formatRank(myRank)}, ${l4Txt}) — la table file devant !`, tone: 'cold' },
+            { icon: '🛴', title: `En trottinette contre des fusées !`, text: `${pn} grappille péniblement (${l4Txt}, total ${scTxt}) pendant que les autres foncent 😂 !`, tone: 'cold' },
+            { icon: '🪫', title: `Mode économie d’énergie : ${pn}`, text: `Seulement ${l4Txt} pour ${pn} (${formatRank(myRank)}) — pense à recharger la batterie 🔋 !`, tone: 'cold' }
           ]);
           streakInsights.push({ priority: isLast ? 99 : 92, ...ev });
         }
@@ -7819,7 +8007,9 @@
             { icon: '🌪️', title: `Yoyo intégral chez ${pn} !`, text: `${pn} alterne coups de maître (+${maxD}) et sorties de route (${minD}) — la régularité, il connaît pas 😂 !`, tone: 'fun' },
             { icon: '⚡', title: `Tension électrique : ${pn}`, text: `Un coup +${maxD}, un coup ${minD} : le graphique de ${pn} ressemble à un électrocardiogramme ! 💓`, tone: 'fun' },
             { icon: '🎲', title: `Tout ou rien pour ${pn} !`, text: `Zéro demi-mesure chez ${pn} (entre +${maxD} et ${minD} pts) — le suspense à l’état pur !`, tone: 'fun' },
-            { icon: '🎪', title: `Spectacle garanti : ${pn} !`, text: `Volatilité maximale pour ${pn} (+${maxD} / ${minD}) : personne ne sait quelle version va jouer la manche suivante !`, tone: 'fun' }
+            { icon: '🎪', title: `Spectacle garanti : ${pn} !`, text: `Volatilité maximale pour ${pn} (+${maxD} / ${minD}) : personne ne sait quelle version va jouer la manche suivante !`, tone: 'fun' },
+            { icon: '🎢', title: `Grand huit signé ${pn} !`, text: `De +${maxD} à ${minD} en un clin d’œil : ${pn} adore donner des sueurs froides à son score 😂 !`, tone: 'fun' },
+            { icon: '🌦️', title: `Météo imprévisible : ${pn}`, text: `Soleil éclatant (+${maxD}), puis averse (${minD}) — les montagnes russes de ${pn} animent la soirée !`, tone: 'fun' }
           ]);
           streakInsights.push({ priority: 93, ...ev });
         }
@@ -7874,7 +8064,10 @@
           { icon: '🐢', title: `Faux modeste démasqué !`, text: `${pn} jouait les timides à ${p.bid} et finit noyé sous ${p.tricks} plis (${dTxt}) — puni pour excès de prudence !`, tone: 'cold' },
           { icon: '💥', title: `Overdose de plis : ${pn} !`, text: `Vouloir ${p.bid} et en prendre ${p.tricks} (${dTxt}) : ${pn} a oublié que le but n’est PAS de tout ramasser 😂 !`, tone: 'cold' },
           { icon: '🚨', title: `Contrat pulvérisé par excès !`, text: `${pn} déborde complètement (${p.tricks} plis au lieu de ${p.bid}, ${dTxt}) — mauvais calcul !`, tone: 'cold' },
-          { icon: '🙈', title: `Beaucoup trop gourmand !`, text: `Trop de plis tue le contrat : ${pn} finit à ${p.tricks}/${p.bid} (${dTxt}) — dommage !`, tone: 'cold' }
+          { icon: '🙈', title: `Beaucoup trop gourmand !`, text: `Trop de plis tue le contrat : ${pn} finit à ${p.tricks}/${p.bid} (${dTxt}) — dommage !`, tone: 'cold' },
+          { icon: '🍽️', title: `Assiette trop pleine pour ${pn} !`, text: `${pn} avait commandé ${p.bid} plis et se fait servir ${p.tricks} (${dTxt}) — l’addition fait mal 😂 !`, tone: 'cold' },
+          { icon: '🧯', title: `Surchauffe de plis : ${pn} !`, text: `Prendre ${p.tricks} plis quand on n’en annonce que ${p.bid} (${dTxt}) : la timidité coûte cher au Whist !`, tone: 'cold' },
+          { icon: '😬', title: `Mauvaise surprise : +${p.tricks - p.bid} pli${p.tricks - p.bid > 1 ? 's' : ''} de trop !`, text: `${pn} sous-estime complètement sa main (${p.tricks} faits sur ${p.bid}, ${dTxt}) — ça pique !`, tone: 'cold' }
         ]);
         funInsights.push({ priority: 85 + (p.tricks - p.bid) * 4, ...ev });
       } else if (!exact && (p.bid - p.tricks >= 2 || (p.bid > p.tricks && p.overbidCount >= 2))) {
@@ -7883,11 +8076,109 @@
           { icon: '🎈', title: `Annonce gonflée à l’hélium !`, text: `${pn} voyait grand à ${p.bid} plis… la réalité lui en laisse ${p.tricks} (${dTxt}) 😂 !`, tone: 'fun' },
           { icon: '🔮', title: `Vision un peu optimiste !`, text: `${pn} avait promis ${p.bid} plis et rentre avec ${p.tricks} (${dTxt}) — la table n’a pas fait de cadeau !`, tone: 'fun' },
           { icon: '💸', title: `Chèque sans provision !`, text: `${pn} s’est enflammé à ${p.bid} pour finir à ${p.tricks} plis (${dTxt}) — aïe !`, tone: 'cold' },
-          { icon: '😂', title: `Rêveur de la manche : ${pn}`, text: `Entre ${p.bid} annoncés et ${p.tricks} faits (${dTxt}), il y avait un petit gouffre !`, tone: 'fun' }
+          { icon: '😂', title: `Rêveur de la manche : ${pn}`, text: `Entre ${p.bid} annoncés et ${p.tricks} faits (${dTxt}), il y avait un petit gouffre !`, tone: 'fun' },
+          { icon: '🪄', title: `Plis imaginaires : ${pn} !`, text: `${pn} voyait ${p.bid} plis dans sa main… il n’y en avait que ${p.tricks} (${dTxt}) 😂 !`, tone: 'fun' },
+          { icon: '📉', title: `Promesse non tenue !`, text: `${pn} a vendu du rêve à ${p.bid} plis et livre ${p.tricks} (${dTxt}) — dur retour sur terre !`, tone: 'cold' },
+          { icon: '🎯', title: `Un peu trop ambitieux, ${pn} !`, text: `Annonce musclée à ${p.bid}, atterrissage à ${p.tricks} (${dTxt}) — la table a serré les vis !`, tone: 'fun' }
         ]);
         funInsights.push({ priority: 84 + (p.bid - p.tricks) * 4, ...ev });
       }
     });
+
+    // 3E. Brand-new rich contextual round insights (Forbidden-Bid Master, Underdog Revolt, Zero Specialist, Summit King, Big Swing, Close Podium, Midpoint!)
+    const maxCardsInGame = Math.max(...state.roundList);
+    const bestDeltaRow = rows.slice().sort((a, b) => (b.delta - a.delta) || (b.total - a.total))[0];
+    const prevLastRank = prevStandings.length ? Math.max(...prevStandings.map(s => s.rank)) : 1;
+
+    // Forbidden-bid hero: forced off natural bid by the rule AND STILL nailed the contract!
+    const forbHero = rows.find(r => r.exact && r.forcedForb && state.cardsPerRound >= 2);
+    if (forbHero) {
+      const ev = pickFreshFeed('rd_forbidden_master', [
+        { icon: '🚫', title: `Maître de l’interdit : ${forbHero.name} !`, text: `Bloqué par l’annonce interdite, ${forbHero.name} s’adapte et valide quand même (+${forbHero.delta} pts) — du grand art 👏 !`, tone: 'up' },
+        { icon: '🧠', title: `Piège déjoué par ${forbHero.name} !`, text: `Dernier à parler, annonce bloquée… et pourtant ${forbHero.name} claque un contrat parfait (+${forbHero.delta} pts) ✨ !`, tone: 'up' },
+        { icon: '🎩', title: `Contrainte transformée en or !`, text: `Forcé de changer son annonce, ${forbHero.name} réussit son pari à ${forbHero.bid} plis (+${forbHero.delta} pts) !`, tone: 'crown' },
+        { icon: '⚡', title: `Sang-froid sous contrainte !`, text: `L’interdiction n’effraie pas ${forbHero.name} : contrat validé pile-poil (+${forbHero.delta} pts) !`, tone: 'up' },
+        { icon: '😎', title: `Même bloqué, ça passe !`, text: `${forbHero.name} contourne le contrat interdit et encaisse +${forbHero.delta} pts avec la manière !`, tone: 'up' }
+      ]);
+      funInsights.push({ priority: 93, ...ev });
+    }
+
+    // Underdog Revolt: entered the round DEAD LAST and signed the single best score of the table!
+    if (hadRoundsBefore && nPlayers >= 3 && bestDeltaRow && bestDeltaRow.exact && bestDeltaRow.delta >= 3 && bestDeltaRow.rankBefore === prevLastRank) {
+      const un = bestDeltaRow.name;
+      const ev = pickFreshFeed('rd_underdog_revolt', [
+        { icon: '🦁', title: `Réveil de la lanterne rouge !`, text: `Dernier avant cette manche, ${un} signe le plus gros coup de la table (+${bestDeltaRow.delta} pts) — la révolte gronde !`, tone: 'up' },
+        { icon: '🔥', title: `Orgueil de champion : ${un} !`, text: `On enterrait ${un} trop vite ! Meilleure perf de la manche (+${bestDeltaRow.delta} pts) — bravo 👏 !`, tone: 'fire' },
+        { icon: '🚀', title: `Coup de tonnerre du fond de grille !`, text: `${un} sort de la dernière place avec la plus belle manche de tous (+${bestDeltaRow.delta} pts) !`, tone: 'up' },
+        { icon: '💪', title: `${un} refuse d’abdiquer !`, text: `Super réaction d’orgueil : +${bestDeltaRow.delta} pts sur cette manche, personne n’a fait mieux !`, tone: 'up' },
+        { icon: '⚡', title: `Contre-attaque de ${un} !`, text: `Parti dernier, ${un} met tout le monde d’accord sur cette manche (+${bestDeltaRow.delta} pts) ✨ !`, tone: 'up' }
+      ]);
+      rankInsights.push({ priority: 95, ...ev });
+    }
+
+    // Zero Specialist: nailed >= 3 Zero contracts across the match!
+    const zeroKing = state.players.find(pl => pl.bid === 0 && pl.tricks === 0 && (pl.zerosMade || 0) >= 3);
+    if (zeroKing) {
+      const zn = zeroKing.name;
+      const ev = pickFreshFeed('rd_zero_specialist', [
+        { icon: '🥷', title: `Spécialiste du Zéro : ${zn} !`, text: `Et de ${zeroKing.zerosMade} contrats à 0 réussis dans la partie pour ${zn} — intouchable en esquive !`, tone: 'up' },
+        { icon: '👻', title: `Le Fantôme officiel : ${zn} !`, text: `Déjà ${zeroKing.zerosMade} zéros parfaits encaissés par ${zn} — personne n’arrive à lui coller un pli !`, tone: 'fun' },
+        { icon: '🧊', title: `Artiste du néant (${zeroKing.zerosMade}× 0) !`, text: `${zn} enchaîne les zéros parfaits (${zeroKing.zerosMade} dans ce match) — un style redoutable ✨ !`, tone: 'up' },
+        { icon: '🕶️', title: `Zéro-man : ${zn} !`, text: `${zeroKing.zerosMade} contrats à 0 validés dans cette partie : ${zn} esquive les balles comme dans Matrix !`, tone: 'fun' }
+      ]);
+      funInsights.push({ priority: 92, ...ev });
+    }
+
+    // Summit / Peak Round King (on the biggest hand of the elevator >= 6 cards!)
+    if (state.cardsPerRound === maxCardsInGame && state.cardsPerRound >= 6 && bestDeltaRow && bestDeltaRow.exact && bestDeltaRow.delta >= 4) {
+      const kn = bestDeltaRow.name;
+      const ev = pickFreshFeed('rd_peak_king', [
+        { icon: '🏔️', title: `Roi du sommet : ${kn} !`, text: `Sur la plus grosse manche (${state.cardsPerRound} cartes), ${kn} rafle la mise avec +${bestDeltaRow.delta} pts (${bestDeltaRow.bid}/${bestDeltaRow.bid}) 👑 !`, tone: 'crown' },
+        { icon: '⛰️', title: `Patron de l’ascenseur !`, text: `Manche reine à ${state.cardsPerRound} cartes domptée par ${kn} (+${bestDeltaRow.delta} pts) — place à la descente !`, tone: 'crown' },
+        { icon: '🌟', title: `Sommet conquis par ${kn} !`, text: `Gros carton sur la manche à ${state.cardsPerRound} cartes : ${kn} empoche +${bestDeltaRow.delta} pts 👏 !`, tone: 'up' },
+        { icon: '🦅', title: `Au-dessus du lot au sommet !`, text: `${kn} domine la manche reine (${state.cardsPerRound} cartes) avec un superbe +${bestDeltaRow.delta} pts !`, tone: 'crown' }
+      ]);
+      funInsights.push({ priority: 97, ...ev });
+    }
+
+    // Big Swing against the previous leader (chaser shrinks gap by >= 5 pts in one round!)
+    if (hadRoundsBefore && prevLeader && bestDeltaRow && bestDeltaRow.id !== prevLeader.id) {
+      const prevLeadRow = rows.find(r => r.id === prevLeader.id);
+      if (prevLeadRow && prevLeadRow.delta <= -1 && bestDeltaRow.delta >= 4 && (bestDeltaRow.delta - prevLeadRow.delta) >= 6) {
+        const swing = bestDeltaRow.delta - prevLeadRow.delta;
+        const ev = pickFreshFeed('rd_big_swing', [
+          { icon: '⚡', title: `Coup de massue (+${swing} pts repris) !`, text: `${bestDeltaRow.name} (+${bestDeltaRow.delta}) reprend ${swing} pts d’un coup au leader ${prevLeader.name} (${prevLeadRow.delta}) — le match bascule !`, tone: 'fire' },
+          { icon: '💥', title: `Écart pulvérisé !`, text: `Bascule géante de ${swing} pts entre ${bestDeltaRow.name} (+${bestDeltaRow.delta}) et ${prevLeader.name} (${prevLeadRow.delta}) — ça relance tout !`, tone: 'fire' },
+          { icon: '🌪️', title: `Tornade au classement !`, text: `${bestDeltaRow.name} inflige un ${swing} pts d’écart sur la manche à ${prevLeader.name} — chaud devant !`, tone: 'fire' },
+          { icon: '🚀', title: `Hold-up de ${bestDeltaRow.name} !`, text: `Pendant que ${prevLeader.name} lâche ${prevLeadRow.delta}, ${bestDeltaRow.name} claque +${bestDeltaRow.delta} (${swing} pts repris) !`, tone: 'up' }
+        ]);
+        rankInsights.push({ priority: 99, ...ev });
+      }
+    }
+
+    // Ultra-tight 3-way podium battle after round 4+
+    if (hadRoundsBefore && roundsDone >= 4 && newStandings.length >= 3 && (newStandings[0].score - newStandings[2].score) <= 2 && (curRound - (state.lastDuelAlertRound ?? -99)) >= 2) {
+      state.lastDuelAlertRound = curRound;
+      const [p1, p2, p3] = newStandings;
+      const ev = pickFreshFeed('rd_close_podium', [
+        { icon: '🔥', title: `Podium dans un mouchoir !`, text: `Seulement ${p1.score - p3.score} pt${(p1.score - p3.score) > 1 ? 's' : ''} entre ${p1.name} (${p1.score}), ${p2.name} (${p2.score}) et ${p3.name} (${p3.score}) — thriller total !`, tone: 'gold' },
+        { icon: '⚔️', title: `Bataille à trois au sommet !`, text: `${p1.name}, ${p2.name} et ${p3.name} se tiennent en ${p1.score - p3.score} pts — chaque pli vaut de l’or !`, tone: 'gold' },
+        { icon: '🍿', title: `Suspense électrique !`, text: `Top 3 collé-serré : ${p1.name} (${p1.score}), ${p2.name} (${p2.score}) et ${p3.name} (${p3.score}) — sortez le pop-corn !`, tone: 'fun' },
+        { icon: '🏁', title: `Trio infernal en tête !`, text: `Impossible de prédire le vainqueur entre ${p1.name}, ${p2.name} et ${p3.name} (écart max ${p1.score - p3.score} pts) !`, tone: 'gold' }
+      ]);
+      rankInsights.push({ priority: 86, ...ev });
+    }
+
+    // Halfway-mark midpoint check
+    if (state.roundList.length >= 8 && roundsDone === Math.floor(state.roundList.length / 2) && newStandings.length >= 2) {
+      const top1 = newStandings[0], last1 = newStandings[newStandings.length - 1];
+      const ev = pickFreshFeed('rd_midpoint_check', [
+        { icon: '⏱️', title: `Mi-temps de la partie !`, text: `Déjà la moitié du chemin (${roundsDone}/${state.roundList.length}) : ${top1.name} mène à ${top1.score} pts, ${last1.name} (${last1.score} pts) a encore toute la descente pour se venger !`, tone: 'gold' },
+        { icon: '🏔️', title: `Cap sur la 2e mi-temps !`, text: `Mi-parcours atteint : ${top1.name} vire en tête (${top1.score} pts) — place à la deuxième moitié de l’ascenseur !`, tone: 'gold' },
+        { icon: '📊', title: `Bilan à mi-parcours`, text: `${roundsDone} manches jouées, ${state.roundList.length - roundsDone} restantes : ${top1.name} (${top1.score} pts) tient la corde, rien n’est figé !`, tone: 'gold' }
+      ]);
+      rankInsights.push({ priority: 82, ...ev });
+    }
 
     // Table-wide round verdicts (Joyful full-table sweep, lone survivor, lone victim, or collective crash!)
     if (rows.length >= 3) {
@@ -8014,7 +8305,8 @@
       }
     }
 
-    // Always informative, never cluttered: AT MOST 1 highest-impact announcement per round!
+    // Always informative, never cluttered: AT MOST 1 highest-impact announcement per round,
+    // displayed PERMANENTLY inside #modal-round so players NEVER miss it while waiting for the host!
     rankInsights.sort((a, b) => b.priority - a.priority);
     streakInsights.sort((a, b) => b.priority - a.priority);
     funInsights.sort((a, b) => b.priority - a.priority);
@@ -8023,26 +8315,46 @@
       streakInsights[0],
       funInsights[0]
     ].filter(Boolean).sort((a, b) => b.priority - a.priority);
+    state.roundHighlightEvent = null;
     if (state.roundIdx < state.roundList.length - 1) {
+      let chosenEv = null;
       if (allCand.length > 0) {
-        const topEv = allCand[0];
-        pushFeedEvent(topEv.icon, topEv.title, topEv.text, topEv.tone);
-      } else if (curRound >= 1 && newStandings.length >= 2) {
-        // Varied factual match pulse when nothing dramatic occurred (1 card, super readable!)
+        chosenEv = allCand[0];
+      } else if (newStandings.length >= 2) {
+        // Varied factual & lighthearted match pulse when nothing dramatic occurred (always 1 crisp card in #modal-round!)
         const leader = newStandings[0];
         const runner = newStandings[1];
         const lastP = newStandings[newStandings.length - 1];
         const gap12 = leader.score - runner.score;
         const bestAccP = state.players.slice().sort((a, b) => b.exactCount - a.exactCount)[0];
         const accPct = Math.round((bestAccP.exactCount / roundsDone) * 100);
-        const pulse = pickFreshFeed('rd_pulse', [
-          { icon: '📊', title: `Point manche ${roundsDone}/${state.roundList.length}`, text: `${leader.name} mène (${leader.score} pts) • ${bestAccP.name} à ${accPct}% de précision • ${lastP.name} ferme la marche (${lastP.score} pts).`, tone: 'gold' },
-          { icon: '🏁', title: `État des lieux (M${roundsDone}/${state.roundList.length})`, text: `${leader.name} tient la tête avec ${gap12} pt${gap12 > 1 ? 's' : ''} d’avance sur ${runner.name} — rien n’est joué !`, tone: 'gold' },
-          { icon: '🎯', title: `Précision de la table`, text: `Cap sur la manche ${roundsDone + 1} : ${bestAccP.name} brille à ${accPct}% de contrats exacts, ${leader.name} garde la 1ère place (${leader.score} pts).`, tone: 'gold' },
-          { icon: '👀', title: `Classement à mi-parcours`, text: `En tête : ${leader.name} (${leader.score} pts) devant ${runner.name} (${runner.score}) • ${lastP.name} (${lastP.score}) prépare sa revanche !`, tone: 'gold' },
-          { icon: '🃏', title: `Ambiance de la partie`, text: `Manche ${roundsDone} bouclée : ${leader.name} conserve le fauteuil (${leader.score} pts), ${bestAccP.name} est le plus régulier (${accPct}%).`, tone: 'gold' }
-        ]);
-        pushFeedEvent(pulse.icon, pulse.title, pulse.text, pulse.tone);
+        chosenEv = curRound === 0
+          ? pickFreshFeed('rd_open_pulse', [
+              { icon: '🎬', title: `Mise en jambe réussie !`, text: `1ère manche bouclée : ${leader.name} démarre en tête (${leader.score} pts) — l’ascenseur démarre !`, tone: 'gold' },
+              { icon: '🚀', title: `C’est parti !`, text: `Premier tour de chauffe : ${leader.name} prend les devants (${leader.score} pts), cap sur la manche 2 !`, tone: 'up' },
+              { icon: '🃏', title: `Premiers points au tableau !`, text: `${leader.name} ouvre le bal en tête (${leader.score} pts) — la suite va monter en pression !`, tone: 'gold' },
+              { icon: '✨', title: `Échauffement terminé !`, text: `${leader.name} (${leader.score} pts) signe la meilleure entame — qui va répondre à la manche 2 ?`, tone: 'gold' }
+            ])
+          : pickFreshFeed('rd_pulse', [
+              { icon: '📊', title: `Point manche ${roundsDone}/${state.roundList.length}`, text: `${leader.name} mène (${leader.score} pts) • ${bestAccP.name} à ${accPct}% de précision • ${lastP.name} ferme la marche (${lastP.score} pts).`, tone: 'gold' },
+              { icon: '🏁', title: `État des lieux (M${roundsDone}/${state.roundList.length})`, text: `${leader.name} tient la tête avec ${gap12} pt${gap12 > 1 ? 's' : ''} d’avance sur ${runner.name} — rien n’est joué !`, tone: 'gold' },
+              { icon: '🎯', title: `Précision de la table`, text: `Cap sur la manche ${roundsDone + 1} : ${bestAccP.name} brille à ${accPct}% de contrats exacts, ${leader.name} garde la 1ère place (${leader.score} pts).`, tone: 'gold' },
+              { icon: '👀', title: `Classement en cours`, text: `En tête : ${leader.name} (${leader.score} pts) devant ${runner.name} (${runner.score}) • ${lastP.name} (${lastP.score}) prépare sa revanche !`, tone: 'gold' },
+              { icon: '🃏', title: `Ambiance de la partie`, text: `Manche ${roundsDone} bouclée : ${leader.name} conserve le fauteuil (${leader.score} pts), ${bestAccP.name} est le plus régulier (${accPct}%).`, tone: 'gold' },
+              { icon: '🧭', title: `Boussole du match`, text: `${leader.name} garde le cap (${leader.score} pts), talonné par ${runner.name} (${runner.score} pts) — encore ${state.roundList.length - roundsDone} manches !`, tone: 'gold' },
+              { icon: '⚖️', title: `L’équilibre de la table`, text: `Plus que ${state.roundList.length - roundsDone} manche${(state.roundList.length - roundsDone) > 1 ? 's' : ''} : ${bestAccP.name} tient la cadence (${accPct}% exacts) et ${leader.name} commande à ${leader.score} pts.`, tone: 'gold' },
+              { icon: '🔔', title: `Flash classement`, text: `Top 2 : ${leader.name} (${leader.score}) et ${runner.name} (${runner.score}) — ${lastP.name} (${lastP.score}) attend son moment pour frapper !`, tone: 'gold' }
+            ]);
+      }
+      if (chosenEv) {
+        state.feedSeq += 1;
+        state.roundHighlightEvent = {
+          id: state.feedSeq,
+          icon: chosenEv.icon || '✨',
+          title: chosenEv.title,
+          text: chosenEv.text,
+          tone: chosenEv.tone || 'gold'
+        };
       }
     }
 
@@ -8148,6 +8460,7 @@
     state.trick = [];
     state.trumpCard = null;
     state.trumpSuit = null;
+    state.roundHighlightEvent = null;
     state.completedMatch = null;
     state.lastCompletedTrick = null;
     state.bidVerdict = null;
@@ -8168,12 +8481,12 @@
   }
 
   /* =========================================================
-     GRANDMASTER V5 MATHEMATICAL FAIR-INFO AI
+     GRANDMASTER V6 MATHEMATICAL FAIR-INFO AI
      - #1 Bug-Free Contiguous Rank-Equivalence Pruning (never merges across active trick / winning threshold!)
-     - #2 True Policy-Conditional 2-Stage Bidding Solver (Tempered Bayesian Importance Sampling + exact last-bidder forbidden-bid anticipation!)
-     - #3 Exact Bayesian Hypergeometric 1-Card Bid Solver (exact 3/7 EV break-even + prior-bid conditioning!)
-     - #4 2-Stage Successive-Halving Bayesian Monte Carlo Card Play + Exact 2-Ply H=3 Endgame Tree Search + Last-Seat Zero Self-Sabotage Guardrail
-     - #5 Trump-Remaining, Boss-Aware, Safe Under-Trump & Escape-Card-Preserving Rollout Policy
+     - #2 True Policy-Conditional 3-Stage Bidding Solver + Top-2 Shootout (up to 448 CRN Tempered Bayesian worlds + exact forbidden-bid anticipation!)
+     - #3 Exact 640-World Bayesian Hypergeometric 1-Card Bid Solver (exact 3/7 EV break-even + prior-bid conditioning!)
+     - #4 3-Stage Successive-Halving Bayesian Monte Carlo Card Play + Top-2 Shootout (up to 680 CRN worlds!) + Exact 2-Ply H=3 Endgame Tree + Last-Seat Dominance Guardrails (Zero-Sabotage & Forced-Sweep)
+     - #5 Trump-Remaining, Boss-Aware, Safe Under-Trump & Escape-Card-Preserving Rollout Policy + 0%-False-Positive Forced-Sweep Public Trump-Void Inference
      100% LOYAL / ZERO CHEATING: NEVER inspects opponents' hidden hands!
      ========================================================= */
   function botMakeFastRng() {
@@ -8498,7 +8811,7 @@
       for (let i = 0; i < N; i++) if (i !== seat) oppSeats.push(i);
       const rng = botMakeFastRng();
       let wSum = 0, wWin = 0;
-      for (let k = 0; k < 320; k++) {
+      for (let k = 0; k < 640; k++) {
         const dealt = {};
         dealt[seat] = myCard;
         for (let oi = 0; oi < oppCount; oi++) {
@@ -8682,7 +8995,7 @@
       return { evW, hitW, wTot };
     };
 
-    const r1 = total <= 5 ? 64 : 44;
+    const r1 = total <= 5 ? 104 : 72;
     const b1 = evalBidBatch(cands, r1);
     const evMean = b1.evW.map(v => v / b1.wTot);
     const hitMean = b1.hitW.map(v => v / b1.wTot);
@@ -8691,15 +9004,29 @@
 
     let finalCands = cands, finalEv = evMean, finalHit = hitMean;
     const closeIdx = [];
-    for (let i = 0; i < cands.length; i++) if (best1 - evMean[i] <= 0.55) closeIdx.push(i);
+    for (let i = 0; i < cands.length; i++) if (best1 - evMean[i] <= 0.65) closeIdx.push(i);
     if (closeIdx.length >= 2) {
       closeIdx.sort((a, b) => evMean[b] - evMean[a]);
       const topI = closeIdx.slice(0, 3);
       const subCands = topI.map(i => cands[i]);
-      const b2 = evalBidBatch(subCands, total <= 5 ? 80 : 56);
+      const b2 = evalBidBatch(subCands, total <= 5 ? 144 : 104);
+      const evW2 = topI.map((origI, j) => b1.evW[origI] + b2.evW[j]);
+      const hitW2 = topI.map((origI, j) => b1.hitW[origI] + b2.hitW[j]);
+      const wTot2 = b1.wTot + b2.wTot;
       finalCands = subCands;
-      finalEv = topI.map((origI, j) => (b1.evW[origI] + b2.evW[j]) / (b1.wTot + b2.wTot));
-      finalHit = topI.map((origI, j) => (b1.hitW[origI] + b2.hitW[j]) / (b1.wTot + b2.wTot));
+      finalEv = evW2.map(v => v / wTot2);
+      finalHit = hitW2.map(v => v / wTot2);
+      // Stage-3 Top-2 Shootout when the top 2 bids are razor-close (up to 448 CRN Bayesian worlds!)
+      const order2 = subCands.map((_, j) => j).sort((a, b) => finalEv[b] - finalEv[a]);
+      if (order2.length >= 2 && (finalEv[order2[0]] - finalEv[order2[1]]) <= 0.30) {
+        const pairI = [order2[0], order2[1]];
+        const pairCands = [subCands[pairI[0]], subCands[pairI[1]]];
+        const b3 = evalBidBatch(pairCands, total <= 5 ? 200 : 148);
+        const wTot3 = wTot2 + b3.wTot;
+        finalCands = pairCands;
+        finalEv = pairI.map((pi, j) => (evW2[pi] + b3.evW[j]) / wTot3);
+        finalHit = pairI.map((pi, j) => (hitW2[pi] + b3.hitW[j]) / wTot3);
+      }
     }
 
     // Tiny MC-execution synergy bonus on 5+ player tables where full MC slightly outperforms greedy rollouts on positive bids
@@ -8751,16 +9078,21 @@
     let legal = botPruneEquivLegal(legalRaw, pastDeadIds, handIds, state.trick, trump, needZero);
     if (legal.length === 1) return legal[0].id;
 
-    // Strict Last-Seat Zero Self-Sabotage Guardrail: never win an unwanted trick as last player when a losing card exists!
+    // Strict Last-Seat Dominance Guardrails: never win when need=0 if a loser exists, and always win when forced to sweep (need>=H)!
     const isLast = state.trick.length === N - 1;
-    if (isLast && leadSuit && needZero) {
+    if (isLast && leadSuit && (needZero || need >= H)) {
       const sp = c => (c.s === trump ? 100 + c.r : (c.s === leadSuit ? 40 + c.r : c.r));
       const ws = computeTrickWinner(state.trick, trump);
       const we = state.trick.find(t => t.seat === ws);
       if (we) {
         const wp = sp(we.card);
-        const losers = legal.filter(c => sp(c) <= wp);
-        if (losers.length >= 1) legal = losers;
+        if (needZero) {
+          const losers = legal.filter(c => sp(c) <= wp);
+          if (losers.length >= 1) legal = losers;
+        } else {
+          const winners = legal.filter(c => sp(c) > wp);
+          if (winners.length >= 1) legal = winners;
+        }
       }
       if (legal.length === 1) return legal[0].id;
     }
@@ -8934,23 +9266,39 @@
       return { sums, wTot };
     };
 
-    const r1 = H === 2 ? 160 : (H === 3 ? 95 : (H === 4 ? 85 : (H === 5 ? 65 : (H === 6 ? 50 : (H <= 8 ? 38 : 28)))));
+    const r1 = H === 2 ? 240 : (H === 3 ? 145 : (H === 4 ? 128 : (H === 5 ? 100 : (H === 6 ? 78 : (H <= 8 ? 60 : 44)))));
     const e1 = evalCandidates(legal, r1);
     let best1 = -Infinity;
     for (let i = 0; i < legal.length; i++) if (e1.sums[i] / e1.wTot > best1) best1 = e1.sums[i] / e1.wTot;
 
     const topIdx = [];
-    for (let i = 0; i < legal.length; i++) if (best1 - e1.sums[i] / e1.wTot <= 0.45) topIdx.push(i);
+    for (let i = 0; i < legal.length; i++) if (best1 - e1.sums[i] / e1.wTot <= 0.52) topIdx.push(i);
     if (topIdx.length === 1) return legal[topIdx[0]].id;
     topIdx.sort((a, b) => e1.sums[b] - e1.sums[a]);
     const finalists = topIdx.slice(0, 3);
-    const r2 = H === 2 ? 140 : (H === 3 ? 105 : (H <= 5 ? 90 : (H <= 7 ? 64 : 44)));
+    const r2 = H === 2 ? 220 : (H === 3 ? 165 : (H <= 5 ? 140 : (H <= 7 ? 104 : 76)));
     const e2 = evalCandidates(finalists.map(i => legal[i]), r2);
 
-    let winPos = finalists[0], bestAvg = -Infinity;
-    for (let j = 0; j < finalists.length; j++) {
-      const idx = finalists[j];
-      const avg = (e1.sums[idx] + e2.sums[j]) / (e1.wTot + e2.wTot);
+    let sums2 = finalists.map((idx, j) => e1.sums[idx] + e2.sums[j]);
+    let wTot2 = e1.wTot + e2.wTot;
+    let finalIds = finalists;
+
+    // Stage-3 Top-2 Shootout when the top 2 cards are razor-close (up to 680 CRN Bayesian worlds!)
+    const ord2 = finalists.map((_, j) => j).sort((a, b) => sums2[b] - sums2[a]);
+    if (ord2.length >= 2 && ((sums2[ord2[0]] - sums2[ord2[1]]) / wTot2) <= 0.30) {
+      const p0 = ord2[0], p1 = ord2[1];
+      const pairIdx = [finalists[p0], finalists[p1]];
+      const r3 = H === 2 ? 220 : (H === 3 ? 180 : (H <= 5 ? 150 : (H <= 7 ? 110 : 80)));
+      const e3 = evalCandidates([legal[pairIdx[0]], legal[pairIdx[1]]], r3);
+      sums2 = [sums2[p0] + e3.sums[0], sums2[p1] + e3.sums[1]];
+      wTot2 = wTot2 + e3.wTot;
+      finalIds = pairIdx;
+    }
+
+    let winPos = finalIds[0], bestAvg = -Infinity;
+    for (let j = 0; j < finalIds.length; j++) {
+      const idx = finalIds[j];
+      const avg = sums2[j] / wTot2;
       if (avg > bestAvg + 1e-6) { bestAvg = avg; winPos = idx; }
       else if (Math.abs(avg - bestAvg) <= 1e-6) {
         if (needZero && legal[idx].r > legal[winPos].r) winPos = idx;
@@ -10849,8 +11197,8 @@
     const obstacles = trumpBox ? safeBoxes.concat([trumpBox]) : safeBoxes.slice();
 
     // 1. Identify guaranteed open felt corridor between top seats, bottom edge (or spectator bottom seat), and side seats
-    const gapY = H < 250 ? 6 : 10;
-    const gapX = W < 440 ? 6 : 10;
+    const gapY = H < 250 ? 5 : 8;
+    const gapX = W < 440 ? 5 : 8;
     let openTop = 8;
     let openBottom = H - 6;
     safeBoxes.forEach(b => {
@@ -10879,8 +11227,8 @@
     const safeH = Math.max(72, Math.floor(openBottom - openTop));
     const arenaCenterY = (openTop + openBottom) / 2;
 
-    const tagH = H < 275 ? 17 : (H < 380 ? 20 : 23);
-    const maxDesktopH = W >= 1120 ? 110 : (W >= 640 ? 98 : 92);
+    const tagH = H < 275 ? 17 : (H < 380 ? 20 : 24);
+    const maxDesktopH = W >= 1120 ? 124 : (W >= 640 ? 122 : 108);
 
     // Spatial row assignments for 5..8 players (exact left-to-right correspondence with seats around the table!)
     const rowSplits = {
@@ -10934,14 +11282,18 @@
       }
 
       if (N === 4) {
-        // 4-player classic compass diamond: left/right clear top/bottom horizontally (sepX >= sW + gap),
-        // top/bottom clear each other vertically (2 * sepY >= sH + gap)!
+        // 4-player classic compass diamond:
+        // - Wide tables (desktop/tablet/landscape): wide diamond (Left & Right clear Top/Bottom horizontally -> 3 cols x 2 rows)
+        // - Tall portrait smartphones: tall diamond (Top & Bottom clear Left/Right vertically -> 2 cols x 3 rows, 2x bigger cards!)
         const maxRx = Math.max(0, Math.floor((safeW - sW) / 2));
         const maxRy = Math.max(0, Math.floor((safeH - sH) / 2));
-        const minNoTouchX = sW + cGapX;
-        const minNoTouchY = Math.ceil((sH + cGapY) / 2);
-        const sepX = Math.min(maxRx, Math.max(minNoTouchX, Math.round(sW * 1.18)));
-        const sepY = Math.min(maxRy, Math.max(minNoTouchY, Math.round(sH * 0.58)));
+        const useTallDiamond = (safeW < sW * 3 + cGapX * 2) && (safeH >= sH * 2.85 + cGapY * 2);
+        const sepX = useTallDiamond
+          ? Math.min(maxRx, Math.max(Math.ceil((sW + cGapX) / 2), Math.round(sW * 0.56)))
+          : Math.min(maxRx, Math.max(sW + cGapX, Math.round(sW * 1.18)));
+        const sepY = useTallDiamond
+          ? Math.min(maxRy, Math.max(sH + cGapY, Math.round(sH * 1.04)))
+          : Math.min(maxRy, Math.max(Math.ceil((sH + cGapY) / 2), Math.round(sH * 0.58)));
         const coords = {
           0: [safeW / 2, safeH / 2 + sepY],
           1: [safeW / 2 - sepX, safeH / 2],
@@ -11162,9 +11514,9 @@
 
     tw.style.setProperty('--trick-card-w', geom.cardW + 'px');
     tw.style.setProperty('--trick-card-h', geom.cardH + 'px');
-    tw.style.setProperty('--trick-card-font', Math.max(12.5, +(geom.cardH * 0.19).toFixed(1)) + 'px');
-    tw.style.setProperty('--trick-corner-w', Math.max(12, Math.round(geom.cardW * 0.24)) + 'px');
-    tw.style.setProperty('--trick-pip-sm', Math.max(9.5, +(geom.cardW * 0.185).toFixed(1)) + 'px');
+    tw.style.setProperty('--trick-card-font', Math.max(13.5, +(geom.cardH * 0.205).toFixed(1)) + 'px');
+    tw.style.setProperty('--trick-corner-w', Math.max(13, Math.round(geom.cardW * 0.25)) + 'px');
+    tw.style.setProperty('--trick-pip-sm', Math.max(10, +(geom.cardW * 0.195).toFixed(1)) + 'px');
     tw.style.setProperty('--trick-card-pad', geom.cardH < 64 ? '2.5px 3.5px' : '4px 5px');
     tw.style.setProperty('--trick-card-rad', geom.cardH < 64 ? '7px' : '10px');
 
@@ -11644,17 +11996,17 @@
       triggerSpecialFx(v.specialEvent);
     }
 
-    // Check new Kahoot-style feed events (display only the single newest relevant announcement, never a stack!)
+    // Check new Kahoot-style feed events (ONLY during live play — end-of-round announcements live permanently inside #modal-round!)
     if (Array.isArray(v.feedEvents) && v.feedEvents.length) {
       const newOnes = v.feedEvents.filter(e => e.id > lastSeenFeedId);
       if (newOnes.length) {
         lastSeenFeedId = newOnes[newOnes.length - 1].id;
-        if (v.phase !== 'gameOver') {
+        if (v.phase !== 'roundEnd' && v.phase !== 'gameOver') {
           pushKahootCard(newOnes[newOnes.length - 1], 0);
         }
       }
     }
-    if (v.phase === 'gameOver' && $('kahoot-feed')) {
+    if ((v.phase === 'roundEnd' || v.phase === 'gameOver') && $('kahoot-feed')) {
       $('kahoot-feed').innerHTML = '';
     }
 
@@ -12027,15 +12379,15 @@
     const isSmallPhone = window.innerWidth < 640;
     let overlapPx = -8;
     if (isSmallPhone) {
-      // Generous fan spacing with 84px cards so EVERY top-left corner rank & suit stays 100% uncovered!
-      if (handCount <= 4) overlapPx = 5;
-      else if (handCount <= 6) overlapPx = -10;
-      else if (handCount <= 8) overlapPx = -24;
-      else overlapPx = -32;
+      // Generous fan spacing with 90px cards so EVERY top-left corner rank & suit stays 100% uncovered!
+      if (handCount <= 4) overlapPx = 4;
+      else if (handCount <= 6) overlapPx = -14;
+      else if (handCount <= 8) overlapPx = -28;
+      else overlapPx = -36;
     } else if (window.innerWidth < 1120) {
-      overlapPx = handCount <= 6 ? 5 : (handCount <= 8 ? -8 : -16);
+      overlapPx = handCount <= 6 ? 4 : (handCount <= 8 ? -12 : -22);
     } else {
-      overlapPx = handCount <= 7 ? 6 : -6;
+      overlapPx = handCount <= 7 ? 5 : -10;
     }
     handEl.style.setProperty('--card-overlap', `${overlapPx}px`);
 
@@ -12121,11 +12473,29 @@
     };
     updateHandSelectionUI();
 
-    // Round end modal
+    // Round end modal (with persistent #round-modal-flash announcement visible until host advances!)
     if (v.phase === 'roundEnd') {
       const last = v.history[v.history.length - 1];
       $('round-modal-title').textContent = `Fin de la manche ${v.roundIdx + 1}/${rTotal}`;
       $('round-modal-sub').textContent = `${v.cardsPerRound} carte${v.cardsPerRound > 1 ? 's' : ''}`;
+      const flashEl = $('round-modal-flash');
+      if (flashEl) {
+        const rhe = v.roundHighlightEvent;
+        if (rhe && (rhe.title || rhe.text)) {
+          flashEl.className = `round-modal-flash tone-${rhe.tone || 'gold'}`;
+          flashEl.innerHTML = `
+            <div class="rmf-icon">${rhe.icon || '✨'}</div>
+            <div class="rmf-body">
+              <div class="rmf-title">${escapeHtml(rhe.title || '')}</div>
+              <div class="rmf-text">${escapeHtml(rhe.text || '')}</div>
+            </div>
+          `;
+          flashEl.style.display = 'flex';
+        } else {
+          flashEl.style.display = 'none';
+          flashEl.innerHTML = '';
+        }
+      }
       let html = `<table class="score-table"><thead><tr><th>#</th><th>Joueur</th><th>Dem.</th><th>Plis</th><th>Manche</th><th>Total</th></tr></thead><tbody>`;
       last.rows.slice().sort((a, b) => b.total - a.total).forEach(r => {
         const dCls = r.delta >= 0 ? 'delta-pos' : 'delta-neg';
