@@ -1157,146 +1157,381 @@
       font-weight: 800;
     }
 
-    /* ---------- DRAMATIC COUPE & SURCOUPE FULL-SENSATION OVERLAY ---------- */
+    /* ---------- PRO CINEMA COUPE / SURCOUPE / MÉGA COUPE OVERLAY (CENTERED ON THE CASINO FELT #table-wrap!) ---------- */
     .special-fx-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100dvh;
+      position: absolute;
       inset: 0;
       display: none;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 210;
+      z-index: 62;
       overflow: hidden;
-      padding: 16px;
+      padding: 12px;
     }
     .special-fx-overlay.show { display: flex; }
 
-    .fx-flash {
+    /* Dark theatrical noir vignette focusing strictly on the center of the felt */
+    .fx-vignette {
       position: absolute;
       inset: 0;
       opacity: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(4, 10, 8, 0.24) 0%, rgba(3, 7, 6, 0.72) 78%, rgba(2, 5, 4, 0.86) 100%);
     }
-    .special-fx-overlay.mode-coupe .fx-flash {
-      background: radial-gradient(circle at 50% 50%, rgba(236, 194, 88, 0.42) 0%, rgba(16, 185, 129, 0.2) 45%, transparent 75%);
-      animation: fxFlashAnim 1.75s ease-out forwards;
+    .special-fx-overlay.mode-coupe .fx-vignette {
+      animation: fxNoirVignette 2.05s ease-out forwards;
     }
-    .special-fx-overlay.mode-surcoupe .fx-flash {
-      background: radial-gradient(circle at 50% 50%, rgba(255, 107, 43, 0.56) 0%, rgba(239, 68, 68, 0.28) 45%, transparent 78%);
-      animation: fxFlashAnim 2.15s ease-out forwards;
+    .special-fx-overlay.mode-surcoupe .fx-vignette {
+      background: radial-gradient(ellipse at 50% 50%, rgba(48, 12, 6, 0.26) 0%, rgba(12, 4, 6, 0.78) 76%, rgba(4, 2, 3, 0.90) 100%);
+      animation: fxNoirVignette 2.60s ease-out forwards;
     }
-    .special-fx-overlay.mode-megacoupe .fx-flash {
-      background: radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.62) 0%, rgba(168, 85, 247, 0.36) 42%, rgba(250, 204, 21, 0.18) 68%, transparent 85%);
-      animation: fxFlashAnim 2.7s ease-out forwards;
+    .special-fx-overlay.mode-megacoupe .fx-vignette {
+      background: radial-gradient(ellipse at 50% 50%, rgba(68, 10, 26, 0.34) 0%, rgba(10, 3, 12, 0.84) 72%, rgba(2, 1, 4, 0.94) 100%);
+      animation: fxNoirVignette 4.70s ease-out forwards;
     }
-    @keyframes fxFlashAnim {
-      0% { opacity: 0; transform: scale(0.5); }
-      18% { opacity: 1; transform: scale(1.08); }
-      100% { opacity: 0; transform: scale(1.45); }
+    @keyframes fxNoirVignette {
+      0% { opacity: 0; }
+      7% { opacity: 1; }
+      82% { opacity: 0.92; }
+      100% { opacity: 0; }
     }
 
-    .fx-ring {
+    /* Subtle horizontal anamorphic cinema lens flare centered on the felt */
+    .fx-flare {
       position: absolute;
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
-      border: 5px solid var(--gold-bright);
+      left: 50%;
+      top: 50%;
+      width: 115%;
+      height: 3px;
+      transform: translate(-50%, -50%) scaleX(0);
       opacity: 0;
-      animation: fxRingBurst 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      filter: blur(0.6px);
     }
-    .special-fx-overlay.mode-surcoupe .fx-ring {
-      border-color: #ff6b2b;
-      border-width: 7px;
+    .special-fx-overlay.mode-coupe .fx-flare {
+      background: linear-gradient(90deg, transparent 5%, rgba(250, 204, 21, 0.75) 35%, #fffef5 50%, rgba(250, 204, 21, 0.75) 65%, transparent 95%);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
+      animation: fxFlareSweep 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
     }
-    .special-fx-overlay.mode-megacoupe .fx-ring {
-      border-color: #f472b6;
-      border-width: 9px;
-      box-shadow: 0 0 36px rgba(244, 114, 182, 0.85), inset 0 0 24px rgba(250, 204, 21, 0.65);
-      animation: fxRingBurst 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .special-fx-overlay.mode-surcoupe .fx-flare {
+      height: 4px;
+      background: linear-gradient(90deg, transparent 4%, rgba(239, 68, 68, 0.8) 28%, #fef08a 50%, rgba(239, 68, 68, 0.8) 72%, transparent 96%);
+      box-shadow: 0 0 30px rgba(249, 115, 22, 0.92);
+      animation: fxFlareSweep 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
     }
-    @keyframes fxRingBurst {
-      0% { opacity: 0.95; transform: scale(0.35); }
-      100% { opacity: 0; transform: scale(4.2); }
+    .special-fx-overlay.mode-megacoupe .fx-flare {
+      height: 5px;
+      background: linear-gradient(90deg, transparent 2%, rgba(220, 38, 38, 0.92) 22%, #fffbeb 50%, rgba(220, 38, 38, 0.92) 78%, transparent 98%);
+      box-shadow: 0 0 38px rgba(220, 38, 38, 0.95), 0 0 18px rgba(250, 204, 21, 0.9);
+      animation: fxFlareMega 4.4s ease-out forwards;
+    }
+    @keyframes fxFlareSweep {
+      0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.08); }
+      22% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.3); }
+    }
+    @keyframes fxFlareMega {
+      0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.06); }
+      4% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.08); }
+      16% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.25); }
+      37% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.1); }
+      41% { opacity: 0.92; transform: translate(-50%, -50%) scaleX(1.06); }
+      52% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.25); }
+      70% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.08); }
+      74% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.12); }
+      92% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.35); }
+      100% { opacity: 0; }
     }
 
-    .fx-banner {
+    /* Razor-sharp SVG katana/blade slash layer (1 slash for Couped, 2 crossed slashes for Surcouped, 3 for Mega!) */
+    .fx-slashes {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .fx-slash-line {
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+      opacity: 0;
+    }
+    .fx-slash-line.s1 {
+      animation: fxBladeCut 0.44s cubic-bezier(0.12, 0.9, 0.25, 1) 0.01s forwards;
+    }
+    .fx-slash-line.s2 {
+      animation: fxBladeCut 0.44s cubic-bezier(0.12, 0.9, 0.25, 1) 0.14s forwards;
+    }
+    .fx-slash-line.s3 {
+      animation: fxBladeCut 0.48s cubic-bezier(0.12, 0.9, 0.25, 1) 3.12s forwards;
+    }
+    @keyframes fxBladeCut {
+      0% { stroke-dashoffset: 620; opacity: 0; }
+      14% { opacity: 1; }
+      52% { stroke-dashoffset: 0; opacity: 0.98; }
+      100% { stroke-dashoffset: -620; opacity: 0; }
+    }
+
+    /* Metallic ember particles radiating from center of felt */
+    .fx-embers {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .fx-ember {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--em-sz, 5px);
+      height: var(--em-sz, 5px);
+      border-radius: 50%;
+      background: var(--em-col, #fde047);
+      box-shadow: 0 0 10px var(--em-col, #facc15);
+      opacity: 0;
+      animation: fxEmberBurst var(--em-dur, 1.1s) cubic-bezier(0.16, 0.9, 0.3, 1) var(--em-del, 0.06s) forwards;
+    }
+    @keyframes fxEmberBurst {
+      0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.4); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(calc(-50% + var(--em-x, 60px)), calc(-50% + var(--em-y, -40px)), 0) scale(0.1); }
+    }
+
+    /* Architectural Dark Obsidian & Burnished Gold Cinema Title Plaque (strictly centered on the felt!) */
+    .fx-plaque {
       position: relative;
+      z-index: 5;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 18px 28px;
-      border-radius: 22px;
-      background: rgba(7, 23, 17, 0.94);
-      border: 2.5px solid var(--gold);
-      box-shadow: 0 0 45px rgba(236, 194, 88, 0.5), 0 18px 46px rgba(0, 0, 0, 0.72);
-      animation: fxBannerPop 1.85s cubic-bezier(0.18, 0.9, 0.3, 1.18) forwards;
-      max-width: 92vw;
+      width: min(92%, 430px);
+      padding: 15px 22px 14px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(8, 12, 11, 0.93) 0%, rgba(4, 7, 7, 0.96) 100%);
+      box-shadow:
+        0 20px 52px rgba(0, 0, 0, 0.84),
+        0 0 0 1px rgba(250, 204, 21, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      overflow: hidden;
+      opacity: 0;
     }
-    .special-fx-overlay.mode-surcoupe .fx-banner {
-      background: linear-gradient(145deg, rgba(46, 12, 8, 0.96) 0%, rgba(20, 9, 18, 0.96) 100%);
-      border-color: #ff7a2f;
-      box-shadow: 0 0 60px rgba(255, 107, 43, 0.72), 0 18px 50px rgba(0, 0, 0, 0.8);
-      animation: fxBannerPopSurcoupe 2.2s cubic-bezier(0.18, 0.9, 0.3, 1.2) forwards;
+    .special-fx-overlay.mode-coupe .fx-plaque {
+      animation: fxPlaqueCoupe 2.02s cubic-bezier(0.18, 0.9, 0.26, 1) forwards;
     }
-    .special-fx-overlay.mode-megacoupe .fx-banner {
-      background: linear-gradient(145deg, rgba(58, 12, 68, 0.97) 0%, rgba(24, 8, 34, 0.98) 100%);
-      border: 3px solid #f472b6;
-      box-shadow: 0 0 80px rgba(236, 72, 153, 0.85), 0 0 32px rgba(250, 204, 21, 0.55), 0 22px 60px rgba(0, 0, 0, 0.86);
-      animation: fxBannerPopSurcoupe 2.75s cubic-bezier(0.18, 0.9, 0.3, 1.22) forwards;
+    .special-fx-overlay.mode-surcoupe .fx-plaque {
+      background: linear-gradient(180deg, rgba(24, 8, 7, 0.95) 0%, rgba(9, 4, 6, 0.97) 100%);
+      box-shadow:
+        0 22px 58px rgba(0, 0, 0, 0.88),
+        0 0 0 1px rgba(249, 115, 22, 0.36),
+        0 0 38px rgba(220, 38, 38, 0.28),
+        inset 0 1px 0 rgba(254, 215, 170, 0.14);
+      animation: fxPlaqueSurcoupe 2.58s cubic-bezier(0.18, 0.9, 0.26, 1) forwards;
     }
-    .special-fx-overlay.mode-megacoupe .fx-word {
-      font-size: clamp(22px, 6.2vw, 44px);
-      line-height: 1.12;
-      background: linear-gradient(180deg, #fff9d6 0%, #facc15 40%, #f472b6 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 22px rgba(244, 114, 182, 0.8));
+    .special-fx-overlay.mode-megacoupe .fx-plaque {
+      width: min(94%, 468px);
+      padding: 16px 20px 15px;
+      background: linear-gradient(180deg, rgba(28, 5, 14, 0.96) 0%, rgba(8, 2, 10, 0.98) 100%);
+      box-shadow:
+        0 26px 68px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(220, 38, 38, 0.52),
+        0 0 54px rgba(220, 38, 38, 0.38),
+        inset 0 1px 0 rgba(254, 240, 138, 0.18);
+      animation: fxPlaqueMega 4.68s cubic-bezier(0.18, 0.9, 0.26, 1) forwards;
     }
 
-    @keyframes fxBannerPop {
-      0% { opacity: 0; transform: scale(0.35) rotate(-7deg); }
-      16% { opacity: 1; transform: scale(1.1) rotate(1.5deg); }
-      26% { transform: scale(1) rotate(0deg); }
-      78% { opacity: 1; transform: scale(1) translateY(0); }
-      100% { opacity: 0; transform: scale(0.92) translateY(-18px); }
+    @keyframes fxPlaqueCoupe {
+      0% { opacity: 0; transform: scale(1.16, 0.84); }
+      7% { opacity: 1; transform: scale(1, 1); }
+      80% { opacity: 1; transform: scale(1.015); }
+      100% { opacity: 0; transform: scale(0.97) translateY(-6px); }
     }
-    @keyframes fxBannerPopSurcoupe {
-      0% { opacity: 0; transform: scale(0.28) rotate(8deg); }
-      15% { opacity: 1; transform: scale(1.16) rotate(-2deg); }
-      25% { transform: scale(1.02) rotate(0deg); }
-      80% { opacity: 1; transform: scale(1.02) translateY(0); }
-      100% { opacity: 0; transform: scale(0.92) translateY(-20px); }
+    @keyframes fxPlaqueSurcoupe {
+      0% { opacity: 0; transform: scale(1.22, 0.80); }
+      6% { opacity: 1; transform: scale(1.02, 1.02); }
+      11% { transform: scale(0.98, 0.98); }
+      16% { transform: scale(1.03, 1.03); }
+      24% { transform: scale(1, 1); }
+      82% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(0.96) translateY(-8px); }
     }
+    @keyframes fxPlaqueMega {
+      0% { opacity: 0; transform: scale(1.22, 0.82); }
+      4% { opacity: 1; transform: scale(1, 1); }
+      67% { transform: scale(1.01); }
+      70% { transform: scale(1.06); }
+      75% { transform: scale(1.01); }
+      90% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(0.96) translateY(-8px); }
+    }
+
+    /* Hairline burnished metallic top & bottom architectural cinema rules */
+    .fx-rule {
+      width: 100%;
+      height: 2px;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, transparent 0%, #ca8a04 20%, #fef08a 50%, #ca8a04 80%, transparent 100%);
+      animation: fxRuleExpand 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+    }
+    .special-fx-overlay.mode-surcoupe .fx-rule {
+      background: linear-gradient(90deg, transparent 0%, #b91c1c 18%, #fb923c 42%, #fffbeb 50%, #fb923c 58%, #b91c1c 82%, transparent 100%);
+    }
+    .special-fx-overlay.mode-megacoupe .fx-rule {
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent 0%, #991b1b 14%, #ef4444 36%, #fef08a 50%, #ef4444 64%, #991b1b 86%, transparent 100%);
+    }
+    @keyframes fxRuleExpand {
+      0% { transform: scaleX(0); opacity: 0; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    /* Metallic diagonal specular sheen gliding across the obsidian plaque */
+    .fx-plaque-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .fx-plaque-sheen::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -80%;
+      width: 48%;
+      height: 180%;
+      background: linear-gradient(108deg, transparent 22%, rgba(255, 251, 224, 0.34) 50%, transparent 78%);
+      transform: skewX(-20deg);
+      animation: fxPlaqueGlint 0.95s ease-out 0.16s forwards;
+    }
+    @keyframes fxPlaqueGlint {
+      0% { left: -80%; opacity: 0; }
+      25% { opacity: 1; }
+      100% { left: 140%; opacity: 0; }
+    }
+
+    .fx-kicker {
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 3.4px;
+      text-transform: uppercase;
+      color: rgba(254, 240, 138, 0.78);
+    }
+    .special-fx-overlay.mode-surcoupe .fx-kicker { color: rgba(253, 186, 116, 0.86); }
+    .special-fx-overlay.mode-megacoupe .fx-kicker { color: rgba(252, 165, 165, 0.9); }
 
     .fx-word {
-      font-size: clamp(34px, 10vw, 62px);
-      font-weight: 950;
-      letter-spacing: 2px;
-      line-height: 1;
+      margin: 5px 0 4px;
+      font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      font-size: clamp(30px, 8.8vw, 52px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      line-height: 1.02;
       text-transform: uppercase;
-      background: linear-gradient(180deg, #fff8d6 0%, #f5c951 55%, #34d399 100%);
+      background: linear-gradient(180deg, #fffef5 0%, #fde68a 46%, #ca8a04 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6));
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.82));
+      animation: fxTitleTrack 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
     }
     .special-fx-overlay.mode-surcoupe .fx-word {
-      font-size: clamp(36px, 10.5vw, 68px);
-      background: linear-gradient(180deg, #fff9d6 0%, #fbbf24 42%, #ff5722 100%);
+      font-size: clamp(28px, 8.2vw, 50px);
+      background: linear-gradient(180deg, #fffef2 0%, #fdba74 42%, #dc2626 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 18px rgba(255, 87, 34, 0.65));
+      filter: drop-shadow(0 4px 18px rgba(220, 38, 38, 0.52));
+      animation: fxTitleTrack 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+    }
+    @keyframes fxTitleTrack {
+      0% { opacity: 0; letter-spacing: 0.42em; transform: scale(1.12); filter: blur(4px); }
+      100% { opacity: 1; letter-spacing: 0.14em; transform: scale(1); filter: blur(0px); }
+    }
+
+    /* 3-Beat Voice-Synchronized Typography Stack for LA MÉGA COUPE / DE LA MORT / QUI TUE */
+    .fx-mega-stack {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      margin: 6px 0 5px;
+      width: 100%;
+    }
+    .special-fx-overlay.mode-megacoupe .fx-word { display: none; }
+    .special-fx-overlay.mode-megacoupe .fx-mega-stack { display: flex; }
+
+    .fx-mega-l1, .fx-mega-l2, .fx-mega-l3 {
+      font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.04;
+      opacity: 0;
+    }
+    /* Beat 1: 0.08s ("La méga coupe...") */
+    .fx-mega-l1 {
+      font-size: clamp(22px, 6.4vw, 34px);
+      letter-spacing: 0.16em;
+      background: linear-gradient(180deg, #fffef5 0%, #fde047 52%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.85));
+    }
+    .special-fx-overlay.mode-megacoupe .fx-mega-l1 {
+      animation: fxMegaBeat 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+    }
+    /* Beat 2: 1.68s ("...de la mort...") */
+    .fx-mega-l2 {
+      font-size: clamp(20px, 5.8vw, 30px);
+      letter-spacing: 0.22em;
+      background: linear-gradient(180deg, #fee2e2 0%, #f87171 48%, #991b1b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 14px rgba(185, 28, 28, 0.65));
+    }
+    .special-fx-overlay.mode-megacoupe .fx-mega-l2 {
+      animation: fxMegaBeat 0.56s cubic-bezier(0.16, 1, 0.3, 1) 1.68s forwards;
+    }
+    /* Beat 3: 3.15s ("...qui tue !") */
+    .fx-mega-l3 {
+      font-size: clamp(28px, 8.2vw, 44px);
+      letter-spacing: 0.18em;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 38%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.85)) drop-shadow(0 4px 12px rgba(0,0,0,0.9));
+    }
+    .special-fx-overlay.mode-megacoupe .fx-mega-l3 {
+      animation: fxMegaBeatFinal 0.52s cubic-bezier(0.16, 1, 0.3, 1) 3.15s forwards;
+    }
+    @keyframes fxMegaBeat {
+      0% { opacity: 0; transform: scale(1.18) translateY(4px); letter-spacing: 0.36em; filter: blur(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+    }
+    @keyframes fxMegaBeatFinal {
+      0% { opacity: 0; transform: scale(1.42); letter-spacing: 0.42em; filter: blur(5px); }
+      65% { opacity: 1; transform: scale(0.97); filter: blur(0px); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
     .fx-sub {
-      margin-top: 8px;
-      font-size: clamp(13.5px, 3.6vw, 17px);
-      font-weight: 800;
-      color: #fff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      margin: 4px 0 8px;
+      font-size: clamp(12px, 3.2vw, 14.5px);
+      font-weight: 750;
+      letter-spacing: 0.3px;
+      color: rgba(248, 245, 236, 0.94);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+      opacity: 0;
+      animation: fxSubIn 0.42s ease-out 0.28s forwards;
+    }
+    .special-fx-overlay.mode-megacoupe .fx-sub {
+      animation: fxSubIn 0.48s ease-out 0.55s forwards;
+    }
+    @keyframes fxSubIn {
+      0% { opacity: 0; transform: translateY(5px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
 
     /* ---------- SEATS AROUND TABLE (ALWAYS ABOVE PLAYED CARDS!) ---------- */
@@ -5267,6 +5502,27 @@
             <!-- Current trick area -->
             <div id="trick-arena" class="trick-arena" style="display:none;"></div>
           </div>
+
+          <!-- ================= PRO CINEMA COUPE / SURCOUPE / MÉGA COUPE OVERLAY (DEAD-CENTER ON THE FELT!) ================= -->
+          <div id="special-fx-overlay" class="special-fx-overlay" aria-live="polite">
+            <div class="fx-vignette"></div>
+            <div class="fx-flare"></div>
+            <svg id="fx-slashes" class="fx-slashes" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="fx-embers" class="fx-embers" aria-hidden="true"></div>
+            <div class="fx-plaque">
+              <div class="fx-plaque-sheen"></div>
+              <div class="fx-rule"></div>
+              <div id="fx-kicker" class="fx-kicker">ATOUT MAÎTRE</div>
+              <div id="fx-word" class="fx-word">COUPED</div>
+              <div class="fx-mega-stack" aria-hidden="true">
+                <div class="fx-mega-l1">LA MÉGA COUPE</div>
+                <div class="fx-mega-l2">DE LA MORT</div>
+                <div class="fx-mega-l3">QUI TUE</div>
+              </div>
+              <div id="fx-sub" class="fx-sub"></div>
+              <div class="fx-rule"></div>
+            </div>
+          </div>
         </div>
 
         <div class="bottom-dock">
@@ -5335,16 +5591,6 @@
 
   <!-- ================= KAHOOT-STYLE TOP-RIGHT FEED ================= -->
   <div id="kahoot-feed" class="kahoot-feed"></div>
-
-  <!-- ================= COUPE / SURCOUPE FULL-SENSATION OVERLAY ================= -->
-  <div id="special-fx-overlay" class="special-fx-overlay">
-    <div class="fx-flash"></div>
-    <div class="fx-ring"></div>
-    <div class="fx-banner">
-      <div id="fx-word" class="fx-word">COUPED !</div>
-      <div id="fx-sub" class="fx-sub"></div>
-    </div>
-  </div>
 
   <!-- ================= MODALS ================= -->
   <div id="modal-round" class="modal-backdrop">
@@ -8286,8 +8532,8 @@
       state.banner = `🏆 Pli remporté par ${state.players[winnerSeat].name} !`;
       broadcastState();
 
-      // Slower, natural reading pause (extra breathing room so the dark announcer voice finishes cleanly!)
-      const pauseMs = firedSpecial === 'megacoupe' ? 4200 : (firedSpecial === 'surcoupe' ? 2550 : (firedSpecial === 'coupe' ? 2100 : 1650));
+      // Slower, natural reading pause (locked to the exact dark voice & cinema title durations!)
+      const pauseMs = firedSpecial === 'megacoupe' ? 4850 : (firedSpecial === 'surcoupe' ? 2650 : (firedSpecial === 'coupe' ? 2150 : 1650));
       clearTimeout(trickSweepTimer);
       clearTimeout(trickResolveTimer);
       trickSweepTimer = setTimeout(() => {
@@ -11362,42 +11608,103 @@
 
   function triggerSpecialFx(ev) {
     const overlay = $('special-fx-overlay');
+    if (!overlay) return;
     const isMega = ev.type === 'megacoupe';
     const isSur = ev.type === 'surcoupe';
+    const kickerEl = $('fx-kicker');
+    const wordEl = $('fx-word');
+    const subEl = $('fx-sub');
+    const slashesEl = $('fx-slashes');
+    const embersEl = $('fx-embers');
+
     if (isMega) {
-      $('fx-word').textContent = '💀⚡ LA MÉGA COUPE DE LA MORT QUI TUE !!';
-      $('fx-sub').textContent = `${ev.playerName} atomise ${ev.beatenName || 'la table'} avec ${cardText(ev.card)} (3e coupe du pli !) !`;
+      if (kickerEl) kickerEl.textContent = 'TRIPLE COUPE • EXÉCUTION ABSOLUE';
+      if (wordEl) wordEl.textContent = 'LA MÉGA COUPE DE LA MORT QUI TUE';
+      if (subEl) subEl.textContent = `${ev.playerName} atomise ${ev.beatenName || 'la table'} • ${cardText(ev.card)}`;
     } else if (isSur) {
-      $('fx-word').textContent = '🔥 SURCOUPED !!';
-      $('fx-sub').textContent = `${ev.playerName} surcouped ${ev.beatenName} avec ${cardText(ev.card)} !`;
+      if (kickerEl) kickerEl.textContent = 'CONTRE-ATOUT • DOUBLE IMPACT';
+      if (wordEl) wordEl.textContent = 'SURCOUPED';
+      if (subEl) subEl.textContent = `${ev.playerName} surcouped ${ev.beatenName} • ${cardText(ev.card)}`;
     } else {
-      $('fx-word').textContent = '✂️ COUPED !';
-      $('fx-sub').textContent = ev.beatenName
-        ? `${ev.playerName} couped ${ev.beatenName} avec ${cardText(ev.card)} !`
-        : `${ev.playerName} couped avec ${cardText(ev.card)} !`;
+      if (kickerEl) kickerEl.textContent = 'ATOUT FRAPPÉ';
+      if (wordEl) wordEl.textContent = 'COUPED';
+      if (subEl) subEl.textContent = ev.beatenName
+        ? `${ev.playerName} couped ${ev.beatenName} • ${cardText(ev.card)}`
+        : `${ev.playerName} couped • ${cardText(ev.card)}`;
     }
 
-    // Restart animation cleanly
+    // Build crisp metallic blade-slash vectors synchronized to the exact audio impact beats!
+    if (slashesEl) {
+      if (isMega) {
+        slashesEl.innerHTML = `
+          <path class="fx-slash-line s1" d="M 30 225 Q 200 120 375 35" stroke="rgba(220,38,38,0.55)" stroke-width="14"/>
+          <path class="fx-slash-line s1" d="M 30 225 Q 200 120 375 35" stroke="#fffef2" stroke-width="3.2"/>
+          <path class="fx-slash-line s2" d="M 35 42 Q 200 135 370 222" stroke="rgba(250,204,21,0.52)" stroke-width="12"/>
+          <path class="fx-slash-line s2" d="M 35 42 Q 200 135 370 222" stroke="#fef08a" stroke-width="2.8"/>
+          <path class="fx-slash-line s3" d="M 12 132 Q 200 116 388 132" stroke="rgba(239,68,68,0.72)" stroke-width="18"/>
+          <path class="fx-slash-line s3" d="M 12 132 Q 200 116 388 132" stroke="#ffffff" stroke-width="4"/>`;
+      } else if (isSur) {
+        slashesEl.innerHTML = `
+          <path class="fx-slash-line s1" d="M 38 220 Q 200 124 366 38" stroke="rgba(249,115,22,0.55)" stroke-width="13"/>
+          <path class="fx-slash-line s1" d="M 38 220 Q 200 124 366 38" stroke="#fffef2" stroke-width="3"/>
+          <path class="fx-slash-line s2" d="M 42 46 Q 200 136 362 216" stroke="rgba(220,38,38,0.58)" stroke-width="13"/>
+          <path class="fx-slash-line s2" d="M 42 46 Q 200 136 362 216" stroke="#fef08a" stroke-width="3"/>`;
+      } else {
+        slashesEl.innerHTML = `
+          <path class="fx-slash-line s1" d="M 44 218 Q 200 122 362 42" stroke="rgba(250,204,21,0.52)" stroke-width="11"/>
+          <path class="fx-slash-line s1" d="M 44 218 Q 200 122 362 42" stroke="#fffef5" stroke-width="2.6"/>`;
+      }
+    }
+
+    // Crisp metallic gold/crimson embers radiating from the center of the felt (NO childish rainbow confetti!)
+    if (embersEl) {
+      embersEl.innerHTML = '';
+      const count = isMega ? 24 : (isSur ? 16 : 10);
+      const cols = isMega
+        ? ['#fef08a', '#ef4444', '#ffffff', '#f97316']
+        : (isSur ? ['#fef08a', '#f97316', '#ef4444', '#fffbeb'] : ['#fef08a', '#facc15', '#fffef2']);
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2 + (i % 3) * 0.14;
+        const dist = (isMega ? 115 : (isSur ? 92 : 76)) + (i % 4) * 26;
+        const dx = Math.round(Math.cos(ang) * dist);
+        const dy = Math.round(Math.sin(ang) * dist * 0.72);
+        const el = document.createElement('div');
+        el.className = 'fx-ember';
+        el.style.setProperty('--em-x', `${dx}px`);
+        el.style.setProperty('--em-y', `${dy}px`);
+        el.style.setProperty('--em-sz', `${3 + (i % 4)}px`);
+        el.style.setProperty('--em-col', cols[i % cols.length]);
+        el.style.setProperty('--em-dur', `${(0.85 + (i % 4) * 0.22).toFixed(2)}s`);
+        // For Mega Coupe, half of embers ignite on Beat 1 (0.06s) and half ignite on Beat 3 "QUI TUE" (3.16s)!
+        const delay = (isMega && i >= count / 2) ? (3.14 + (i % 4) * 0.04) : (0.04 + (i % 5) * 0.035);
+        el.style.setProperty('--em-del', `${delay.toFixed(2)}s`);
+        frag.appendChild(el);
+      }
+      embersEl.appendChild(frag);
+    }
+
+    // Restart cinema title overlay cleanly (dead-center on #table-wrap!)
     overlay.className = 'special-fx-overlay';
     void overlay.offsetWidth;
     overlay.classList.add('show', isMega ? 'mode-megacoupe' : (isSur ? 'mode-surcoupe' : 'mode-coupe'));
 
-    // Subtle table shake + haptic + sound (+ celebratory spark burst on Mega Coupe!)
+    // Subtle table shake synchronized with voice impact + haptic
     const tw = $('table-wrap');
     tw.classList.remove('shake-light', 'shake-heavy');
     void tw.offsetWidth;
     tw.classList.add((isMega || isSur) ? 'shake-heavy' : 'shake-light');
 
-    // Dark imposing cinema announcer voice + dramatic vibration (+ confetti on Mega Coupe!)
+    // Play mastered dark cinema announcer voice at exact tick 0ms!
     const voiceTier = isMega ? 'megacoupe' : (isSur ? 'surcoupe' : 'coupe');
     playDarkAnnouncer(voiceTier);
     vibrateSafe(isMega ? [65, 35, 65, 35, 130] : (isSur ? [45, 35, 85] : [40]));
-    if (isMega) launchConfetti(54);
 
     clearTimeout(specialFxTimer);
     specialFxTimer = setTimeout(() => {
       overlay.className = 'special-fx-overlay';
-    }, isMega ? 4300 : (isSur ? 2600 : 2100));
+      if (embersEl) embersEl.innerHTML = '';
+    }, isMega ? 4750 : (isSur ? 2650 : 2100));
   }
 
   function pushKahootCard(ev, delayMs = 0) {
