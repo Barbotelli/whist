@@ -1157,7 +1157,7 @@
       font-weight: 800;
     }
 
-    /* ---------- FESTIVE LUXURY CASINO COUPE / SURCOUPE / MÉGA COUPE OVERLAY (MATCHES TABLE THEME, CENTERED ON #table-wrap!) ---------- */
+    /* ---------- OPEN TACTILE CASINO-FELT COUPE / SURCOUPE / MÉGA COUPE ANIMATION (ZERO HEAVY BOX, CENTERED ON #table-wrap!) ---------- */
     .special-fx-overlay {
       position: absolute;
       inset: 0;
@@ -1171,135 +1171,132 @@
     }
     .special-fx-overlay.show { display: flex; }
 
-    /* Warm luminous casino spotlight focusing gently on the center of the tapis (keeps felt & cards warmly visible!) */
-    .fx-vignette {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      background: radial-gradient(ellipse at 50% 50%, rgba(254, 240, 138, 0.24) 0%, rgba(236, 194, 88, 0.08) 42%, rgba(4, 16, 12, 0.36) 100%);
-    }
-    .special-fx-overlay.mode-coupe .fx-vignette {
-      animation: fxTableGlow 1.75s ease-out forwards;
-    }
-    .special-fx-overlay.mode-surcoupe .fx-vignette {
-      background: radial-gradient(ellipse at 50% 50%, rgba(251, 191, 36, 0.30) 0%, rgba(251, 146, 60, 0.12) 44%, rgba(16, 8, 6, 0.42) 100%);
-      animation: fxTableGlow 2.15s ease-out forwards;
-    }
-    .special-fx-overlay.mode-megacoupe .fx-vignette {
-      background: radial-gradient(ellipse at 50% 50%, rgba(254, 240, 138, 0.36) 0%, rgba(244, 114, 182, 0.16) 44%, rgba(14, 8, 18, 0.48) 100%);
-      animation: fxTableGlow 3.95s ease-out forwards;
-    }
-    @keyframes fxTableGlow {
-      0% { opacity: 0; }
-      10% { opacity: 1; }
-      82% { opacity: 0.92; }
-      100% { opacity: 0; }
-    }
-
-    /* Warm champagne horizontal shimmer flare across the felt */
-    .fx-flare {
+    /* Soft open felt halo (NO dark box or heavy blackout — keeps cards & tapis brightly visible!) */
+    .fx-felt-halo {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 112%;
-      height: 3px;
-      transform: translate(-50%, -50%) scaleX(0);
+      width: min(88%, 390px);
+      height: min(76%, 240px);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
       opacity: 0;
-      filter: blur(0.6px);
+      background: radial-gradient(ellipse at 50% 50%, rgba(254, 240, 138, 0.36) 0%, rgba(236, 194, 88, 0.14) 48%, transparent 74%);
     }
-    .special-fx-overlay.mode-coupe .fx-flare {
-      background: linear-gradient(90deg, transparent 6%, rgba(250, 204, 21, 0.8) 34%, #fffef5 50%, rgba(52, 211, 153, 0.78) 66%, transparent 94%);
-      box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
-      animation: fxFlareSweep 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.03s forwards;
+    .special-fx-overlay.mode-coupe .fx-felt-halo {
+      animation: fxHaloBloom 1.55s ease-out forwards;
     }
-    .special-fx-overlay.mode-surcoupe .fx-flare {
-      height: 4px;
-      background: linear-gradient(90deg, transparent 4%, rgba(251, 146, 60, 0.86) 28%, #fffef5 50%, rgba(251, 191, 36, 0.86) 72%, transparent 96%);
-      box-shadow: 0 0 28px rgba(251, 146, 60, 0.92);
-      animation: fxFlareSweep 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+    .special-fx-overlay.mode-surcoupe .fx-felt-halo {
+      background: radial-gradient(ellipse at 50% 50%, rgba(251, 191, 36, 0.44) 0%, rgba(251, 146, 60, 0.18) 50%, transparent 76%);
+      animation: fxHaloBloom 1.95s ease-out forwards;
     }
-    .special-fx-overlay.mode-megacoupe .fx-flare {
-      height: 4.5px;
-      background: linear-gradient(90deg, transparent 2%, rgba(244, 114, 182, 0.86) 22%, #fffef5 50%, rgba(250, 204, 21, 0.92) 78%, transparent 98%);
-      box-shadow: 0 0 34px rgba(250, 204, 21, 0.95), 0 0 18px rgba(244, 114, 182, 0.75);
-      animation: fxFlareMega 3.75s ease-out forwards;
+    .special-fx-overlay.mode-megacoupe .fx-felt-halo {
+      width: min(96%, 460px);
+      height: min(84%, 280px);
+      background: radial-gradient(ellipse at 50% 50%, rgba(254, 240, 138, 0.48) 0%, rgba(244, 114, 182, 0.22) 48%, transparent 78%);
+      animation: fxHaloBloom 3.25s ease-out forwards;
     }
-    @keyframes fxFlareSweep {
-      0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.08); }
-      24% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.04); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.28); }
-    }
-    @keyframes fxFlareMega {
-      0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.06); }
-      5% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.06); }
-      18% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.24); }
-      35% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.1); }
-      40% { opacity: 0.92; transform: translate(-50%, -50%) scaleX(1.06); }
-      53% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.24); }
-      68% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.08); }
-      74% { opacity: 1; transform: translate(-50%, -50%) scaleX(1.12); }
-      92% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.34); }
-      100% { opacity: 0; }
+    @keyframes fxHaloBloom {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+      14% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      80% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.0); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
     }
 
-    /* Crisp golden/festive SVG slash arcs synchronized to the exact stinger hits */
-    .fx-slashes {
+    /* Tactile concentric golden felt ripples (like stamping a trump card onto velvet baize!) */
+    .fx-ripple {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
+      left: 50%;
+      top: 50%;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(254, 240, 138, 0.82);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0;
+    }
+    .special-fx-overlay.show .fx-ripple.r1 {
+      animation: fxFeltRipple 1.15s cubic-bezier(0.16, 0.9, 0.3, 1) 0.02s forwards;
+    }
+    .fx-ripple.r2 { display: none; }
+    .special-fx-overlay.mode-surcoupe .fx-ripple.r2,
+    .special-fx-overlay.mode-megacoupe .fx-ripple.r2 {
+      display: block;
+      border-color: rgba(251, 146, 60, 0.85);
+      animation: fxFeltRipple 1.25s cubic-bezier(0.16, 0.9, 0.3, 1) 0.16s forwards;
+    }
+    .fx-ripple.r3 { display: none; }
+    .special-fx-overlay.mode-megacoupe .fx-ripple.r3 {
+      display: block;
+      border-width: 3px;
+      border-color: rgba(254, 240, 138, 0.92);
+      animation: fxFeltRipple 1.2s cubic-bezier(0.16, 0.9, 0.3, 1) 2.12s forwards;
+    }
+    @keyframes fxFeltRipple {
+      0% { opacity: 0.92; transform: translate(-50%, -50%) scale(0.35); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
+    }
+
+    /* Embossed golden Trump-Suit Emblem blooming softly behind the floating lettering */
+    .fx-suit-crest {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      font-size: clamp(106px, 28vw, 152px);
+      line-height: 1;
+      color: rgba(254, 240, 138, 0.22);
+      text-shadow: 0 0 28px rgba(250, 204, 21, 0.32);
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 0;
       z-index: 2;
     }
-    .fx-slash-line {
-      fill: none;
-      stroke-linecap: round;
-      stroke-dasharray: 620;
-      stroke-dashoffset: 620;
-      opacity: 0;
+    .special-fx-overlay.mode-coupe .fx-suit-crest {
+      animation: fxCrestBloom 1.55s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
     }
-    .fx-slash-line.s1 {
-      animation: fxBladeCut 0.44s cubic-bezier(0.14, 0.9, 0.25, 1) 0.01s forwards;
+    .special-fx-overlay.mode-surcoupe .fx-suit-crest {
+      color: rgba(253, 186, 116, 0.28);
+      animation: fxCrestBloom 1.95s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
     }
-    .fx-slash-line.s2 {
-      animation: fxBladeCut 0.44s cubic-bezier(0.14, 0.9, 0.25, 1) 0.12s forwards;
+    .special-fx-overlay.mode-megacoupe .fx-suit-crest {
+      font-size: clamp(128px, 34vw, 186px);
+      color: rgba(254, 240, 138, 0.30);
+      animation: fxCrestBloom 3.25s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
     }
-    .fx-slash-line.s3 {
-      animation: fxBladeCut 0.48s cubic-bezier(0.14, 0.9, 0.25, 1) 2.66s forwards;
-    }
-    @keyframes fxBladeCut {
-      0% { stroke-dashoffset: 620; opacity: 0; }
-      16% { opacity: 1; }
-      54% { stroke-dashoffset: 0; opacity: 0.98; }
-      100% { stroke-dashoffset: -620; opacity: 0; }
+    @keyframes fxCrestBloom {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-14deg); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(3deg); }
+      32% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      82% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.04) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22) rotate(6deg); }
     }
 
-    /* Sparkling festive casino stars & golden motes radiating cleanly across the felt */
+    /* Floating mini trump-suit icons & stars swirling joyfully across the open felt */
     .fx-embers {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 3;
     }
-    .fx-ember {
+    .fx-suit-spark {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: var(--em-sz, 6px);
-      height: var(--em-sz, 6px);
-      border-radius: 50%;
-      background: var(--em-col, #fde047);
-      box-shadow: 0 0 12px var(--em-col, #facc15);
+      font-size: var(--em-sz, 16px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--em-col, #fde047);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6), 0 0 10px var(--em-col, #facc15);
       opacity: 0;
-      animation: fxEmberBurst var(--em-dur, 1.05s) cubic-bezier(0.16, 0.9, 0.3, 1) var(--em-del, 0.04s) forwards;
+      animation: fxSuitFloat var(--em-dur, 1.2s) cubic-bezier(0.16, 0.88, 0.3, 1) var(--em-del, 0.04s) forwards;
     }
-    @keyframes fxEmberBurst {
-      0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.35); }
-      18% { opacity: 1; transform: translate3d(calc(-50% + var(--em-x, 60px) * 0.35), calc(-50% + var(--em-y, -40px) * 0.35), 0) scale(1.15); }
-      100% { opacity: 0; transform: translate3d(calc(-50% + var(--em-x, 60px)), calc(-50% + var(--em-y, -40px)), 0) scale(0.15); }
+    @keyframes fxSuitFloat {
+      0% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(0.35) rotate(0deg); }
+      18% { opacity: 1; transform: translate3d(calc(-50% + var(--em-x, 60px) * 0.42), calc(-50% + var(--em-y, -40px) * 0.42), 0) scale(1.12) rotate(var(--em-rot, 18deg)); }
+      100% { opacity: 0; transform: translate3d(calc(-50% + var(--em-x, 60px)), calc(-50% + var(--em-y, -40px) - 18px), 0) scale(0.6) rotate(calc(var(--em-rot, 18deg) * 2.1)); }
     }
 
-    /* Warm Luxury Table-Matched Casino Plaque (blends seamlessly with Émeraude, Bleu Nuit & Bordeaux felt themes!) */
+    /* Open Floating Kinetic Typography Stage (ZERO heavy box — cards shine right behind it!) */
     .fx-plaque {
       position: relative;
       z-index: 5;
@@ -1307,246 +1304,148 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      width: min(90%, 416px);
-      padding: 15px 22px 14px;
-      border-radius: 18px;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(254, 240, 138, 0.20) 0%, transparent 62%),
-        linear-gradient(160deg, var(--felt-core) 0%, var(--felt-mid) 52%, var(--felt-deep) 100%);
-      border: 2px solid rgba(250, 204, 21, 0.92);
-      box-shadow:
-        0 0 0 3px rgba(250, 204, 21, 0.22),
-        0 0 38px rgba(236, 194, 88, 0.42),
-        0 18px 44px rgba(0, 0, 0, 0.62),
-        inset 0 1px 0 rgba(255, 253, 240, 0.36);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      overflow: hidden;
+      max-width: min(94%, 440px);
+      padding: 6px 12px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       opacity: 0;
     }
     .special-fx-overlay.mode-coupe .fx-plaque {
-      animation: fxPlaqueCoupe 1.72s cubic-bezier(0.2, 0.92, 0.28, 1.08) forwards;
+      animation: fxOpenFloat 1.56s cubic-bezier(0.2, 0.92, 0.28, 1.12) forwards;
     }
     .special-fx-overlay.mode-surcoupe .fx-plaque {
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(253, 186, 116, 0.32) 0%, transparent 64%),
-        linear-gradient(155deg, rgba(138, 52, 16, 0.94) 0%, var(--felt-mid) 62%, var(--felt-deep) 100%);
-      border: 2.5px solid #fbbf24;
-      box-shadow:
-        0 0 0 4px rgba(251, 146, 60, 0.26),
-        0 0 48px rgba(251, 146, 60, 0.54),
-        0 20px 50px rgba(0, 0, 0, 0.68),
-        inset 0 1px 0 rgba(255, 247, 224, 0.42);
-      animation: fxPlaqueSurcoupe 2.12s cubic-bezier(0.2, 0.92, 0.28, 1.1) forwards;
+      animation: fxOpenFloat 1.96s cubic-bezier(0.2, 0.92, 0.28, 1.14) forwards;
     }
     .special-fx-overlay.mode-megacoupe .fx-plaque {
-      width: min(93%, 456px);
-      padding: 16px 20px 15px;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(254, 240, 138, 0.32) 0%, transparent 56%),
-        linear-gradient(150deg, rgba(114, 30, 88, 0.94) 0%, var(--felt-mid) 56%, rgba(124, 52, 14, 0.94) 100%);
-      border: 2.5px solid #fde047;
-      box-shadow:
-        0 0 0 4px rgba(250, 204, 21, 0.30),
-        0 0 58px rgba(244, 114, 182, 0.48),
-        0 0 32px rgba(250, 204, 21, 0.44),
-        0 22px 56px rgba(0, 0, 0, 0.72),
-        inset 0 1px 0 rgba(255, 253, 240, 0.46);
-      animation: fxPlaqueMega 3.92s cubic-bezier(0.2, 0.92, 0.28, 1.08) forwards;
+      animation: fxOpenFloatMega 3.22s cubic-bezier(0.2, 0.92, 0.28, 1.12) forwards;
     }
-
-    @keyframes fxPlaqueCoupe {
-      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
-      11% { opacity: 1; transform: scale(1.03) translateY(0); }
-      20% { transform: scale(1) translateY(0); }
-      82% { opacity: 1; transform: scale(1.01) translateY(0); }
-      100% { opacity: 0; transform: scale(0.96) translateY(-8px); }
+    @keyframes fxOpenFloat {
+      0% { opacity: 0; transform: translateY(18px) scale(0.76); }
+      14% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+      24% { transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.96); }
     }
-    @keyframes fxPlaqueSurcoupe {
-      0% { opacity: 0; transform: scale(0.80) translateY(10px); }
-      9% { opacity: 1; transform: scale(1.04) translateY(0); }
-      15% { transform: scale(0.99) translateY(0); }
-      21% { transform: scale(1.03) translateY(0); }
-      30% { transform: scale(1) translateY(0); }
-      83% { opacity: 1; transform: scale(1.01) translateY(0); }
-      100% { opacity: 0; transform: scale(0.96) translateY(-8px); }
+    @keyframes fxOpenFloatMega {
+      0% { opacity: 0; transform: translateY(16px) scale(0.8); }
+      9% { opacity: 1; transform: translateY(0) scale(1.04); }
+      16% { transform: translateY(0) scale(1); }
+      66% { transform: translateY(0) scale(1.01); }
+      71% { transform: translateY(-2px) scale(1.07); }
+      78% { transform: translateY(0) scale(1.01); }
+      89% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.96); }
     }
-    @keyframes fxPlaqueMega {
-      0% { opacity: 0; transform: scale(0.82) translateY(10px); }
-      6% { opacity: 1; transform: scale(1.03) translateY(0); }
-      12% { transform: scale(1) translateY(0); }
-      67% { transform: scale(1.01); }
-      71% { transform: scale(1.055); }
-      77% { transform: scale(1.01); }
-      90% { opacity: 1; transform: scale(1.015); }
-      100% { opacity: 0; transform: scale(0.96) translateY(-8px); }
-    }
-
-    /* Fine champagne-gold decorative casino rules */
-    .fx-rule {
-      width: 88%;
-      height: 2px;
-      transform: scaleX(0);
-      background: linear-gradient(90deg, transparent 0%, #eab308 20%, #fffef2 50%, #eab308 80%, transparent 100%);
-      animation: fxRuleExpand 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
-    }
-    .special-fx-overlay.mode-surcoupe .fx-rule {
-      background: linear-gradient(90deg, transparent 0%, #f97316 18%, #fde047 45%, #fffef5 50%, #fde047 55%, #f97316 82%, transparent 100%);
-    }
-    .special-fx-overlay.mode-megacoupe .fx-rule {
-      height: 2.5px;
-      background: linear-gradient(90deg, transparent 0%, #f472b6 14%, #facc15 38%, #ffffff 50%, #facc15 62%, #f472b6 86%, transparent 100%);
-    }
-    @keyframes fxRuleExpand {
-      0% { transform: scaleX(0); opacity: 0; }
-      100% { transform: scaleX(1); opacity: 1; }
-    }
-
-    /* Diagonal champagne light sweep gliding across the velvet plaque */
-    .fx-plaque-sheen {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      border-radius: inherit;
-    }
-    .fx-plaque-sheen::before {
-      content: '';
-      position: absolute;
-      top: -40%;
-      left: -80%;
-      width: 48%;
-      height: 180%;
-      background: linear-gradient(108deg, transparent 20%, rgba(255, 253, 232, 0.40) 50%, transparent 80%);
-      transform: skewX(-20deg);
-      animation: fxPlaqueGlint 0.92s ease-out 0.14s forwards;
-    }
-    @keyframes fxPlaqueGlint {
-      0% { left: -80%; opacity: 0; }
-      25% { opacity: 1; }
-      100% { left: 140%; opacity: 0; }
-    }
-
-    .fx-kicker {
-      margin-top: 7px;
-      font-size: 10.5px;
-      font-weight: 900;
-      letter-spacing: 2.8px;
-      text-transform: uppercase;
-      color: #fef08a;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.45);
-    }
-    .special-fx-overlay.mode-surcoupe .fx-kicker { color: #ffedd5; }
-    .special-fx-overlay.mode-megacoupe .fx-kicker { color: #fef9c3; }
 
     .fx-word {
-      margin: 4px 0 4px;
-      font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
-      font-size: clamp(30px, 8.6vw, 50px);
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      line-height: 1.04;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(34px, 10.5vw, 56px);
+      font-weight: 950;
+      letter-spacing: 1.5px;
+      line-height: 1.02;
       text-transform: uppercase;
-      background: linear-gradient(180deg, #ffffff 0%, #fef08a 48%, #f59e0b 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 52%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
-      animation: fxTitleTrack 0.48s cubic-bezier(0.18, 0.92, 0.28, 1.05) 0.04s both;
+      -webkit-text-stroke: 1px rgba(24, 14, 2, 0.42);
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.55));
     }
     .special-fx-overlay.mode-surcoupe .fx-word {
-      font-size: clamp(28px, 8.0vw, 48px);
-      background: linear-gradient(180deg, #ffffff 0%, #fef08a 40%, #fb923c 100%);
+      font-size: clamp(32px, 9.6vw, 54px);
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 40%, #fb923c 82%, #ea580c 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 14px rgba(234, 88, 12, 0.55));
-      animation: fxTitleTrack 0.52s cubic-bezier(0.18, 0.92, 0.28, 1.05) 0.05s both;
-    }
-    @keyframes fxTitleTrack {
-      0% { opacity: 0; letter-spacing: 0.34em; transform: scale(1.08); }
-      100% { opacity: 1; letter-spacing: 0.12em; transform: scale(1); }
+      filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 22px rgba(251, 146, 60, 0.72));
     }
 
-    /* 3-Beat Voice-Synchronized Festive Gala Stack for LA MÉGA COUPE (0.06s) / DE LA MORT (1.38s) / QUI TUE ! (2.68s) */
+    /* 3-Beat Voice-Synchronized Open Floating Stack for LA MÉGA COUPE (0.05s) / DE LA MORT (1.12s) / QUI TUE ! (2.12s) */
     .fx-mega-stack {
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      margin: 6px 0 5px;
+      gap: 2px;
       width: 100%;
     }
     .special-fx-overlay.mode-megacoupe .fx-word { display: none; }
     .special-fx-overlay.mode-megacoupe .fx-mega-stack { display: flex; }
 
     .fx-mega-l1, .fx-mega-l2, .fx-mega-l3 {
-      font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
-      font-weight: 900;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-weight: 950;
       text-transform: uppercase;
-      line-height: 1.05;
+      line-height: 1.03;
       opacity: 0;
+      -webkit-text-stroke: 1px rgba(20, 10, 4, 0.45);
     }
-    /* Beat 1: 0.06s ("La méga coupe") */
     .fx-mega-l1 {
-      font-size: clamp(22px, 6.4vw, 33px);
-      letter-spacing: 0.14em;
-      background: linear-gradient(180deg, #ffffff 0%, #fef08a 52%, #f59e0b 100%);
+      font-size: clamp(24px, 7.2vw, 38px);
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 54%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.6));
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 14px rgba(250, 204, 21, 0.5));
     }
     .special-fx-overlay.mode-megacoupe .fx-mega-l1 {
-      animation: fxMegaBeat 0.48s cubic-bezier(0.18, 0.92, 0.28, 1.05) 0.06s forwards;
+      animation: fxMegaOpenPop 0.36s cubic-bezier(0.2, 0.92, 0.28, 1.15) 0.05s forwards;
     }
-    /* Beat 2: 1.38s ("de la mort") */
     .fx-mega-l2 {
-      font-size: clamp(20px, 5.8vw, 29px);
-      letter-spacing: 0.18em;
+      font-size: clamp(22px, 6.4vw, 34px);
+      letter-spacing: 1.4px;
       background: linear-gradient(180deg, #fff7ed 0%, #fdba74 48%, #f472b6 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 12px rgba(190, 24, 93, 0.55));
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 16px rgba(244, 114, 182, 0.55));
     }
     .special-fx-overlay.mode-megacoupe .fx-mega-l2 {
-      animation: fxMegaBeat 0.48s cubic-bezier(0.18, 0.92, 0.28, 1.05) 1.38s forwards;
+      animation: fxMegaOpenPop 0.36s cubic-bezier(0.2, 0.92, 0.28, 1.15) 1.12s forwards;
     }
-    /* Beat 3: 2.68s ("qui tue !") */
     .fx-mega-l3 {
-      font-size: clamp(28px, 8.2vw, 43px);
-      letter-spacing: 0.15em;
-      background: linear-gradient(180deg, #ffffff 0%, #fef08a 44%, #34d399 100%);
+      font-size: clamp(32px, 9.5vw, 50px);
+      letter-spacing: 1.8px;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #34d399 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.78)) drop-shadow(0 4px 10px rgba(0,0,0,0.65));
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(52, 211, 153, 0.72));
     }
     .special-fx-overlay.mode-megacoupe .fx-mega-l3 {
-      animation: fxMegaBeatFinal 0.48s cubic-bezier(0.18, 0.92, 0.28, 1.12) 2.68s forwards;
+      animation: fxMegaOpenPop 0.42s cubic-bezier(0.2, 0.92, 0.28, 1.2) 2.12s forwards;
     }
-    @keyframes fxMegaBeat {
-      0% { opacity: 0; transform: scale(1.12) translateY(4px); letter-spacing: 0.30em; }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes fxMegaBeatFinal {
-      0% { opacity: 0; transform: scale(1.32); letter-spacing: 0.34em; }
-      62% { opacity: 1; transform: scale(0.97); }
-      100% { opacity: 1; transform: scale(1); }
+    @keyframes fxMegaOpenPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.75); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.07); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+    /* Compact sleek floating ribbon pill matching .banner-status & .lead-suit-pill */
     .fx-sub {
-      margin: 4px 0 8px;
-      font-size: clamp(12.5px, 3.3vw, 15px);
-      font-weight: 800;
+      margin-top: 8px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: rgba(5, 18, 14, 0.86);
+      border: 1.5px solid rgba(250, 204, 21, 0.78);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
+      font-size: clamp(12px, 3.2vw, 14px);
+      font-weight: 850;
       letter-spacing: 0.2px;
-      color: #fffdf7;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.58);
+      color: #fffef5;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
       opacity: 0;
-      animation: fxSubIn 0.38s ease-out 0.22s forwards;
+      animation: fxSubPillIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.14s forwards;
+    }
+    .special-fx-overlay.mode-surcoupe .fx-sub {
+      border-color: rgba(251, 146, 60, 0.88);
     }
     .special-fx-overlay.mode-megacoupe .fx-sub {
-      animation: fxSubIn 0.42s ease-out 0.42s forwards;
+      border-color: rgba(254, 240, 138, 0.92);
+      animation: fxSubPillIn 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.32s forwards;
     }
-    @keyframes fxSubIn {
-      0% { opacity: 0; transform: translateY(5px); }
-      100% { opacity: 1; transform: translateY(0); }
+    @keyframes fxSubPillIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     /* ---------- SEATS AROUND TABLE (ALWAYS ABOVE PLAYED CARDS!) ---------- */
@@ -5517,24 +5416,22 @@
             <div id="trick-arena" class="trick-arena" style="display:none;"></div>
           </div>
 
-          <!-- ================= PRO CINEMA COUPE / SURCOUPE / MÉGA COUPE OVERLAY (DEAD-CENTER ON THE FELT!) ================= -->
+          <!-- ================= OPEN TACTILE CASINO-FELT COUPE / SURCOUPE / MÉGA COUPE OVERLAY ================= -->
           <div id="special-fx-overlay" class="special-fx-overlay" aria-live="polite">
-            <div class="fx-vignette"></div>
-            <div class="fx-flare"></div>
-            <svg id="fx-slashes" class="fx-slashes" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="fx-felt-halo"></div>
+            <div class="fx-ripple r1"></div>
+            <div class="fx-ripple r2"></div>
+            <div class="fx-ripple r3"></div>
+            <div id="fx-suit-crest" class="fx-suit-crest" aria-hidden="true">♠</div>
             <div id="fx-embers" class="fx-embers" aria-hidden="true"></div>
             <div class="fx-plaque">
-              <div class="fx-plaque-sheen"></div>
-              <div class="fx-rule"></div>
-              <div id="fx-kicker" class="fx-kicker">ATOUT MAÎTRE</div>
-              <div id="fx-word" class="fx-word">COUPED</div>
+              <div id="fx-word" class="fx-word">COUPED !</div>
               <div class="fx-mega-stack" aria-hidden="true">
                 <div class="fx-mega-l1">LA MÉGA COUPE</div>
                 <div class="fx-mega-l2">DE LA MORT</div>
                 <div class="fx-mega-l3">QUI TUE !</div>
               </div>
               <div id="fx-sub" class="fx-sub"></div>
-              <div class="fx-rule"></div>
             </div>
           </div>
         </div>
@@ -6881,9 +6778,9 @@
     megacoupe: './audio/megacoupe.m4a'
   };
   const DARK_VOICE_TEXT = {
-    coupe: 'Coupé !',
-    surcoupe: 'Surcoupé !',
-    megacoupe: 'La méga coupe... de la mort... qui tue !'
+    coupe: 'Cou-pède !',
+    surcoupe: 'Sur-cou-pède !',
+    megacoupe: 'La méga coupe, de la mort, qui tue !'
   };
   const darkVoiceBuffers = {};
   const darkVoiceLoading = {};
@@ -6922,10 +6819,10 @@
     try {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(DARK_VOICE_TEXT[tier] || 'Coupé !');
+      const u = new SpeechSynthesisUtterance(DARK_VOICE_TEXT[tier] || 'Cou-pède !');
       u.lang = 'fr-FR';
-      u.pitch = tier === 'megacoupe' ? 0.35 : 0.45;
-      u.rate = tier === 'megacoupe' ? 0.78 : 0.84;
+      u.pitch = 1.0;
+      u.rate = 1.02;
       u.volume = 1.0;
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       const frMale = voices.find(v => /fr/i.test(v.lang) && /thomas|henri|paul|nicolas|daniel|jacques|male/i.test(v.name))
@@ -8546,8 +8443,8 @@
       state.banner = `🏆 Pli remporté par ${state.players[winnerSeat].name} !`;
       broadcastState();
 
-      // Slower, natural reading pause (locked to the crisp articulated voices & festive plaques!)
-      const pauseMs = firedSpecial === 'megacoupe' ? 4150 : (firedSpecial === 'surcoupe' ? 2250 : (firedSpecial === 'coupe' ? 1850 : 1650));
+      // Natural reading pause locked cleanly to the upbeat natural voices & open felt animation
+      const pauseMs = firedSpecial === 'megacoupe' ? 3350 : (firedSpecial === 'surcoupe' ? 2050 : (firedSpecial === 'coupe' ? 1700 : 1650));
       clearTimeout(trickSweepTimer);
       clearTimeout(trickResolveTimer);
       trickSweepTimer = setTimeout(() => {
@@ -11625,100 +11522,78 @@
     if (!overlay) return;
     const isMega = ev.type === 'megacoupe';
     const isSur = ev.type === 'surcoupe';
-    const kickerEl = $('fx-kicker');
     const wordEl = $('fx-word');
     const subEl = $('fx-sub');
-    const slashesEl = $('fx-slashes');
+    const crestEl = $('fx-suit-crest');
     const embersEl = $('fx-embers');
 
+    const suitMeta = (ev.card && SUIT_META[ev.card.s]) ? SUIT_META[ev.card.s] : { symbol: '♠', red: false };
+    if (crestEl) crestEl.textContent = suitMeta.symbol;
+
     if (isMega) {
-      if (kickerEl) kickerEl.textContent = '✦ TRIPLE COUPE • GRAND SPECTACLE ✦';
       if (wordEl) wordEl.textContent = 'LA MÉGA COUPE DE LA MORT QUI TUE !';
       if (subEl) subEl.textContent = `${ev.playerName} atomise ${ev.beatenName || 'la table'} • ${cardText(ev.card)}`;
     } else if (isSur) {
-      if (kickerEl) kickerEl.textContent = '✦ CONTRE-ATOUT ✦';
       if (wordEl) wordEl.textContent = 'SURCOUPED !!';
       if (subEl) subEl.textContent = `${ev.playerName} surcouped ${ev.beatenName} • ${cardText(ev.card)}`;
     } else {
-      if (kickerEl) kickerEl.textContent = '✦ ATOUT MAÎTRE ✦';
       if (wordEl) wordEl.textContent = 'COUPED !';
       if (subEl) subEl.textContent = ev.beatenName
         ? `${ev.playerName} couped ${ev.beatenName} • ${cardText(ev.card)}`
         : `${ev.playerName} couped • ${cardText(ev.card)}`;
     }
 
-    // Build festive luminous gold/amber slash vectors synchronized to the exact vocal/chime beats!
-    if (slashesEl) {
-      if (isMega) {
-        slashesEl.innerHTML = `
-          <path class="fx-slash-line s1" d="M 30 225 Q 200 120 375 35" stroke="rgba(250,204,21,0.58)" stroke-width="14"/>
-          <path class="fx-slash-line s1" d="M 30 225 Q 200 120 375 35" stroke="#fffef5" stroke-width="3.2"/>
-          <path class="fx-slash-line s2" d="M 35 42 Q 200 135 370 222" stroke="rgba(244,114,182,0.54)" stroke-width="12"/>
-          <path class="fx-slash-line s2" d="M 35 42 Q 200 135 370 222" stroke="#fef08a" stroke-width="2.8"/>
-          <path class="fx-slash-line s3" d="M 14 132 Q 200 116 386 132" stroke="rgba(52,211,153,0.68)" stroke-width="16"/>
-          <path class="fx-slash-line s3" d="M 14 132 Q 200 116 386 132" stroke="#ffffff" stroke-width="3.8"/>`;
-      } else if (isSur) {
-        slashesEl.innerHTML = `
-          <path class="fx-slash-line s1" d="M 38 220 Q 200 124 366 38" stroke="rgba(251,191,36,0.58)" stroke-width="13"/>
-          <path class="fx-slash-line s1" d="M 38 220 Q 200 124 366 38" stroke="#fffef5" stroke-width="3"/>
-          <path class="fx-slash-line s2" d="M 42 46 Q 200 136 362 216" stroke="rgba(251,146,60,0.58)" stroke-width="13"/>
-          <path class="fx-slash-line s2" d="M 42 46 Q 200 136 362 216" stroke="#fef08a" stroke-width="3"/>`;
-      } else {
-        slashesEl.innerHTML = `
-          <path class="fx-slash-line s1" d="M 44 218 Q 200 122 362 42" stroke="rgba(250,204,21,0.56)" stroke-width="11"/>
-          <path class="fx-slash-line s1" d="M 44 218 Q 200 122 362 42" stroke="#fffef5" stroke-width="2.6"/>`;
-      }
-    }
-
-    // Joyful sparkling gold, emerald & amber casino stars radiating from the center of the felt!
+    // Joyful floating trump-suit symbols (♠ ♥ ♦ ♣ ★) dancing gently over the open felt!
     if (embersEl) {
       embersEl.innerHTML = '';
-      const count = isMega ? 26 : (isSur ? 18 : 12);
+      const count = isMega ? 22 : (isSur ? 14 : 10);
+      const syms = isMega ? [suitMeta.symbol, '★', suitMeta.symbol, '✦'] : [suitMeta.symbol, '✦', suitMeta.symbol];
       const cols = isMega
-        ? ['#fef08a', '#34d399', '#f472b6', '#fb923c', '#ffffff']
-        : (isSur ? ['#fef08a', '#fbbf24', '#fb923c', '#fffef5'] : ['#fef08a', '#34d399', '#facc15', '#fffef5']);
+        ? ['#fef08a', '#34d399', '#fb923c', '#f472b6', '#ffffff']
+        : (isSur ? ['#fef08a', '#fb923c', '#fbbf24', '#ffffff'] : ['#fef08a', '#facc15', '#34d399', '#ffffff']);
       const frag = document.createDocumentFragment();
       for (let i = 0; i < count; i++) {
-        const ang = (i / count) * Math.PI * 2 + (i % 3) * 0.14;
-        const dist = (isMega ? 118 : (isSur ? 94 : 78)) + (i % 4) * 26;
+        const ang = (i / count) * Math.PI * 2 + (i % 3) * 0.16;
+        const dist = (isMega ? 115 : (isSur ? 92 : 76)) + (i % 4) * 24;
         const dx = Math.round(Math.cos(ang) * dist);
-        const dy = Math.round(Math.sin(ang) * dist * 0.72);
+        const dy = Math.round(Math.sin(ang) * dist * 0.68);
         const el = document.createElement('div');
-        el.className = 'fx-ember';
+        el.className = 'fx-suit-spark';
+        el.textContent = syms[i % syms.length];
         el.style.setProperty('--em-x', `${dx}px`);
         el.style.setProperty('--em-y', `${dy}px`);
-        el.style.setProperty('--em-sz', `${3.5 + (i % 4)}px`);
+        el.style.setProperty('--em-sz', `${13 + (i % 4) * 3}px`);
+        el.style.setProperty('--em-rot', `${(i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 10)}deg`);
         el.style.setProperty('--em-col', cols[i % cols.length]);
-        el.style.setProperty('--em-dur', `${(0.82 + (i % 4) * 0.2).toFixed(2)}s`);
-        // For Mega Coupe, half of sparkles ignite on Beat 1 (0.04s) and half ignite right on Beat 3 "QUI TUE !" (2.68s)!
-        const delay = (isMega && i >= count / 2) ? (2.66 + (i % 4) * 0.04) : (0.03 + (i % 5) * 0.03);
+        el.style.setProperty('--em-dur', `${(0.95 + (i % 4) * 0.2).toFixed(2)}s`);
+        // For Mega Coupe, second burst dances out right on "QUI TUE !" (2.12s)!
+        const delay = (isMega && i >= count / 2) ? (2.10 + (i % 4) * 0.04) : (0.03 + (i % 5) * 0.035);
         el.style.setProperty('--em-del', `${delay.toFixed(2)}s`);
         frag.appendChild(el);
       }
       embersEl.appendChild(frag);
     }
 
-    // Restart festive plaque overlay cleanly (dead-center on #table-wrap!)
+    // Restart open tactile overlay cleanly (dead-center on #table-wrap!)
     overlay.className = 'special-fx-overlay';
     void overlay.offsetWidth;
     overlay.classList.add('show', isMega ? 'mode-megacoupe' : (isSur ? 'mode-surcoupe' : 'mode-coupe'));
 
-    // Subtle table shake synchronized with voice impact + haptic
+    // Crisp subtle table shake + natural voice + gentle haptic
     const tw = $('table-wrap');
     tw.classList.remove('shake-light', 'shake-heavy');
     void tw.offsetWidth;
     tw.classList.add((isMega || isSur) ? 'shake-heavy' : 'shake-light');
 
-    // Play crisp articulated announcer voice at exact tick 0ms!
     const voiceTier = isMega ? 'megacoupe' : (isSur ? 'surcoupe' : 'coupe');
     playDarkAnnouncer(voiceTier);
-    vibrateSafe(isMega ? [65, 35, 65, 35, 130] : (isSur ? [45, 35, 85] : [40]));
+    vibrateSafe(isMega ? [55, 30, 55, 30, 100] : (isSur ? [40, 30, 70] : [35]));
 
     clearTimeout(specialFxTimer);
     specialFxTimer = setTimeout(() => {
       overlay.className = 'special-fx-overlay';
       if (embersEl) embersEl.innerHTML = '';
-    }, isMega ? 4020 : (isSur ? 2200 : 1800));
+    }, isMega ? 3300 : (isSur ? 2020 : 1620));
   }
 
   function pushKahootCard(ev, delayMs = 0) {
