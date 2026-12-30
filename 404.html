@@ -1329,6 +1329,67 @@
       box-shadow: 0 0 0 3.5px rgba(236, 194, 88, 0.45), 0 10px 26px rgba(0,0,0,0.6);
       transform: translate(-50%, -50%) scale(1.06);
     }
+    .seat.bidding-now {
+      background: linear-gradient(180deg, rgba(56, 42, 7, 0.98) 0%, rgba(18, 25, 13, 0.98) 100%);
+      border-color: #fef08a;
+      border-width: 2.5px;
+      transform: translate(-50%, -50%) scale(1.10);
+      z-index: 26;
+      animation: bidTurnPulse 1.15s ease-in-out infinite alternate;
+    }
+    @keyframes bidTurnPulse {
+      from {
+        box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.72), 0 0 22px rgba(250, 204, 21, 0.55), 0 12px 28px rgba(0,0,0,0.65);
+      }
+      to {
+        box-shadow: 0 0 0 7px rgba(254, 240, 138, 0.92), 0 0 36px rgba(250, 204, 21, 0.88), 0 14px 32px rgba(0,0,0,0.7);
+      }
+    }
+    .seat.just-bid {
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 10px 26px rgba(0,0,0,0.6);
+      z-index: 22;
+    }
+    .seat-bidding-tag {
+      position: absolute;
+      top: -31px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%);
+      border: 2px solid #ffffff;
+      color: #140e02;
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 16px rgba(250, 204, 21, 0.65);
+      z-index: 28;
+      animation: biddingTagFloat 0.95s ease-in-out infinite alternate;
+    }
+    .seat-bidding-tag.pos-below {
+      top: calc(100% + 7px);
+    }
+    .seat-bidding-tag.align-left {
+      left: 0;
+      transform: none;
+      animation-name: biddingTagFloatEdge;
+    }
+    .seat-bidding-tag.align-right {
+      left: auto;
+      right: 0;
+      transform: none;
+      animation-name: biddingTagFloatEdge;
+    }
+    @keyframes biddingTagFloat {
+      from { transform: translateX(-50%) translateY(0px) scale(1); }
+      to { transform: translateX(-50%) translateY(-3px) scale(1.05); }
+    }
+    @keyframes biddingTagFloatEdge {
+      from { transform: translateY(0px) scale(1); }
+      to { transform: translateY(-3px) scale(1.05); }
+    }
     .seat.winner {
       border-color: #4ade80;
       border-width: 2px;
@@ -1428,23 +1489,34 @@
 
     .seat-bubble {
       position: absolute;
-      top: -33px;
+      top: -36px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 5px 13px;
+      padding: 6px 15px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
-      border: 2px solid #fffbeb;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%);
+      border: 2px solid #ffffff;
       color: #140e02;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 950;
       white-space: nowrap;
-      box-shadow: 0 5px 16px rgba(0,0,0,0.55);
-      animation: bubblePop 0.35s ease forwards;
-      z-index: 25;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.58), 0 0 18px rgba(250, 204, 21, 0.52);
+      animation: bubblePop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+      z-index: 27;
     }
     .seat-bubble.pos-below {
       top: calc(100% + 6px);
+    }
+    .seat-bubble.align-left {
+      left: 0;
+      transform: none;
+      animation: none;
+    }
+    .seat-bubble.align-right {
+      left: auto;
+      right: 0;
+      transform: none;
+      animation: none;
     }
 
     /* Interactive Chat Speech Bubbles next to player avatar & name */
@@ -2371,16 +2443,15 @@
       opacity: 0 !important;
     }
 
-    /* ---------- INITIAL DRAW PHASE (SLOWER 3D CARD FLIP) ---------- */
+    /* ---------- INITIAL DRAW PHASE (CASINO CROUPIER SEMICIRCLE RIBBON SPREAD) ---------- */
     .draw-area {
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       width: 100%;
-      max-height: 52vh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      max-height: 76vh;
+      overflow: visible;
       padding: 4px 2px;
     }
 
@@ -2388,21 +2459,21 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       width: 100%;
-      padding: 3px;
+      padding: 2px;
     }
 
     .draw-player-slot {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
-      padding: 7px 10px;
+      gap: 4px;
+      padding: 6px 9px;
       border-radius: 13px;
       background: rgba(6, 22, 17, 0.88);
       border: 1.5px solid rgba(255,255,255,0.16);
-      min-width: 86px;
+      min-width: 78px;
       transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s;
     }
     .draw-player-slot.me {
@@ -2464,6 +2535,10 @@
       -webkit-backface-visibility: hidden;
       border-radius: 9px;
     }
+    .flip-face .card {
+      width: 100%;
+      height: 100%;
+    }
     .flip-back {
       transform: rotateY(180deg);
       border: 1.5px solid #e6dbc5;
@@ -2482,19 +2557,23 @@
     }
 
     .draw-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 7px;
-      max-width: 360px;
-      padding: 4px;
+      position: relative;
+      width: min(560px, 94vw);
+      height: var(--draw-arc-h, 168px);
+      margin: 4px auto 0;
+      overflow: visible;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    .card-back-btn {
-      position: relative;
-      width: 56px;
-      height: 82px;
-      border-radius: 10px;
+    .draw-grid .card-back-btn {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: var(--draw-card-w, 54px);
+      height: var(--draw-card-h, 79px);
+      border-radius: 9px;
       border: 1.5px solid #e6dbc5;
       background-color: #5b0c1e;
       background-image:
@@ -2502,34 +2581,127 @@
         radial-gradient(circle at 50% 45%, #84142e 0%, #560a1c 68%, #3a0511 100%);
       box-shadow:
         inset 0 0 0 2.5px #f7efe0,
-        inset 0 0 0 3.6px rgba(236, 194, 88, 0.72),
-        0 5px 14px rgba(0,0,0,0.48);
+        inset 0 0 0 3.5px rgba(236, 194, 88, 0.74),
+        -2px 4px 12px rgba(0,0,0,0.52);
       cursor: pointer;
       color: #f6d57a;
       font-weight: 900;
       font-size: 15px;
       text-shadow: 0 1px 4px rgba(0,0,0,0.65);
       display: flex; align-items: center; justify-content: center;
-      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.22s ease, border-color 0.22s ease;
+      transform-origin: center 75%;
+      transform: translate3d(calc(-50% + var(--start-x, -160px)), var(--start-y, 44px), 0) rotate(var(--start-rot, -32deg)) scale(0.92);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition:
+        transform 0.56s cubic-bezier(0.2, 0.88, 0.3, 1.04) var(--spread-delay, 0ms),
+        opacity 0.24s ease var(--spread-delay, 0ms),
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+      touch-action: manipulation;
     }
-    .card-back-btn::before,
+    .draw-grid.spread .card-back-btn {
+      transform: translate3d(calc(-50% + var(--arc-x, 0px)), var(--arc-y, 0px), 0) rotate(var(--arc-rot, 0deg)) scale(1);
+      opacity: 1;
+    }
+    .draw-grid.settled .card-back-btn {
+      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.28s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .draw-grid .card-back-btn::before,
     .flip-back::before {
       content: '';
       position: absolute;
-      inset: 7px;
-      border: 1px solid rgba(236, 194, 88, 0.38);
+      inset: 6px;
+      border: 1px solid rgba(236, 194, 88, 0.4);
       border-radius: 4px;
       pointer-events: none;
     }
-    .card-back-btn:hover:not(:disabled) {
-      transform: translateY(-7px) scale(1.07);
+    .draw-grid.settled .card-back-btn:hover:not(:disabled):not(.picked),
+    .draw-grid.settled .card-back-btn:focus-visible:not(:disabled):not(.picked) {
+      transform: translate3d(calc(-50% + var(--arc-x, 0px)), calc(var(--arc-y, 0px) - 16px), 0) rotate(var(--arc-rot, 0deg)) scale(1.12);
+      z-index: 55 !important;
       box-shadow:
         inset 0 0 0 2.5px #fff7e6,
-        inset 0 0 0 3.8px #f5ce67,
-        0 10px 24px rgba(236, 194, 88, 0.45);
-      border-color: var(--gold);
+        inset 0 0 0 3.8px #facc15,
+        0 12px 26px rgba(250, 204, 21, 0.55);
+      border-color: #fef08a;
+      outline: none;
     }
-    .card-back-btn:disabled { opacity: 0.42; cursor: default; }
+    .draw-grid .card-back-btn:disabled:not(.picked) { opacity: 0.58; cursor: default; }
+    .draw-grid .card-back-btn.picked {
+      transform: translate3d(calc(-50% + var(--arc-x, 0px)), calc(var(--arc-y, 0px) - 34px), 0) rotate(var(--arc-rot, 0deg)) scale(0.76) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: transform 0.32s ease-out, opacity 0.26s ease-out !important;
+    }
+
+    /* Casino Croupier sweeping gloved hand + golden arc sparkle trail */
+    .croupier-hand {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 58px;
+      height: 58px;
+      pointer-events: none;
+      z-index: 80;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.62)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.45));
+    }
+    .croupier-hand.sweeping {
+      animation: croupierArcSweep 1.08s cubic-bezier(0.24, 0.82, 0.36, 1) forwards;
+    }
+    @keyframes croupierArcSweep {
+      0% {
+        opacity: 0;
+        transform: translate3d(calc(-50% + var(--c0-x, -165px)), calc(var(--c0-y, 68px) + 18px), 0) rotate(-32deg) scale(0.9);
+      }
+      10% {
+        opacity: 1;
+        transform: translate3d(calc(-50% + var(--c0-x, -165px)), var(--c0-y, 68px), 0) rotate(-28deg) scale(1.02);
+      }
+      30% {
+        opacity: 1;
+        transform: translate3d(calc(-50% + var(--c1-x, -95px)), var(--c1-y, 26px), 0) rotate(-14deg) scale(1.04);
+      }
+      52% {
+        opacity: 1;
+        transform: translate3d(calc(-50% + var(--c2-x, 0px)), var(--c2-y, 12px), 0) rotate(2deg) scale(1.06);
+      }
+      74% {
+        opacity: 1;
+        transform: translate3d(calc(-50% + var(--c3-x, 95px)), var(--c3-y, 26px), 0) rotate(18deg) scale(1.04);
+      }
+      90% {
+        opacity: 0.92;
+        transform: translate3d(calc(-50% + var(--c4-x, 165px)), var(--c4-y, 68px), 0) rotate(30deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(-50% + var(--c4-x, 165px) + 22px), calc(var(--c4-y, 68px) - 20px), 0) rotate(36deg) scale(0.86);
+      }
+    }
+    .croupier-arc-gleam {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+    }
+    .croupier-arc-gleam.active {
+      animation: arcGleamFade 1.15s ease-out forwards;
+    }
+    @keyframes arcGleamFade {
+      0% { opacity: 0; }
+      25% { opacity: 0.9; }
+      75% { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+    @media (max-width: 520px) {
+      .draw-player-slot { min-width: 70px; padding: 5px 6px; gap: 3px; }
+      .draw-placeholder, .flip-scene { width: 52px; height: 76px; }
+      .draw-slot-name { font-size: 11px; max-width: 72px; }
+    }
 
     /* Trump mini-card in table corner (ALWAYS ABOVE PLAYED CARDS!) */
     .trump-corner {
@@ -6456,6 +6628,10 @@
       lastCompletedTrick: null,
       lastBidEvent: null,
       bidVerdict: null, // { id, total, available, diff, mode: 'arrache'|'laisse' }
+      roundSplashShownAt: 0,
+      bidVerdictShownAt: 0,
+      drawSpreadStartedAt: 0,
+      roundAutoNextMs: 10000,
       roundDealStrength: {}, // pid -> { power, trumps, aces, honors, voids, difficulty, luck }
       roundBidMeta: {},      // pid -> { bidOrder, forbiddenVal, naturalBid, forcedByForbidden, bidCalibErr }
       roundCardPlay: {},     // pid -> { ch, eco, okErr, shed, duck, sabErr, tCut, sLead, lErr }
@@ -6565,6 +6741,7 @@
       lastCompletedTrick: s.lastCompletedTrick,
       lastBidEvent: s.lastBidEvent,
       bidVerdict: s.bidVerdict,
+      roundAutoNextMs: s.roundAutoNextMs || 10000,
       specialEvent: s.specialEvent,
       feedEvents: s.feedEvents,
       roundHighlightEvent: s.roundHighlightEvent || null,
@@ -6694,6 +6871,9 @@
     if (typeof restored.lastTrickFeedAt !== 'number') restored.lastTrickFeedAt = -99;
     if (typeof restored.lastLeaderAlertRound !== 'number') restored.lastLeaderAlertRound = -99;
     if (!('roundHighlightEvent' in restored)) restored.roundHighlightEvent = null;
+    restored.roundSplashShownAt = 0;
+    restored.bidVerdictShownAt = 0;
+    restored.drawSpreadStartedAt = 0;
 
     if (snap.mode === 'solo') {
       teardownNetwork();
@@ -6703,6 +6883,7 @@
       setConnStatus('Mode Solo (repris)', 'ok');
       requestWakeLock();
       showScreen('game');
+      if (state.phase === 'roundEnd') scheduleRoundAutoNext(state.roundIdx);
       broadcastState();
       toast('🔄 Partie Solo reprise exactement où tu t’étais arrêté !', 3000);
       return;
@@ -6727,6 +6908,7 @@
       setConnStatus(`En ligne • Table ${code}`, 'ok');
       requestWakeLock();
       showScreen('game');
+      if (state.phase === 'roundEnd') scheduleRoundAutoNext(state.roundIdx);
       broadcastState();
       toast(`🔄 Table ${code} rouverte ! Les autres joueurs peuvent se reconnecter.`, 4000);
     } catch (e) {
@@ -6936,7 +7118,10 @@
     state.drawEligible = eligibleSeats.slice();
     state.drawWinners = [];
     state.drawOutcome = '';
-    state.drawPool = makeDeck().slice(0, Math.max(eligibleSeats.length + 3, 7));
+    // Generous casino fan of 16..20 face-down cards so players have plenty of choice!
+    const poolSize = Math.min(20, Math.max(eligibleSeats.length + 12, 16));
+    state.drawPool = makeDeck().slice(0, poolSize);
+    state.drawSpreadStartedAt = Date.now();
     state.players.forEach((p, idx) => {
       if (eligibleSeats.includes(idx)) p.drawCard = null;
     });
@@ -7061,6 +7246,8 @@
   function startRound(idx) {
     clearTimeout(trickResolveTimer);
     clearTimeout(trickSweepTimer);
+    clearTimeout(roundAutoNextTimer);
+    roundAutoNextTimer = null;
     state.roundIdx = idx;
     state.cardsPerRound = state.roundList[idx];
     const deck = makeDeck();
@@ -7107,6 +7294,8 @@
     state.lastCompletedTrick = null;
     state.lastBidEvent = null;
     state.bidVerdict = null;
+    state.bidVerdictShownAt = 0;
+    state.roundSplashShownAt = Date.now();
     state.roundHighlightEvent = null;
     state.phase = 'bid';
     state.turnSeat = state.roundStarter;
@@ -7184,6 +7373,7 @@
         diff,
         mode: diff > 0 ? 'arrache' : 'laisse'
       };
+      state.bidVerdictShownAt = Date.now();
       state.banner = `Total demandé : ${total} pour ${state.cardsPerRound} pli${state.cardsPerRound > 1 ? 's' : ''} • ${state.players[state.turnSeat].name} entame`;
     } else {
       state.turnSeat = (seat + 1) % state.players.length;
@@ -8530,13 +8720,29 @@
       state.completedMatch = completedObj;
     } else {
       state.phase = 'roundEnd';
+      state.roundAutoNextMs = 10000;
       state.banner = `Fin de la manche ${state.roundIdx + 1}`;
+      scheduleRoundAutoNext(state.roundIdx);
     }
     broadcastState();
   }
 
+  function scheduleRoundAutoNext(expectedRoundIdx) {
+    clearTimeout(roundAutoNextTimer);
+    roundAutoNextTimer = null;
+    if (!state || (mode !== 'host' && mode !== 'solo')) return;
+    roundAutoNextTimer = setTimeout(() => {
+      roundAutoNextTimer = null;
+      if (state && state.phase === 'roundEnd' && state.roundIdx === expectedRoundIdx && (mode === 'host' || mode === 'solo')) {
+        hostNextRound();
+      }
+    }, 10000);
+  }
+
   function hostNextRound() {
-    if (state.phase !== 'roundEnd') return;
+    clearTimeout(roundAutoNextTimer);
+    roundAutoNextTimer = null;
+    if (!state || state.phase !== 'roundEnd') return;
     state.roundStarter = (state.roundStarter + 1) % state.players.length;
     startRound(state.roundIdx + 1);
   }
@@ -8546,6 +8752,8 @@
     clearTimeout(botTimer);
     clearTimeout(trickResolveTimer);
     clearTimeout(trickSweepTimer);
+    clearTimeout(roundAutoNextTimer);
+    roundAutoNextTimer = null;
     state.phase = 'lobby';
     state.players.forEach(p => {
       p.score = 0; p.bid = null; p.tricks = 0; p.drawCard = null;
@@ -9667,24 +9875,27 @@
       const botSeat = state.drawEligible.find(i => state.players[i] && state.players[i].isBot && !state.players[i].drawCard);
       if (botSeat !== undefined) {
         const targetId = state.players[botSeat].id;
+        // Let the casino croupier semicircle spread finish cleanly (~1.3s) before bots pick!
+        const spreadElapsed = state.drawSpreadStartedAt ? (Date.now() - state.drawSpreadStartedAt) : 99999;
+        const spreadGuardMs = Math.max(0, 1400 - spreadElapsed);
+        const delayMs = Math.max(Math.round(950 * spMult), spreadGuardMs);
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'draw' || state.drawOutcome) return;
           const avail = state.drawPool.map((c, i) => c ? i : -1).filter(i => i >= 0);
           if (avail.length) hostPickDrawCard(targetId, avail[cryptoRandomInt(avail.length)]);
-        }, Math.round(950 * spMult));
+        }, delayMs);
       }
     } else if (state.phase === 'bid') {
       const seatNow = state.turnSeat;
       const p = state.players[seatNow];
       if (p && p.isBot) {
         const targetId = p.id;
-        const bidsMade = state.players.filter(x => x.bid !== null).length;
-        // Calm, easy-to-follow bidding pace (~2.15s normal, ~3.33s tranquille, ~1.05s rapide)
-        // First bid ALWAYS waits strictly past the 2.1s Round Splash regardless of botSpeed!
-        const baseBidMs = 2150;
-        const delayMs = (bidsMade === 0)
-          ? Math.max(2400, Math.round(baseBidMs * spMult) + 1150)
-          : Math.round(baseBidMs * spMult);
+        // Generous, senior-friendly bidding pace (~2.95s normal, ~4.55s tranquille, ~1.42s rapide)
+        // Wall-clock guard ensures NO bot EVER bids while .round-splash (2.1s + fade) is visible!
+        const baseBidMs = 2950;
+        const splashElapsed = state.roundSplashShownAt ? (Date.now() - state.roundSplashShownAt) : 99999;
+        const splashClearMs = Math.max(0, 2950 - splashElapsed);
+        const delayMs = Math.max(Math.round(baseBidMs * spMult), splashClearMs + 450);
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'bid' || state.turnSeat !== seatNow) return;
           hostPlaceBid(targetId, botChooseBid(seatNow));
@@ -9695,12 +9906,11 @@
       const p = state.players[seatNow];
       if (p && p.isBot) {
         const targetId = p.id;
-        const isVeryFirstCard = state.trick.length === 0 && (!state.roundPlayedCards || state.roundPlayedCards.length === 0);
-        // First card ALWAYS waits strictly past the 2.3s "ON SE LES ARRACHE / LAISSE" splash regardless of botSpeed!
+        // Wall-clock guard ensures NO bot EVER plays ANY card while "ON SE LES ARRACHE / LAISSE" (2.3s + fade + network cushion) is visible!
         const basePlayMs = 1200;
-        const delayMs = isVeryFirstCard
-          ? Math.max(2500, Math.round(basePlayMs * spMult) + 1250)
-          : Math.round(basePlayMs * spMult);
+        const verdictElapsed = state.bidVerdictShownAt ? (Date.now() - state.bidVerdictShownAt) : 99999;
+        const verdictClearMs = Math.max(0, 3250 - verdictElapsed);
+        const delayMs = Math.max(Math.round(basePlayMs * spMult), verdictClearMs);
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'play' || state.trickResolving || state.turnSeat !== seatNow) return;
           hostPlayCard(targetId, botChooseCard(seatNow));
@@ -10128,6 +10338,10 @@
     clearTimeout(botTimer);
     clearTimeout(trickResolveTimer);
     clearTimeout(trickSweepTimer);
+    clearTimeout(roundAutoNextTimer);
+    roundAutoNextTimer = null;
+    clearInterval(roundCountdownInterval);
+    roundCountdownInterval = null;
     clearTimeout(reconnectTimer);
     clearTimeout(splashTimer);
     clearTimeout(specialFxTimer);
@@ -10637,6 +10851,12 @@
   let renderedTrickKeys = new Set();
   let shownGameOverMatchId = null;
   let shownRoundEndIdx = -1;
+  let roundAutoNextTimer = null;
+  let roundCountdownInterval = null;
+  let roundCountdownEndAt = 0;
+  let roundCountdownRoundIdx = -1;
+  let lastDrawSpreadGen = -1;
+  let drawSettleTimer = null;
   let lastRankAnimRoundIdx = -1;
   let mobileBoardUserToggled = false;
 
@@ -10647,6 +10867,13 @@
     prevTrickStage = '';
     lastDealtRoundIdx = -1;
     lastDrawGen = -1;
+    lastDrawSpreadGen = -1;
+    clearTimeout(drawSettleTimer);
+    clearTimeout(roundAutoNextTimer);
+    roundAutoNextTimer = null;
+    clearInterval(roundCountdownInterval);
+    roundCountdownInterval = null;
+    roundCountdownRoundIdx = -1;
     lastSpecialEventId = 0;
     lastSeenFeedId = 0;
     lastReactionId = 0;
@@ -11613,10 +11840,23 @@
       el.style.left = Math.round(cx) + 'px';
       el.style.top = Math.round(cy) + 'px';
 
-      // Flip bid bubble & reaction emoji below seat for upper-row seats so they never clip at the top!
-      const flipBelow = (cy - effSh / 2) < 34;
+      // Flip bid bubble, active-bidder badge & reaction emoji below seat for upper-row seats,
+      // and anchor left/right edge seats inward so tags NEVER clip off-screen on phones!
+      const flipBelow = (cy - effSh / 2) < 38;
+      const alignL = cx < W * 0.30;
+      const alignR = cx > W * 0.70;
       const sb = el.querySelector('.seat-bubble');
-      if (sb) sb.classList.toggle('pos-below', flipBelow);
+      if (sb) {
+        sb.classList.toggle('pos-below', flipBelow);
+        sb.classList.toggle('align-left', alignL);
+        sb.classList.toggle('align-right', alignR);
+      }
+      const sbt = el.querySelector('.seat-bidding-tag');
+      if (sbt) {
+        sbt.classList.toggle('pos-below', flipBelow);
+        sbt.classList.toggle('align-left', alignL);
+        sbt.classList.toggle('align-right', alignR);
+      }
       const rf = el.querySelector('.react-float');
       if (rf) rf.classList.toggle('pos-below', flipBelow);
 
@@ -11879,21 +12119,135 @@
     });
 
     const grid = $('draw-grid');
-    grid.innerHTML = '';
     const me = v.players[mySeat];
     const canPick = !v.isSpectator && !v.drawOutcome && v.drawEligible.includes(mySeat) && me && !me.drawCard;
-    if (!v.drawOutcome) {
-      v.drawPoolMask.forEach((avail, i) => {
-        if (!avail) return;
+
+    if (v.drawOutcome) {
+      grid.style.display = 'none';
+      grid.innerHTML = '';
+      lastDrawSpreadGen = -1;
+      clearTimeout(drawSettleTimer);
+      return;
+    }
+
+    grid.style.display = 'block';
+    const M = v.drawPoolMask.length;
+    const isPhoneDraw = window.innerWidth < 560;
+    const cardW = isPhoneDraw ? 46 : 54;
+    const cardH = isPhoneDraw ? 68 : 79;
+    const gridW = Math.max(292, Math.min(560, Math.floor(grid.clientWidth || (window.innerWidth * 0.92))));
+    // Account for outer rotated card corners (~30deg) so BOTH end cards stay 100% centered inside the felt rail!
+    const rotOverflowPad = isPhoneDraw ? 32 : 36;
+    const arcHalfW = Math.max(88, Math.floor((gridW - cardW) / 2 - rotOverflowPad));
+    const arcDrop = isPhoneDraw ? 38 : 52;
+    const arcTopPad = 14;
+    const maxAngle = isPhoneDraw ? 30 : 36;
+    grid.style.setProperty('--draw-card-w', `${cardW}px`);
+    grid.style.setProperty('--draw-card-h', `${cardH}px`);
+    grid.style.setProperty('--draw-arc-h', `${arcTopPad + arcDrop + cardH + 14}px`);
+
+    // Exact circular arc point helper for t in [-1, +1]
+    const arcPoint = (t) => {
+      const x = Math.round(t * arcHalfW);
+      const curve = 1 - Math.sqrt(Math.max(0.08, 1 - t * t * 0.84));
+      const y = Math.round(arcTopPad + (curve / 0.6) * arcDrop);
+      const rot = +(t * maxAngle).toFixed(1);
+      return { x, y, rot };
+    };
+
+    if (lastDrawSpreadGen !== v.drawGen || grid.querySelectorAll('.card-back-btn').length !== M) {
+      lastDrawSpreadGen = v.drawGen;
+      clearTimeout(drawSettleTimer);
+      grid.classList.remove('spread', 'settled');
+      grid.innerHTML = '';
+
+      const p0 = arcPoint(-1);
+      const p1 = arcPoint(-0.5);
+      const p2 = arcPoint(0);
+      const p3 = arcPoint(0.5);
+      const p4 = arcPoint(1);
+
+      // Subtle golden casino arc gleam SVG behind cards
+      const gleam = document.createElement('div');
+      gleam.className = 'croupier-arc-gleam active';
+      const svgW = gridW, svgH = arcTopPad + arcDrop + cardH + 14;
+      const cx0 = Math.round(svgW / 2 + p0.x), cy0 = Math.round(p0.y + cardH * 0.45);
+      const cx2 = Math.round(svgW / 2), cy2 = Math.round(p2.y + cardH * 0.12);
+      const cx4 = Math.round(svgW / 2 + p4.x), cy4 = Math.round(p4.y + cardH * 0.45);
+      gleam.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none"><defs><linearGradient id="cgArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fef08a" stop-opacity="0"/><stop offset="50%" stop-color="#facc15" stop-opacity="0.55"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0"/></linearGradient></defs><path d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 26} ${cx4} ${cy4}" fill="none" stroke="url(#cgArc)" stroke-width="5" stroke-linecap="round"/></svg>`;
+      grid.appendChild(gleam);
+
+      // Build all M face-down cards stacked at the left origin, then swept into a casino semicircle!
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < M; i++) {
+        const t = M > 1 ? (i / (M - 1)) * 2 - 1 : 0;
+        const pt = arcPoint(t);
         const btn = document.createElement('button');
-        btn.className = 'card-back-btn';
+        btn.type = 'button';
+        btn.className = 'card-back-btn' + (v.drawPoolMask[i] ? '' : ' picked');
+        btn.setAttribute('data-didx', String(i));
+        btn.setAttribute('aria-label', `Carte ${i + 1}`);
         btn.textContent = '✦';
-        btn.disabled = !canPick;
+        btn.style.zIndex = String(10 + i);
+        btn.style.setProperty('--start-x', `${p0.x}px`);
+        btn.style.setProperty('--start-y', `${p0.y}px`);
+        btn.style.setProperty('--start-rot', `${p0.rot}deg`);
+        btn.style.setProperty('--arc-x', `${pt.x}px`);
+        btn.style.setProperty('--arc-y', `${pt.y}px`);
+        btn.style.setProperty('--arc-rot', `${pt.rot}deg`);
+        btn.style.setProperty('--spread-delay', `${Math.round(i * 38)}ms`);
+        btn.disabled = !canPick || !v.drawPoolMask[i];
         btn.onclick = () => {
-          grid.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          if (btn.disabled || btn.classList.contains('picked')) return;
+          grid.querySelectorAll('.card-back-btn').forEach(b => { b.disabled = true; });
+          btn.classList.add('picked');
           sendAction('draw', { poolIdx: i });
         };
-        grid.appendChild(btn);
+        frag.appendChild(btn);
+      }
+      grid.appendChild(frag);
+
+      // Elegant white-gloved Casino Croupier Hand sweeping across the semicircle!
+      const hand = document.createElement('div');
+      hand.className = 'croupier-hand';
+      hand.setAttribute('aria-hidden', 'true');
+      hand.style.setProperty('--c0-x', `${p0.x}px`);
+      hand.style.setProperty('--c0-y', `${p0.y + 18}px`);
+      hand.style.setProperty('--c1-x', `${p1.x}px`);
+      hand.style.setProperty('--c1-y', `${p1.y + 12}px`);
+      hand.style.setProperty('--c2-x', `${p2.x}px`);
+      hand.style.setProperty('--c2-y', `${p2.y + 6}px`);
+      hand.style.setProperty('--c3-x', `${p3.x}px`);
+      hand.style.setProperty('--c3-y', `${p3.y + 12}px`);
+      hand.style.setProperty('--c4-x', `${p4.x}px`);
+      hand.style.setProperty('--c4-y', `${p4.y + 18}px`);
+      hand.innerHTML = `<svg viewBox="0 0 64 64" width="58" height="58" xmlns="http://www.w3.org/2000/svg"><g><path d="M19 42 C16 36 14 29 15 24 C16 21 20 21 21 24 L23 30 L24 14 C24 10.5 29 10.5 29 14 L29.5 27 L31.5 11.5 C32 8 37 8.5 36.8 12 L36 27.5 L39 14.5 C39.8 11.2 44.5 12.2 43.8 15.5 L41.5 30 L45 21 C46.2 18.2 50.2 19.8 49 23 L43.5 41 C41.5 47.5 36 51 29.5 51 C24.5 51 21 47.8 19 42 Z" fill="#fffdf8" stroke="#d4af37" stroke-width="2" stroke-linejoin="round"/><path d="M24 34 L24 41 M30.5 32 L30.5 40 M36.8 33 L36.2 40" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><rect x="21" y="48.5" width="20" height="8" rx="3" fill="#111827" stroke="#facc15" stroke-width="1.8"/><circle cx="36.5" cy="52.5" r="1.7" fill="#facc15"/></g></svg>`;
+      grid.appendChild(hand);
+
+      playSound('flip');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          grid.classList.add('spread');
+          hand.classList.add('sweeping');
+        });
+      });
+      drawSettleTimer = setTimeout(() => {
+        grid.classList.add('settled');
+        if (hand.parentNode) hand.parentNode.removeChild(hand);
+        if (gleam.parentNode) gleam.parentNode.removeChild(gleam);
+      }, 1220);
+    } else {
+      // Zero DOM rebuild when a bot picks a card or screen rotates: smoothly update arc & picked/disabled states in place!
+      grid.querySelectorAll('.card-back-btn').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-didx'));
+        const t = M > 1 ? (idx / (M - 1)) * 2 - 1 : 0;
+        const pt = arcPoint(t);
+        const avail = !!v.drawPoolMask[idx];
+        btn.style.setProperty('--arc-x', `${pt.x}px`);
+        btn.style.setProperty('--arc-y', `${pt.y}px`);
+        btn.style.setProperty('--arc-rot', `${pt.rot}deg`);
+        btn.classList.toggle('picked', !avail);
+        btn.disabled = !canPick || !avail;
       });
     }
   }
@@ -12193,17 +12547,17 @@
       }, 2400);
     }
 
-    // Check new bid bubble (clock-skew-proof via bidSeq id!)
+    // Check new bid bubble (clock-skew-proof via bidSeq id! Stays up 5.5s so everyone clearly sees the contract)
     if (v.phase === 'bid' && v.lastBidEvent && v.lastBidEvent.id && v.lastBidEvent.id !== lastBidSeenId) {
       lastBidSeenId = v.lastBidEvent.id;
-      activeBidBubble = { id: v.lastBidEvent.id, seat: v.lastBidEvent.seat, bid: v.lastBidEvent.bid, expiresAt: Date.now() + 4800, animated: false };
+      activeBidBubble = { id: v.lastBidEvent.id, seat: v.lastBidEvent.seat, bid: v.lastBidEvent.bid, expiresAt: Date.now() + 5500, animated: false };
       clearTimeout(bidBubbleTimer);
       bidBubbleTimer = setTimeout(() => {
         if (activeBidBubble && activeBidBubble.id === v.lastBidEvent.id) {
           activeBidBubble = null;
           document.querySelectorAll(`.seat-bubble[data-bidid="${v.lastBidEvent.id}"]`).forEach(el => { if (el.parentNode) el.parentNode.removeChild(el); });
         }
-      }, 4850);
+      }, 5550);
     } else if (v.phase !== 'bid') {
       activeBidBubble = null;
     }
@@ -12335,8 +12689,10 @@
           const rel = (idx - mySeat + N) % N;
           const pos = getSeatCoord(rel, N);
           const isTurn = (v.phase === 'bid' || v.phase === 'play') && !v.trickResolving && v.turnSeat === idx;
+          const isBiddingNow = (v.phase === 'bid') && !v.trickResolving && v.turnSeat === idx;
           const isWin = v.trickResolving && v.lastTrickWinner === idx;
-          const cls = ['seat', isTurn ? 'turn' : '', isWin ? 'winner' : '', !p.connected && !p.isBot ? 'offline' : ''].filter(Boolean).join(' ');
+          const showRecentBid = activeBidBubble && activeBidBubble.seat === idx && now < activeBidBubble.expiresAt;
+          const cls = ['seat', isTurn ? 'turn' : '', isBiddingNow ? 'bidding-now' : '', (showRecentBid && !isBiddingNow) ? 'just-bid' : '', isWin ? 'winner' : '', !p.connected && !p.isBot ? 'offline' : ''].filter(Boolean).join(' ');
 
           const bidCls = p.bid === null ? 'wait' : (v.phase === 'bid' ? '' : (p.tricks === p.bid ? 'exact' : (p.tricks > p.bid ? 'over' : '')));
           let bidTxt = isPhoneUI ? '⏳ ?' : '⏳ Contrat ?';
@@ -12351,7 +12707,6 @@
               bidTxt = isPhoneUI ? `🎯 ${p.tricks} / ${p.bid}` : `🎯 Plis ${p.tricks} / ${p.bid}`;
             }
           }
-          const showRecentBid = activeBidBubble && activeBidBubble.seat === idx && now < activeBidBubble.expiresAt;
           const bidAnimStyle = (showRecentBid && activeBidBubble.animated) ? ' style="animation:none;"' : '';
           if (showRecentBid) activeBidBubble.animated = true;
           const react = activeReactions.get(idx);
@@ -12376,7 +12731,7 @@
           const topFlipCls = pos.y < 30 ? ' pos-below' : '';
           el.innerHTML = `
             ${showReact ? `<div class="react-float${topFlipCls}" data-rid="${react.id}">${react.emoji}</div>` : ''}
-            ${showRecentBid ? `<div class="seat-bubble${topFlipCls}" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : ''}
+            ${isBiddingNow ? `<div class="seat-bidding-tag${topFlipCls}">🗣️ Annonce…</div>` : (showRecentBid ? `<div class="seat-bubble${topFlipCls}" data-bidid="${activeBidBubble.id}"${bidAnimStyle}>🎯 Contrat : ${activeBidBubble.bid} !</div>` : '')}
             ${chatBubbleHtml}
             <div class="seat-header">
               ${avatarBadgeHTML(p)}
@@ -12818,8 +13173,32 @@
         shownRoundEndIdx = v.roundIdx;
         openModal('modal-round');
       }
+      if (roundCountdownRoundIdx !== v.roundIdx) {
+        roundCountdownRoundIdx = v.roundIdx;
+        roundCountdownEndAt = Date.now() + (v.roundAutoNextMs || 10000);
+        clearInterval(roundCountdownInterval);
+        const updateRoundCountdownUI = () => {
+          if (!view || view.phase !== 'roundEnd') {
+            clearInterval(roundCountdownInterval);
+            roundCountdownInterval = null;
+            return;
+          }
+          const remSec = Math.max(0, Math.ceil((roundCountdownEndAt - Date.now()) / 1000));
+          const btn = $('btn-next-round');
+          const wait = $('round-wait-host');
+          if (btn) btn.textContent = remSec > 0 ? `Manche suivante (${remSec}s) ▶️` : 'Lancement… ▶️';
+          if (wait) wait.textContent = remSec > 0 ? `⏳ Manche suivante auto dans ${remSec}s (ou dès que l’hôte clique)…` : '⏳ Lancement de la manche suivante…';
+        };
+        updateRoundCountdownUI();
+        roundCountdownInterval = setInterval(updateRoundCountdownUI, 250);
+      }
     } else {
       shownRoundEndIdx = -1;
+      if (roundCountdownInterval) {
+        clearInterval(roundCountdownInterval);
+        roundCountdownInterval = null;
+      }
+      roundCountdownRoundIdx = -1;
       closeModal('modal-round');
     }
 
