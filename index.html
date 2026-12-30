@@ -619,28 +619,30 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 28px;
-      padding: 2px 8px;
+      min-width: 30px;
+      padding: 2.5px 9px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 900;
-      background: rgba(236, 194, 88, 0.24);
-      border: 1px solid rgba(236, 194, 88, 0.55);
-      color: #fde68a;
+      font-size: 13px;
+      font-weight: 950;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border: 1.5px solid #fef9c3;
+      color: #140e02;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
     }
     .m-plis-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 40px;
-      padding: 2px 8px;
+      min-width: 44px;
+      padding: 2.5px 9px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 850;
-      background: rgba(255,255,255,0.12);
+      font-size: 12.5px;
+      font-weight: 900;
+      background: rgba(255,255,255,0.16);
+      color: #ffffff;
     }
-    .m-plis-pill.exact { background: rgba(46, 204, 113, 0.3); color: #86efac; border: 1px solid rgba(46, 204, 113, 0.5); }
-    .m-plis-pill.over { background: rgba(239, 68, 68, 0.34); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .m-plis-pill.exact { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); color: #ffffff; border: 1.5px solid #bbf7d0; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+    .m-plis-pill.over { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); color: #ffffff; border: 1.5px solid #fecaca; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
 
     .streak-mini {
       display: inline-flex;
@@ -879,15 +881,17 @@
       gap: 6px; font-size: 11.5px; font-weight: 700;
       padding-top: 4px; border-top: 1px dashed rgba(255,255,255,0.09);
     }
-    .bid-explicit { color: rgba(248, 245, 236, 0.85); }
-    .bid-explicit strong { color: #fff; }
+    .bid-explicit { color: #fef3c7; font-size: 12.5px; font-weight: 800; }
+    .bid-explicit strong { color: #fde047; font-size: 13.5px; font-weight: 950; }
     .tricks-pill {
-      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      background: rgba(255,255,255,0.11);
+      padding: 2.5px 9px; border-radius: 999px; font-size: 12px; font-weight: 950;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #140e02;
+      border: 1px solid #fef9c3;
     }
-    .tricks-pill.exact { background: rgba(46, 204, 113, 0.26); color: #86efac; }
-    .tricks-pill.over { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
-    .tricks-pill.wait { opacity: 0.65; }
+    .tricks-pill.exact { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); color: #ffffff; border-color: #bbf7d0; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+    .tricks-pill.over { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); color: #ffffff; border-color: #fecaca; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+    .tricks-pill.wait { background: rgba(255,255,255,0.16); color: #ffffff; border-color: rgba(255,255,255,0.3); opacity: 0.85; }
 
     @media (min-width: 840px) {
       .mobile-board { display: none; }
@@ -1368,37 +1372,40 @@
     .seat-bid {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 3px 9px;
+      gap: 4px;
+      padding: 3.5px 10px;
       border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 900;
-      letter-spacing: 0.1px;
-      background: rgba(236, 194, 88, 0.28);
-      border: 1.5px solid rgba(250, 204, 21, 0.72);
-      color: #fff7b2;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.32);
+      font-size: 14px;
+      font-weight: 950;
+      line-height: 1.15;
+      letter-spacing: 0.15px;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border: 1.5px solid #fef9c3;
+      color: #140e02;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
       white-space: nowrap;
     }
     .seat-bid.wait {
-      background: rgba(255,255,255,0.13);
-      border-color: rgba(255,255,255,0.26);
-      color: rgba(255,253,245,0.84);
-      font-weight: 800;
+      background: rgba(255,255,255,0.20);
+      border-color: rgba(255,255,255,0.42);
+      color: #ffffff;
+      font-weight: 850;
     }
     .seat-bid.exact {
-      background: rgba(22, 163, 74, 0.42);
-      border-color: rgba(74, 222, 128, 0.88);
-      color: #dcfce7;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      border-color: #bbf7d0;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
     }
     .seat-bid.over {
-      background: rgba(220, 38, 38, 0.48);
-      border-color: rgba(248, 113, 113, 0.9);
-      color: #fee2e2;
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: #fecaca;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
     }
     .seat-score {
-      color: #ffe89e;
-      font-size: 12.5px;
+      color: #fef08a;
+      font-size: 13px;
       font-weight: 900;
     }
 
@@ -1421,17 +1428,18 @@
 
     .seat-bubble {
       position: absolute;
-      top: -28px;
+      top: -33px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 4px 11px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #ffe08a 0%, #e6b43c 100%);
-      color: #1f1606;
-      font-size: 12px;
-      font-weight: 900;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border: 2px solid #fffbeb;
+      color: #140e02;
+      font-size: 14px;
+      font-weight: 950;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      box-shadow: 0 5px 16px rgba(0,0,0,0.55);
       animation: bubblePop 0.35s ease forwards;
       z-index: 25;
     }
@@ -2323,10 +2331,10 @@
       border-radius: 11px;
     }
     #table-wrap.table-compact-h .seat-avatar { width: 20px; height: 20px; font-size: 10px; }
-    #table-wrap.table-compact-h .seat-name { font-size: 11.5px; }
-    #table-wrap.table-compact-h .seat-stats { font-size: 10.5px; gap: 4px; }
-    #table-wrap.table-compact-h .seat-bid { padding: 1.5px 6px; font-size: 10.5px; }
-    #table-wrap.table-compact-h .seat-score { font-size: 10.5px; }
+    #table-wrap.table-compact-h .seat-name { font-size: 12.5px; }
+    #table-wrap.table-compact-h .seat-stats { font-size: 11.5px; gap: 4px; }
+    #table-wrap.table-compact-h .seat-bid { padding: 2px 7.5px; font-size: 12px; }
+    #table-wrap.table-compact-h .seat-score { font-size: 11px; }
     #table-wrap.table-compact-h .trump-corner .card.sm { width: 46px; height: 67px; padding: 2.5px 3.5px; border-radius: 7px; }
     #table-wrap.table-compact-h .trump-corner .card.sm .card-corner { font-size: 12.5px; min-width: 11px; }
     #table-wrap.table-compact-h .trump-corner .lbl { font-size: 8.5px; padding: 1px 5px; }
@@ -2338,17 +2346,17 @@
       border-radius: 9px;
     }
     #table-wrap.table-ultra-compact .seat-avatar { width: 17px; height: 17px; font-size: 9.5px; }
-    #table-wrap.table-ultra-compact .seat-name { font-size: 10.5px; }
-    #table-wrap.table-ultra-compact .seat-bid { padding: 1px 5px; font-size: 9.5px; }
-    #table-wrap.table-ultra-compact .seat-score { font-size: 9.5px; }
+    #table-wrap.table-ultra-compact .seat-name { font-size: 11px; }
+    #table-wrap.table-ultra-compact .seat-bid { padding: 1.5px 6px; font-size: 11px; }
+    #table-wrap.table-ultra-compact .seat-score { font-size: 10px; }
     #table-wrap.table-ultra-compact .trump-corner { left: 6px; bottom: 4px; }
     #table-wrap.table-ultra-compact .trump-corner .card.sm { width: 38px; height: 55px; padding: 2px 2.5px; border-radius: 6px; }
     #table-wrap.table-ultra-compact .trump-corner .card.sm .card-corner { font-size: 10.5px; min-width: 9px; }
     #table-wrap.table-ultra-compact .trump-corner .lbl { font-size: 7.5px; padding: 0.5px 4px; }
     #table-wrap.table-ultra-compact .played-card-slot .who-tag { font-size: 9px; padding: 1px 5px; max-width: 74px; }
-    #table-wrap.table-crowded .seat { min-width: 74px; max-width: 118px; padding: 4px 6px; }
-    #table-wrap.table-crowded .seat-name { font-size: 11px; }
-    #table-wrap.table-crowded .seat-bid { font-size: 10px; padding: 1.5px 5px; }
+    #table-wrap.table-crowded .seat { min-width: 78px; max-width: 124px; padding: 4px 6.5px; }
+    #table-wrap.table-crowded .seat-name { font-size: 12px; }
+    #table-wrap.table-crowded .seat-bid { font-size: 11.5px; padding: 2px 6.5px; }
     @keyframes winCardPulse {
       from { box-shadow: 0 0 0 3px var(--ok), 0 0 18px rgba(46, 204, 113, 0.58); }
       to { box-shadow: 0 0 0 4px #6ee7b7, 0 0 34px rgba(46, 204, 113, 0.88); }
@@ -2851,6 +2859,9 @@
       overflow-y: visible;
       scrollbar-width: none;
       min-height: var(--hand-min-h, 130px);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .hand-scroll::-webkit-scrollbar { display: none; }
 
@@ -2859,7 +2870,7 @@
       margin-left: var(--card-overlap, -10px);
       transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
       transform-origin: center bottom;
-      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), filter 0.2s ease, margin 0.2s ease;
+      transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.15), filter 0.15s ease, margin 0.16s ease, opacity 0.14s ease;
       cursor: pointer;
       flex-shrink: 0;
       touch-action: manipulation;
@@ -2903,6 +2914,22 @@
 
     .hand-card-wrap.illegal { filter: brightness(0.56) saturate(0.45); opacity: 0.78; }
     .hand-card-wrap.selected { transform: translateY(-16px) rotate(0deg) scale(1.07); z-index: 30; }
+    /* Keep bottom hit-zone anchored when card lifts -16px so fast 2nd taps near the bottom edge NEVER miss! */
+    .hand-card-wrap.selected::after {
+      content: '';
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: 0;
+      bottom: -22px;
+    }
+    .hand-card-wrap.launching {
+      transform: translateY(-48px) rotate(0deg) scale(0.86) !important;
+      opacity: 0.14;
+      pointer-events: none;
+      transition: transform 0.15s ease-out, opacity 0.15s ease-out !important;
+      z-index: 40;
+    }
     .hand-card-wrap.selected .card {
       border-color: var(--gold-bright);
       box-shadow:
@@ -3996,19 +4023,19 @@
       .felt-inner-ring { inset: 8px; }
       .felt-watermark { opacity: 0.07; }
       .seat {
-        min-width: 88px;
-        max-width: 132px;
-        padding: 5px 8px;
+        min-width: 92px;
+        max-width: 138px;
+        padding: 5.5px 8px;
         border-radius: 12px;
         gap: 3px;
       }
-      .seat-header { max-width: 118px; gap: 3px; }
+      .seat-header { max-width: 124px; gap: 3px; }
       .seat-avatar { display: none; }
-      .seat-name { font-size: 13px; font-weight: 900; }
+      .seat-name { font-size: 13.5px; font-weight: 900; }
       .seat-rank-tag { display: none; }
-      .seat-stats { font-size: 12px; gap: 5px; }
-      .seat-bid { padding: 2.5px 8px; font-size: 13px; font-weight: 900; }
-      .seat-score { font-size: 11.5px; font-weight: 850; }
+      .seat-stats { font-size: 12.5px; gap: 5px; }
+      .seat-bid { padding: 3px 9px; font-size: 14px; font-weight: 950; }
+      .seat-score { font-size: 12px; font-weight: 850; }
 
       /* Hide redundant bottom-left trump card on phones (HUGE Atout pill is already always visible in topbar!) */
       .trump-corner { display: none !important; }
@@ -4083,7 +4110,7 @@
       }
       .my-summary { font-size: 13px; gap: 5px; }
       .my-summary .mobile-hide { display: none !important; }
-      .my-summary .seat-bid { font-size: 13.5px; padding: 3px 9px; }
+      .my-summary .seat-bid { font-size: 14.5px; padding: 3.5px 10px; }
       .my-summary .tactical-hint { font-size: 12px; }
       .hand-scroll {
         padding: 18px 4px 4px;
@@ -4162,20 +4189,21 @@
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
-    /* Narrow smartphones (<= 520px): hide emoji shortcut in dock so confirm button + contract stay huge; crisp seats */
+    /* Narrow smartphones (<= 520px): hide emoji shortcut in dock so confirm button + contract stay huge; compact 2-row seats */
     @media (max-width: 520px) {
       #btn-react-toggle { display: none !important; }
       .seat {
-        min-width: 78px;
-        max-width: 106px;
-        padding: 4px 6px;
+        min-width: 76px;
+        max-width: 102px;
+        padding: 4.5px 6px;
         border-radius: 11px;
+        gap: 3px;
       }
-      .seat-header { max-width: 96px; gap: 2px; }
+      .seat-header { max-width: 92px; gap: 4px; }
       .seat-name { font-size: 12.5px; }
-      .seat-stats { font-size: 11.5px; gap: 4px; }
-      .seat-bid { padding: 2px 7px; font-size: 12.5px; }
-      .seat-score { font-size: 11px; }
+      .seat-stats { font-size: 12px; gap: 0; }
+      .seat-bid { padding: 2.5px 8px; font-size: 13.5px; }
+      .seat-score { font-size: 11px; flex-shrink: 0; }
       .trick-arena {
         width: min(240px, 64vw);
         height: min(190px, 31vh);
@@ -4362,14 +4390,14 @@
       }
       .banner-status { font-size: 16px; font-weight: 900; padding: 7.5px 22px; }
       .lead-suit-pill { font-size: 15px; font-weight: 900; padding: 5.5px 14px; }
-      .seat { min-width: 138px; max-width: 188px; padding: 8.5px 13px; }
-      .seat-name { font-size: 15px; font-weight: 900; }
-      .seat-stats { font-size: 13.5px; }
-      .seat-bid { font-size: 14px; font-weight: 900; padding: 3.5px 11px; }
-      .seat-score { font-size: 13.5px; font-weight: 900; }
+      .seat { min-width: 144px; max-width: 196px; padding: 8.5px 13px; }
+      .seat-name { font-size: 15.5px; font-weight: 900; }
+      .seat-stats { font-size: 14px; }
+      .seat-bid { font-size: 15.5px; font-weight: 950; padding: 4px 12px; }
+      .seat-score { font-size: 14px; font-weight: 900; }
       .bottom-dock { padding: 9px 16px 12px; }
-      .my-summary { font-size: 15px; }
-      .my-summary .seat-bid { font-size: 15px; padding: 4px 12px; }
+      .my-summary { font-size: 15.5px; }
+      .my-summary .seat-bid { font-size: 16px; padding: 4.5px 13px; }
       .bid-btn { min-width: 54px; height: 54px; font-size: 21px; }
 
       .chat-drawer {
@@ -4562,11 +4590,11 @@
       .played-card-slot .card.sm { width: 82px; height: 118px; padding: 4.5px 5.5px; }
       .played-card-slot .card.sm .card-corner { font-size: 20px; font-weight: 950; }
       .played-card-slot .who-tag { font-size: 12.5px; font-weight: 900; }
-      .seat { min-width: 134px; padding: 8px 12px; }
-      .seat-name { font-size: 14.5px; font-weight: 900; }
-      .seat-bid { font-size: 14px; font-weight: 900; padding: 3.5px 11px; }
+      .seat { min-width: 140px; padding: 8px 12px; }
+      .seat-name { font-size: 15px; font-weight: 900; }
+      .seat-bid { font-size: 15px; font-weight: 950; padding: 4px 12px; }
       .my-summary { font-size: 15px; }
-      .my-summary .seat-bid { font-size: 15px; padding: 4px 12px; }
+      .my-summary .seat-bid { font-size: 15.5px; padding: 4px 12px; }
       .bid-btn { min-width: 54px; height: 54px; font-size: 21px; }
     }
 
@@ -4578,10 +4606,10 @@
       .lead-suit-pill { font-size: 14px; padding: 4.5px 12px; }
       .bottom-dock { padding: 6px 14px 8px; gap: 5px; }
       .hand-scroll { padding-top: 18px; padding-bottom: 4px; }
-      .seat { min-width: 126px; max-width: 170px; padding: 6.5px 11px; gap: 2.5px; }
-      .seat-name { font-size: 14px; }
-      .seat-bid { font-size: 13px; padding: 3px 9.5px; }
-      .seat-score { font-size: 12.5px; }
+      .seat { min-width: 132px; max-width: 178px; padding: 6.5px 11px; gap: 2.5px; }
+      .seat-name { font-size: 14.5px; }
+      .seat-bid { font-size: 14.5px; padding: 3.5px 11px; }
+      .seat-score { font-size: 13px; }
     }
 
     /* Landscape smartphones (e.g. 844x390, 932x430, 812x375, 740x360) — wins over ALL width rules! */
@@ -6248,6 +6276,9 @@
   let state = null;
   let view = null;
   let selectedCardId = null;
+  let pendingPlayCardId = null;
+  let pendingPlayTimer = null;
+  let optimisticSoundCardId = null;
   let lastToastTimer = null;
 
   /* =========================================================
@@ -9630,7 +9661,7 @@
     clearTimeout(botTimer);
     if (!state || (mode !== 'host' && mode !== 'solo')) return;
     if (state.trickResolving) return;
-    const spMult = botSpeed === 'fast' ? 0.44 : (botSpeed === 'slow' ? 1.55 : 1.0);
+    const spMult = botSpeed === 'fast' ? 0.48 : (botSpeed === 'slow' ? 1.55 : 1.0);
 
     if (state.phase === 'draw' && !state.drawOutcome) {
       const botSeat = state.drawEligible.find(i => state.players[i] && state.players[i].isBot && !state.players[i].drawCard);
@@ -9640,27 +9671,40 @@
           if (!state || state.phase !== 'draw' || state.drawOutcome) return;
           const avail = state.drawPool.map((c, i) => c ? i : -1).filter(i => i >= 0);
           if (avail.length) hostPickDrawCard(targetId, avail[cryptoRandomInt(avail.length)]);
-        }, Math.round(900 * spMult));
+        }, Math.round(950 * spMult));
       }
     } else if (state.phase === 'bid') {
       const seatNow = state.turnSeat;
       const p = state.players[seatNow];
       if (p && p.isBot) {
         const targetId = p.id;
+        const bidsMade = state.players.filter(x => x.bid !== null).length;
+        // Calm, easy-to-follow bidding pace (~2.15s normal, ~3.33s tranquille, ~1.05s rapide)
+        // First bid ALWAYS waits strictly past the 2.1s Round Splash regardless of botSpeed!
+        const baseBidMs = 2150;
+        const delayMs = (bidsMade === 0)
+          ? Math.max(2400, Math.round(baseBidMs * spMult) + 1150)
+          : Math.round(baseBidMs * spMult);
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'bid' || state.turnSeat !== seatNow) return;
           hostPlaceBid(targetId, botChooseBid(seatNow));
-        }, Math.round(980 * spMult));
+        }, delayMs);
       }
     } else if (state.phase === 'play') {
       const seatNow = state.turnSeat;
       const p = state.players[seatNow];
       if (p && p.isBot) {
         const targetId = p.id;
+        const isVeryFirstCard = state.trick.length === 0 && (!state.roundPlayedCards || state.roundPlayedCards.length === 0);
+        // First card ALWAYS waits strictly past the 2.3s "ON SE LES ARRACHE / LAISSE" splash regardless of botSpeed!
+        const basePlayMs = 1200;
+        const delayMs = isVeryFirstCard
+          ? Math.max(2500, Math.round(basePlayMs * spMult) + 1250)
+          : Math.round(basePlayMs * spMult);
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'play' || state.trickResolving || state.turnSeat !== seatNow) return;
           hostPlayCard(targetId, botChooseCard(seatNow));
-        }, Math.round(1080 * spMult));
+        }, delayMs);
       }
     }
   }
@@ -10575,6 +10619,7 @@
   let lastBidVerdictId = 0;
   let bidVerdictTimer = null;
   let lastHandRenderKey = '';
+  let lastHandTrumpSuit = '';
   let lastTrumpCardKey = '';
   let lastElevatorKey = '';
   let lastBoardsRenderSig = '';
@@ -10620,6 +10665,10 @@
     lastBidVerdictId = 0;
     clearTimeout(bidVerdictTimer);
     lastHandRenderKey = '';
+    lastHandTrumpSuit = '';
+    pendingPlayCardId = null;
+    clearTimeout(pendingPlayTimer);
+    optimisticSoundCardId = null;
     lastTrumpCardKey = '';
     lastElevatorKey = '';
     lastBoardsRenderSig = '';
@@ -11419,8 +11468,8 @@
     // Verify ZERO obstacle overlap, ZERO wall clip, AND ZERO card-vs-card overlap!
     const hasAnyCollision = (cW, cH, checkCards = true) => {
       const { sW, sH, positions } = layoutCards(cW, cH);
-      const padObs = 4;
-      const padCard = 2;
+      const padObs = 8;
+      const padCard = 3;
       const rects = [];
       for (let rel = 0; rel < N; rel++) {
         const p = positions[rel];
@@ -12017,10 +12066,44 @@
     tickTurnWatch();
   }
 
+  function triggerCardPlay(cardObj) {
+    if (!cardObj || pendingPlayCardId) return;
+    selectedCardId = null;
+    const confBtn = $('btn-confirm-play');
+    if (confBtn) confBtn.style.display = 'none';
+    if (mode === 'guest') {
+      // Instant 0ms optimistic launch + sound on Online Guest while Host WSS ack arrives
+      pendingPlayCardId = cardObj.id;
+      optimisticSoundCardId = cardObj.id;
+      playSound('card');
+      const handEl = $('hand-scroll');
+      if (handEl) {
+        handEl.querySelectorAll('.hand-card-wrap').forEach(w => {
+          w.classList.remove('selected');
+          if (w.getAttribute('data-cid') === cardObj.id) w.classList.add('launching');
+        });
+      }
+      clearTimeout(pendingPlayTimer);
+      pendingPlayTimer = setTimeout(() => {
+        if (pendingPlayCardId === cardObj.id) {
+          pendingPlayCardId = null;
+          optimisticSoundCardId = null;
+          const el = $('hand-scroll');
+          if (el) el.querySelectorAll('.hand-card-wrap.launching').forEach(w => w.classList.remove('launching'));
+          updateHandSelectionUI();
+        }
+      }, 2600);
+      sendAction('play', { cardId: cardObj.id });
+    } else {
+      // Solo / Host executes synchronously -> skip redundant intermediate DOM pass
+      sendAction('play', { cardId: cardObj.id });
+    }
+  }
+
   function updateHandSelectionUI() {
     if (!view) return;
     const handEl = $('hand-scroll');
-    const myTurnNow = (view.phase === 'play') && !view.trickResolving && view.turnSeat === view.mySeat;
+    const myTurnNow = (view.phase === 'play') && !view.trickResolving && view.turnSeat === view.mySeat && !pendingPlayCardId;
     if (handEl) {
       handEl.querySelectorAll('.hand-card-wrap').forEach(w => {
         const cid = w.getAttribute('data-cid');
@@ -12113,14 +12196,14 @@
     // Check new bid bubble (clock-skew-proof via bidSeq id!)
     if (v.phase === 'bid' && v.lastBidEvent && v.lastBidEvent.id && v.lastBidEvent.id !== lastBidSeenId) {
       lastBidSeenId = v.lastBidEvent.id;
-      activeBidBubble = { id: v.lastBidEvent.id, seat: v.lastBidEvent.seat, bid: v.lastBidEvent.bid, expiresAt: Date.now() + 3800, animated: false };
+      activeBidBubble = { id: v.lastBidEvent.id, seat: v.lastBidEvent.seat, bid: v.lastBidEvent.bid, expiresAt: Date.now() + 4800, animated: false };
       clearTimeout(bidBubbleTimer);
       bidBubbleTimer = setTimeout(() => {
         if (activeBidBubble && activeBidBubble.id === v.lastBidEvent.id) {
           activeBidBubble = null;
           document.querySelectorAll(`.seat-bubble[data-bidid="${v.lastBidEvent.id}"]`).forEach(el => { if (el.parentNode) el.parentNode.removeChild(el); });
         }
-      }, 3850);
+      }, 4850);
     } else if (v.phase !== 'bid') {
       activeBidBubble = null;
     }
@@ -12138,10 +12221,15 @@
     }
     if (v.phase === 'draw') lastDealtRoundIdx = -1;
 
-    // Audio cues
+    // Audio cues (deduplicated with instant optimistic guest card sound)
     if (v.seq !== lastRenderedSeq) {
       if (v.trick.length > prevTrickLen && !justFiredSpecial) {
-        playSound('card');
+        const newestPlay = v.trick[v.trick.length - 1];
+        if (optimisticSoundCardId && newestPlay && newestPlay.card && newestPlay.card.id === optimisticSoundCardId) {
+          optimisticSoundCardId = null;
+        } else {
+          playSound('card');
+        }
       }
       if (v.trickStage === 'highlight' && prevTrickStage !== 'highlight') playSound('win');
       if (v.phase === 'roundEnd' && prevPhase !== 'roundEnd') playSound('win');
@@ -12256,11 +12344,11 @@
             if (v.phase === 'bid') {
               bidTxt = isPhoneUI ? `Dem. ${p.bid}` : `🎯 Contrat : ${p.bid}`;
             } else if (p.tricks === p.bid) {
-              bidTxt = isPhoneUI ? `✅ ${p.tricks}/${p.bid}` : `✅ Plis ${p.tricks}/${p.bid}`;
+              bidTxt = isPhoneUI ? `✅ ${p.tricks} / ${p.bid}` : `✅ Plis ${p.tricks} / ${p.bid}`;
             } else if (p.tricks > p.bid) {
-              bidTxt = isPhoneUI ? `💥 ${p.tricks}/${p.bid}` : `💥 Plis ${p.tricks}/${p.bid}`;
+              bidTxt = isPhoneUI ? `💥 ${p.tricks} / ${p.bid}` : `💥 Plis ${p.tricks} / ${p.bid}`;
             } else {
-              bidTxt = isPhoneUI ? `🎯 ${p.tricks}/${p.bid}` : `🎯 Plis ${p.tricks}/${p.bid}`;
+              bidTxt = isPhoneUI ? `🎯 ${p.tricks} / ${p.bid}` : `🎯 Plis ${p.tricks} / ${p.bid}`;
             }
           }
           const showRecentBid = activeBidBubble && activeBidBubble.seat === idx && now < activeBidBubble.expiresAt;
@@ -12294,10 +12382,11 @@
               ${avatarBadgeHTML(p)}
               <span class="seat-name">${escapeHtml(p.name)}</span>
               ${p.streak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.streak} victoires">🔥${p.streak}</span>` : (p.missedStreak >= 3 ? `<span style="font-size:11px;" title="Série de ${p.missedStreak} défaites">🥶${p.missedStreak}</span>` : '')}
+              ${isPhoneUI ? `<span class="seat-score">${p.score}p</span>` : ''}
             </div>
             <div class="seat-stats">
               <span class="seat-bid ${bidCls}">${bidTxt}</span>
-              <span class="seat-score">${p.score}p</span>
+              ${isPhoneUI ? '' : `<span class="seat-score">${p.score}p</span>`}
             </div>
           `;
           seatsLayer.appendChild(el);
@@ -12389,8 +12478,8 @@
           const diff = me.bid - me.tricks;
           const bCls = diff === 0 ? 'exact' : (diff < 0 ? 'over' : '');
           contractHtml = isPhoneUI
-            ? `<span class="seat-bid ${bCls}">${diff === 0 ? '✅' : (diff < 0 ? '💥' : '🎯')} Plis ${me.tricks}/${me.bid}</span>`
-            : `<span class="seat-bid ${bCls}">🎯 Contrat : ${me.bid} • Plis ${me.tricks}/${me.bid}</span>`;
+            ? `<span class="seat-bid ${bCls}">${diff === 0 ? '✅' : (diff < 0 ? '💥' : '🎯')} Plis ${me.tricks} / ${me.bid}</span>`
+            : `<span class="seat-bid ${bCls}">🎯 Contrat : ${me.bid} • Plis ${me.tricks} / ${me.bid}</span>`;
           if (diff === 0) hintHtml = `<span class="tactical-hint ok">✅ Bon !</span>`;
           else if (diff > 0) hintHtml = `<span class="tactical-hint">Encore ${diff} pli${diff > 1 ? 's' : ''}</span>`;
           else hintHtml = `<span class="tactical-hint over">💥 +${-diff}</span>`;
@@ -12543,33 +12632,72 @@
     };
 
     const myPlayTurn = v.phase === 'play' && myTurnNow;
+    if (pendingPlayCardId && (!myPlayTurn || !sortedHand.some(c => c.id === pendingPlayCardId))) {
+      pendingPlayCardId = null;
+      clearTimeout(pendingPlayTimer);
+    }
     currentHandContext = { myPlayTurn, sortedHand, leadSuit };
 
-    const handKey = `${sortedHand.map(c => c.id).join(',')}|${v.trumpSuit || ''}`;
+    const handTrumpNow = v.trumpSuit || '';
+    const handKey = `${sortedHand.map(c => c.id).join(',')}|${handTrumpNow}`;
     if (handKey !== lastHandRenderKey || isFreshRoundDeal) {
+      // Surgical 1-node DOM removal when a card is played -> ZERO SVG re-parse lag on tap!
+      let didSurgicalRemove = false;
+      if (!isFreshRoundDeal && handEl.children.length > 0 && sortedHand.length > 0 && sortedHand.length < handEl.children.length && lastHandTrumpSuit === handTrumpNow) {
+        const existingNodes = Array.from(handEl.children);
+        let j = 0;
+        const keepSet = new Set();
+        for (let i = 0; i < existingNodes.length && j < sortedHand.length; i++) {
+          if (existingNodes[i].getAttribute('data-cid') === sortedHand[j].id) {
+            keepSet.add(existingNodes[i]);
+            j++;
+          }
+        }
+        if (j === sortedHand.length) {
+          existingNodes.forEach(node => { if (!keepSet.has(node)) node.remove(); });
+          const remaining = handEl.children;
+          for (let i = 0; i < sortedHand.length && i < remaining.length; i++) {
+            const c = sortedHand[i];
+            const wrap = remaining[i];
+            const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
+            const isSel = myPlayTurn && !pendingPlayCardId && c.id === selectedCardId;
+            const suitGap = i > 0 && sortedHand[i - 1].s !== c.s;
+            wrap.classList.remove('deal-in', 'launching');
+            wrap.classList.toggle('suit-gap', suitGap);
+            wrap.classList.toggle('playable-glow', !!(myPlayTurn && legal));
+            wrap.classList.toggle('illegal', !legal);
+            wrap.classList.toggle('selected', isSel);
+            applyFanTransform(wrap, i);
+          }
+          didSurgicalRemove = true;
+        }
+      }
       lastHandRenderKey = handKey;
-      const frag = document.createDocumentFragment();
-      sortedHand.forEach((c, idx) => {
-        const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
-        const isSel = myPlayTurn && c.id === selectedCardId;
-        const suitGap = idx > 0 && sortedHand[idx - 1].s !== c.s;
-        const wrap = document.createElement('div');
-        wrap.setAttribute('data-cid', c.id);
-        wrap.className = [
-          'hand-card-wrap',
-          suitGap ? 'suit-gap' : '',
-          isFreshRoundDeal ? 'deal-in' : '',
-          (myPlayTurn && legal) ? 'playable-glow' : '',
-          !legal ? 'illegal' : '',
-          isSel ? 'selected' : ''
-        ].filter(Boolean).join(' ');
-        applyFanTransform(wrap, idx);
-        if (isFreshRoundDeal) wrap.style.animationDelay = `${idx * 75}ms`;
-        wrap.innerHTML = cardHTML(c, 'md', v.trumpSuit, true);
-        frag.appendChild(wrap);
-      });
-      handEl.innerHTML = '';
-      handEl.appendChild(frag);
+      lastHandTrumpSuit = handTrumpNow;
+      if (!didSurgicalRemove) {
+        const frag = document.createDocumentFragment();
+        sortedHand.forEach((c, idx) => {
+          const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
+          const isSel = myPlayTurn && !pendingPlayCardId && c.id === selectedCardId;
+          const suitGap = idx > 0 && sortedHand[idx - 1].s !== c.s;
+          const wrap = document.createElement('div');
+          wrap.setAttribute('data-cid', c.id);
+          wrap.className = [
+            'hand-card-wrap',
+            suitGap ? 'suit-gap' : '',
+            isFreshRoundDeal ? 'deal-in' : '',
+            (myPlayTurn && legal) ? 'playable-glow' : '',
+            !legal ? 'illegal' : '',
+            isSel ? 'selected' : ''
+          ].filter(Boolean).join(' ');
+          applyFanTransform(wrap, idx);
+          if (isFreshRoundDeal) wrap.style.animationDelay = `${idx * 75}ms`;
+          wrap.innerHTML = cardHTML(c, 'md', v.trumpSuit, true);
+          frag.appendChild(wrap);
+        });
+        handEl.innerHTML = '';
+        handEl.appendChild(frag);
+      }
     } else {
       // Zero SVG re-parse! Just update lightweight state classes & fan curve in place
       const children = handEl.children;
@@ -12577,22 +12705,20 @@
         const c = sortedHand[i];
         const wrap = children[i];
         const legal = !myPlayTurn || isLegalCard(c, sortedHand, leadSuit);
-        const isSel = myPlayTurn && c.id === selectedCardId;
+        const isSel = myPlayTurn && !pendingPlayCardId && c.id === selectedCardId;
         wrap.classList.toggle('playable-glow', !!(myPlayTurn && legal));
         wrap.classList.toggle('illegal', !legal);
         wrap.classList.toggle('selected', isSel);
+        if (pendingPlayCardId !== c.id) wrap.classList.remove('launching');
         applyFanTransform(wrap, i);
       }
     }
 
     if (!handEl._delegatedClickBound) {
       handEl._delegatedClickBound = true;
-      handEl.addEventListener('click', e => {
-        const wrap = e.target.closest('.hand-card-wrap');
-        if (!wrap) return;
-        const cid = wrap.getAttribute('data-cid');
+      const handleCardActivate = (cid) => {
         const ctx = currentHandContext;
-        if (!ctx.myPlayTurn) return;
+        if (!ctx.myPlayTurn || pendingPlayCardId) return;
         const cardObj = ctx.sortedHand.find(x => x.id === cid);
         if (!cardObj) return;
         const legal = isLegalCard(cardObj, ctx.sortedHand, ctx.leadSuit);
@@ -12603,24 +12729,47 @@
           return;
         }
         if (oneTapPlayOn || selectedCardId === cardObj.id) {
-          selectedCardId = null;
-          updateHandSelectionUI();
-          sendAction('play', { cardId: cardObj.id });
+          triggerCardPlay(cardObj);
         } else {
           selectedCardId = cardObj.id;
           vibrateSafe([10]);
           updateHandSelectionUI();
         }
-      });
+      };
+
+      if (window.PointerEvent) {
+        // Instant 0ms pointerdown/pointerup handling (zero 300ms click/dblclick delay across iOS, Android, Tablet & PC!)
+        let activePtr = null;
+        handEl.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          const wrap = e.target.closest('.hand-card-wrap');
+          if (!wrap) { activePtr = null; return; }
+          activePtr = { id: e.pointerId, cid: wrap.getAttribute('data-cid'), x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('pointerup', e => {
+          if (!activePtr || e.pointerId !== activePtr.id) return;
+          const ptr = activePtr;
+          activePtr = null;
+          if (Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) > 22) return;
+          handleCardActivate(ptr.cid);
+        });
+        window.addEventListener('pointercancel', e => {
+          if (activePtr && e.pointerId === activePtr.id) activePtr = null;
+        });
+      } else {
+        handEl.addEventListener('click', e => {
+          const wrap = e.target.closest('.hand-card-wrap');
+          if (!wrap) return;
+          handleCardActivate(wrap.getAttribute('data-cid'));
+        });
+      }
     }
 
     const confBtn = $('btn-confirm-play');
     confBtn.onclick = () => {
-      if (!selectedCardId) return;
-      const id = selectedCardId;
-      selectedCardId = null;
-      updateHandSelectionUI();
-      sendAction('play', { cardId: id });
+      if (!selectedCardId || pendingPlayCardId) return;
+      const cardObj = (currentHandContext.sortedHand || []).find(x => x.id === selectedCardId);
+      if (cardObj) triggerCardPlay(cardObj);
     };
     updateHandSelectionUI();
 
@@ -16380,12 +16529,10 @@ create policy "public_matches" on whist_matches for all using (true) with check 
         selectedCardId = legalCards[nextIdx].id;
         updateHandSelectionUI();
       }
-    } else if (view.phase === 'play' && myTurnNow && (e.key === 'Enter' || e.key === ' ') && selectedCardId) {
+    } else if (view.phase === 'play' && myTurnNow && (e.key === 'Enter' || e.key === ' ') && selectedCardId && !pendingPlayCardId) {
       e.preventDefault();
-      const id = selectedCardId;
-      selectedCardId = null;
-      updateHandSelectionUI();
-      sendAction('play', { cardId: id });
+      const cardObj = (currentHandContext.sortedHand || []).find(x => x.id === selectedCardId);
+      if (cardObj) triggerCardPlay(cardObj);
     }
   });
   if (getCloudConfig().enabled) pullAllFromCloud(true).then(() => { renderWhoScreen(); renderHomeProfileCard(); });
