@@ -2569,27 +2569,88 @@
       touch-action: none;
     }
 
-    /* Warm Monte-Carlo casino spotlight & velvet shadow beneath the fanned semicircle */
+    /* Dramatic Casino Spotlight Veil + "Place au Croupier" Attention Banner */
     .croupier-stage-glow {
       position: absolute;
       left: 50%;
       top: 52%;
-      width: 96%;
-      height: 118%;
-      transform: translate(-50%, -50%) scale(0.72);
+      width: 106%;
+      height: 132%;
+      transform: translate(-50%, -50%) scale(0.66);
       border-radius: 50%;
-      background: radial-gradient(ellipse at 50% 46%, rgba(250, 204, 21, 0.24) 0%, rgba(217, 155, 38, 0.10) 44%, transparent 74%);
+      background:
+        radial-gradient(ellipse at 50% 44%, rgba(254, 240, 138, 0.30) 0%, rgba(217, 155, 38, 0.14) 38%, rgba(4, 12, 10, 0.0) 74%);
       pointer-events: none;
       z-index: 1;
       opacity: 0;
-      transition: opacity 0.9s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: opacity 0.9s ease, transform 1.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .draw-grid.intro .croupier-stage-glow {
+      opacity: 0.78;
+      transform: translate(-50%, -50%) scale(0.90);
     }
     .draw-grid.spread .croupier-stage-glow {
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(-50%, -50%) scale(1.04);
     }
     .draw-grid.settled .croupier-stage-glow {
       opacity: 0.62;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .croupier-intro-banner {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%) scale(0.88);
+      z-index: 95;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 11px 22px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(16, 12, 5, 0.94) 0%, rgba(7, 22, 17, 0.96) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.88);
+      box-shadow:
+        0 0 0 4px rgba(250, 204, 21, 0.18),
+        0 0 36px rgba(250, 204, 21, 0.36),
+        0 16px 38px rgba(0, 0, 0, 0.72);
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.42s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .croupier-intro-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .croupier-intro-banner.fade-out {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% - 16px)) scale(0.95);
+    }
+    .cib-title {
+      font-size: clamp(15px, 4.2vw, 20px);
+      font-weight: 950;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fffef2 0%, #fde047 58%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+    }
+    .cib-sub {
+      font-size: clamp(11.5px, 3vw, 13.5px);
+      font-weight: 750;
+      color: rgba(254, 249, 195, 0.92);
+      letter-spacing: 0.3px;
+    }
+    .cib-line {
+      width: 68%;
+      height: 1.5px;
+      margin: 2px 0;
+      background: linear-gradient(90deg, transparent, #facc15, transparent);
     }
 
     .draw-grid .card-back-btn {
@@ -2617,13 +2678,13 @@
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72), 0 0 10px rgba(250, 204, 21, 0.42);
       display: flex; align-items: center; justify-content: center;
       transform-origin: center 75%;
-      /* Start as a neat visible stacked casino deck on the left before the croupier sweeps! */
+      /* Start as a crisp visible 3D casino deck neatly stacked on the left */
       transform: translate3d(calc(-50% + var(--start-x, -160px) + var(--stack-dx, 0px)), calc(var(--start-y, 44px) + var(--stack-dy, 0px)), 0) rotate(var(--start-rot, -30deg)) scale(0.95);
-      opacity: 0.96;
+      opacity: 0.98;
       will-change: transform, opacity;
       transition:
-        transform 0.82s cubic-bezier(0.18, 0.88, 0.24, 1.06) var(--spread-delay, 0ms),
-        opacity 0.3s ease var(--spread-delay, 0ms),
+        transform 0.54s cubic-bezier(0.18, 0.9, 0.28, 1.06),
+        opacity 0.28s ease,
         box-shadow 0.26s ease,
         border-color 0.22s ease,
         filter 0.22s ease;
@@ -2661,19 +2722,19 @@
       left: -120%;
       width: 72%;
       height: 165%;
-      background: linear-gradient(108deg, transparent 20%, rgba(255, 250, 224, 0.56) 50%, transparent 80%);
+      background: linear-gradient(108deg, transparent 20%, rgba(255, 250, 224, 0.62) 50%, transparent 80%);
       transform: skewX(-18deg);
       opacity: 0;
     }
-    .draw-grid.spread .card-back-btn .cb-sheen::before {
-      animation: cardDealSheen 0.85s ease-out calc(var(--spread-delay, 0ms) + 260ms) forwards;
+    .draw-grid .card-back-btn.fanned .cb-sheen::before {
+      animation: cardDealSheen 0.88s ease-out 0.12s forwards;
     }
     @keyframes cardDealSheen {
       0% { left: -120%; opacity: 0; }
-      25% { opacity: 0.95; }
+      25% { opacity: 0.98; }
       100% { left: 155%; opacity: 0; }
     }
-    .draw-grid.spread .card-back-btn {
+    .draw-grid .card-back-btn.fanned {
       transform: translate3d(
         calc(-50% + var(--arc-x, 0px) + var(--part-x, 0px)),
         calc(var(--arc-y, 0px) + var(--part-y, 0px)),
@@ -2681,7 +2742,7 @@
       ) rotate(calc(var(--arc-rot, 0deg) + var(--part-rot, 0deg))) scale(1);
       opacity: 1;
     }
-    .draw-grid.settled .card-back-btn {
+    .draw-grid.settled .card-back-btn.fanned {
       transition:
         transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.28s ease,
@@ -2754,59 +2815,19 @@
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease-out !important;
     }
 
-    /* Theatrical White-Gloved Casino Croupier Hand + Golden Ribbon Trail + Floating Sparkles */
+    /* Hyper-Realistic Sculpted Casino Croupier Hand (60fps RAF-driven kinematics!) + Dynamic Shadow */
     .croupier-hand {
       position: absolute;
       left: 50%;
       top: 0;
-      width: 68px;
-      height: 68px;
+      width: 98px;
+      height: 122px;
       pointer-events: none;
-      z-index: 85;
+      z-index: 88;
       opacity: 0;
-      will-change: transform, opacity;
-      filter: drop-shadow(0 12px 18px rgba(0,0,0,0.68)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.58));
-    }
-    .croupier-hand.sweeping {
-      animation: croupierArcSweep 2.08s cubic-bezier(0.26, 0.72, 0.22, 1) forwards;
-    }
-    @keyframes croupierArcSweep {
-      0% {
-        opacity: 0;
-        transform: translate3d(calc(-50% + var(--c0-x, -160px) - 18px), calc(var(--c0-y, 68px) - 34px), 0) rotate(-36deg) scale(0.84);
-      }
-      12% {
-        opacity: 1;
-        transform: translate3d(calc(-50% + var(--c0-x, -160px)), var(--c0-y, 68px), 0) rotate(-30deg) scale(1.06);
-      }
-      24% {
-        opacity: 1;
-        transform: translate3d(calc(-50% + var(--c1-x, -108px)), var(--c1-y, 40px), 0) rotate(-20deg) scale(1.08);
-      }
-      38% {
-        opacity: 1;
-        transform: translate3d(calc(-50% + var(--c2-x, -54px)), var(--c2-y, 18px), 0) rotate(-9deg) scale(1.10);
-      }
-      52% {
-        opacity: 1;
-        transform: translate3d(calc(-50% + var(--c3-x, 0px)), var(--c3-y, 10px), 0) rotate(2deg) scale(1.12);
-      }
-      66% {
-        opacity: 1;
-        transform: translate3d(calc(-50% + var(--c4-x, 54px)), var(--c4-y, 18px), 0) rotate(13deg) scale(1.10);
-      }
-      79% {
-        opacity: 1;
-        transform: translate3d(calc(-50% + var(--c5-x, 108px)), var(--c5-y, 40px), 0) rotate(23deg) scale(1.08);
-      }
-      90% {
-        opacity: 0.96;
-        transform: translate3d(calc(-50% + var(--c6-x, 160px)), var(--c6-y, 68px), 0) rotate(32deg) scale(1.04);
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(calc(-50% + var(--c6-x, 160px) + 34px), calc(var(--c6-y, 68px) - 32px), 0) rotate(42deg) scale(0.86);
-      }
+      transform-origin: 48% 22%;
+      will-change: transform, opacity, filter;
+      filter: drop-shadow(0 16px 22px rgba(0,0,0,0.72)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.42));
     }
     .croupier-arc-gleam {
       position: absolute;
@@ -2814,43 +2835,29 @@
       pointer-events: none;
       z-index: 4;
       opacity: 0;
+      transition: opacity 0.45s ease;
     }
     .croupier-arc-gleam.active {
-      animation: arcGleamFade 2.25s ease-out forwards;
-    }
-    .croupier-arc-gleam .ribbon-stroke {
-      stroke-dasharray: 900;
-      stroke-dashoffset: 900;
-      animation: ribbonDraw 1.65s cubic-bezier(0.24, 0.72, 0.22, 1) 0.22s forwards;
-    }
-    @keyframes ribbonDraw {
-      0% { stroke-dashoffset: 900; }
-      100% { stroke-dashoffset: 0; }
-    }
-    @keyframes arcGleamFade {
-      0% { opacity: 0; }
-      14% { opacity: 1; }
-      78% { opacity: 0.72; }
-      100% { opacity: 0; }
+      opacity: 1;
     }
     .croupier-spark {
       position: absolute;
       left: 50%;
       top: 0;
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, rgba(250, 204, 21, 0) 75%);
-      box-shadow: 0 0 10px rgba(254, 240, 138, 0.9);
+      box-shadow: 0 0 12px rgba(254, 240, 138, 0.95);
       pointer-events: none;
-      z-index: 75;
+      z-index: 82;
       opacity: 0;
-      animation: croupierSparkle 0.92s ease-out var(--sp-delay, 0ms) forwards;
+      animation: croupierSparkle 1.05s ease-out forwards;
     }
     @keyframes croupierSparkle {
-      0% { opacity: 0; transform: translate3d(calc(-50% + var(--sp-x, 0px)), var(--sp-y, 0px), 0) scale(0.3); }
-      30% { opacity: 1; transform: translate3d(calc(-50% + var(--sp-x, 0px)), calc(var(--sp-y, 0px) - 10px), 0) scale(1.25); }
-      100% { opacity: 0; transform: translate3d(calc(-50% + var(--sp-x, 0px) + var(--sp-dx, 0px)), calc(var(--sp-y, 0px) - 28px), 0) scale(0.2); }
+      0% { opacity: 0; transform: translate3d(calc(-50% + var(--sp-x, 0px)), var(--sp-y, 0px), 0) scale(0.35); }
+      28% { opacity: 1; transform: translate3d(calc(-50% + var(--sp-x, 0px)), calc(var(--sp-y, 0px) - 12px), 0) scale(1.3); }
+      100% { opacity: 0; transform: translate3d(calc(-50% + var(--sp-x, 0px) + var(--sp-dx, 0px)), calc(var(--sp-y, 0px) - 34px), 0) scale(0.18); }
     }
     @media (max-width: 520px) {
       .draw-player-slot { min-width: 70px; padding: 5px 6px; gap: 3px; }
@@ -6106,6 +6113,7 @@
     } catch (_) {}
   }
 
+
   async function syncMatchToCloud(match) {
     const cfg = getCloudConfig();
     if (!cfg.enabled || !match || !match.id) return;
@@ -6122,6 +6130,7 @@
       });
     } catch (_) {}
   }
+
 
   async function pullAllFromCloud(silent = true) {
     const cfg = getCloudConfig();
@@ -6530,15 +6539,20 @@
         noiseBurst(0.11, 2400, 1.2, 0.11, 0);
         noiseBurst(0.07, 1500, 1.6, 0.07, 0.06);
         tone('sine', 420, 620, 0.01, 0.09, 0.045);
+      } else if (type === 'croupierIntro') {
+        // Warm aristocratic casino hush chime that draws everyone's attention to the felt
+        tone('sine', 392.0, 392.0, 0, 0.55, 0.045);
+        tone('triangle', 587.3, 587.3, 0.14, 0.65, 0.038);
+        tone('sine', 784.0, 784.0, 0.30, 0.85, 0.032);
       } else if (type === 'croupier') {
-        // Theatrical Monte-Carlo ribbon-spread riffle + subtle champagne shimmer chord
-        for (let i = 0; i < 14; i++) {
-          noiseBurst(0.042, 1650 + i * 115, 2.0, 0.052, 0.24 + i * 0.088);
+        // Theatrical Monte-Carlo ribbon-spread riffle synchronized to 1.84s sweep + champagne chord
+        for (let i = 0; i < 16; i++) {
+          noiseBurst(0.046, 1550 + i * 110, 2.0, 0.056, 0.04 + i * 0.108);
         }
-        tone('sine', 523.25, 523.25, 1.48, 0.24, 0.024);
-        tone('sine', 659.25, 659.25, 1.56, 0.26, 0.024);
-        tone('sine', 783.99, 783.99, 1.64, 0.30, 0.026);
-        tone('sine', 1046.5, 1046.5, 1.72, 0.36, 0.022);
+        tone('sine', 523.25, 523.25, 1.72, 0.32, 0.028);
+        tone('sine', 659.25, 659.25, 1.82, 0.34, 0.028);
+        tone('sine', 783.99, 783.99, 1.92, 0.38, 0.030);
+        tone('sine', 1046.5, 1046.5, 2.02, 0.45, 0.026);
       } else if (type === 'tick') {
         // Whisper-soft tactile card brush when gliding over the croupier fan
         noiseBurst(0.024, 2850, 2.6, 0.038, 0);
@@ -6593,6 +6607,118 @@
         tone('sawtooth', 170, 150, 0, 0.15, 0.07);
       }
     } catch (_) {}
+  }
+
+  /* =========================================================
+     DARK CHARISMATIC CINEMA ANNOUNCER VOICE (COUPED / SURCOUPED / MÉGA COUPE)
+     - Preloads studio-mastered deep French AAC clips (audio/coupe.m4a, surcoupe.m4a, megacoupe.m4a)
+     - Plays with 0ms latency via Web Audio API (100% iOS Safari / Android / PC compatible!)
+     - Graceful HTML5 Audio & low-pitched French speechSynthesis fallback if offline/file://
+     ========================================================= */
+  const DARK_VOICE_URLS = {
+    coupe: './audio/coupe.m4a',
+    surcoupe: './audio/surcoupe.m4a',
+    megacoupe: './audio/megacoupe.m4a'
+  };
+  const DARK_VOICE_TEXT = {
+    coupe: 'Coupé !',
+    surcoupe: 'Surcoupé !',
+    megacoupe: 'La méga coupe... de la mort... qui tue !'
+  };
+  const darkVoiceBuffers = {};
+  const darkVoiceLoading = {};
+  let activeDarkVoiceSrc = null;
+  let activeDarkVoiceEl = null;
+
+  function ensureDarkVoiceLoaded(tier) {
+    if (darkVoiceBuffers[tier] || darkVoiceLoading[tier] || !DARK_VOICE_URLS[tier]) return darkVoiceLoading[tier] || Promise.resolve(darkVoiceBuffers[tier]);
+    darkVoiceLoading[tier] = fetch(DARK_VOICE_URLS[tier])
+      .then(r => (r && r.ok) ? r.arrayBuffer() : null)
+      .then(buf => {
+        if (!buf) return null;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        return audioCtx.decodeAudioData(buf.slice(0));
+      })
+      .then(decoded => {
+        if (decoded) darkVoiceBuffers[tier] = decoded;
+        return decoded;
+      })
+      .catch(() => null);
+    return darkVoiceLoading[tier];
+  }
+
+  function preloadAllDarkVoices() {
+    if (!soundOn) return;
+    try {
+      if (audioCtx) {
+        ensureDarkVoiceLoaded('coupe');
+        ensureDarkVoiceLoaded('surcoupe');
+        ensureDarkVoiceLoaded('megacoupe');
+      }
+    } catch (_) {}
+  }
+
+  function speakDarkFallback(tier) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(DARK_VOICE_TEXT[tier] || 'Coupé !');
+      u.lang = 'fr-FR';
+      u.pitch = tier === 'megacoupe' ? 0.35 : 0.45;
+      u.rate = tier === 'megacoupe' ? 0.78 : 0.84;
+      u.volume = 1.0;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const frMale = voices.find(v => /fr/i.test(v.lang) && /thomas|henri|paul|nicolas|daniel|jacques|male/i.test(v.name))
+        || voices.find(v => /fr/i.test(v.lang));
+      if (frMale) u.voice = frMale;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function playDarkAnnouncer(tier) {
+    if (!soundOn) return;
+    try {
+      if (activeDarkVoiceSrc) { try { activeDarkVoiceSrc.stop(); } catch (_) {} activeDarkVoiceSrc = null; }
+      if (activeDarkVoiceEl) { try { activeDarkVoiceEl.pause(); activeDarkVoiceEl.currentTime = 0; } catch (_) {} activeDarkVoiceEl = null; }
+
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+      const playDecoded = (decoded) => {
+        if (!decoded || !audioCtx || !soundOn) return false;
+        const src = audioCtx.createBufferSource();
+        src.buffer = decoded;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(tier === 'megacoupe' ? 1.0 : 0.94, audioCtx.currentTime);
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+        activeDarkVoiceSrc = src;
+        src.onended = () => { if (activeDarkVoiceSrc === src) activeDarkVoiceSrc = null; };
+        src.start(0);
+        return true;
+      };
+
+      if (darkVoiceBuffers[tier]) {
+        playDecoded(darkVoiceBuffers[tier]);
+        return;
+      }
+
+      // Decode on demand if not yet preloaded, with HTML5 <audio> / speechSynthesis fallback
+      ensureDarkVoiceLoaded(tier).then(decoded => {
+        if (decoded && playDecoded(decoded)) return;
+        const url = DARK_VOICE_URLS[tier];
+        if (url) {
+          const el = new Audio(url);
+          el.volume = 0.96;
+          activeDarkVoiceEl = el;
+          el.play().catch(() => speakDarkFallback(tier));
+        } else {
+          speakDarkFallback(tier);
+        }
+      });
+    } catch (_) {
+      speakDarkFallback(tier);
+    }
   }
 
   /* =========================================================
@@ -6955,6 +7081,7 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify(snap));
     } catch (_) {}
   }
+
 
   function saveActiveSession() {
     if (!state || (mode !== 'host' && mode !== 'solo')) return;
@@ -7414,6 +7541,9 @@
   function startRound(idx) {
     clearTimeout(trickResolveTimer);
     clearTimeout(trickSweepTimer);
+    clearTimeout(drawIntroTimer);
+    clearTimeout(drawSettleTimer);
+    if (croupierRafId) { cancelAnimationFrame(croupierRafId); croupierRafId = null; }
     clearTimeout(roundAutoNextTimer);
     roundAutoNextTimer = null;
     state.roundIdx = idx;
@@ -8156,8 +8286,8 @@
       state.banner = `🏆 Pli remporté par ${state.players[winnerSeat].name} !`;
       broadcastState();
 
-      // Slower, natural reading pause (extra breathing room if coupe/surcoupe/megacoupe just fired)
-      const pauseMs = firedSpecial === 'megacoupe' ? 2750 : (firedSpecial === 'surcoupe' ? 2150 : (firedSpecial === 'coupe' ? 1950 : 1650));
+      // Slower, natural reading pause (extra breathing room so the dark announcer voice finishes cleanly!)
+      const pauseMs = firedSpecial === 'megacoupe' ? 4200 : (firedSpecial === 'surcoupe' ? 2550 : (firedSpecial === 'coupe' ? 2100 : 1650));
       clearTimeout(trickSweepTimer);
       clearTimeout(trickResolveTimer);
       trickSweepTimer = setTimeout(() => {
@@ -8920,6 +9050,9 @@
     clearTimeout(botTimer);
     clearTimeout(trickResolveTimer);
     clearTimeout(trickSweepTimer);
+    clearTimeout(drawIntroTimer);
+    clearTimeout(drawSettleTimer);
+    if (croupierRafId) { cancelAnimationFrame(croupierRafId); croupierRafId = null; }
     clearTimeout(roundAutoNextTimer);
     roundAutoNextTimer = null;
     state.phase = 'lobby';
@@ -10043,9 +10176,9 @@
       const botSeat = state.drawEligible.find(i => state.players[i] && state.players[i].isBot && !state.players[i].drawCard);
       if (botSeat !== undefined) {
         const targetId = state.players[botSeat].id;
-        // Let the full theatrical casino croupier semicircle spread (~2.5s) finish cleanly before bots pick!
+        // Let the Attention Curtain (~1.45s) + full theatrical croupier show (~2.78s) finish cleanly before bots pick!
         const spreadElapsed = state.drawSpreadStartedAt ? (Date.now() - state.drawSpreadStartedAt) : 99999;
-        const spreadGuardMs = Math.max(0, 2650 - spreadElapsed);
+        const spreadGuardMs = Math.max(0, 4650 - spreadElapsed);
         const delayMs = Math.max(Math.round(950 * spMult), spreadGuardMs);
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'draw' || state.drawOutcome) return;
@@ -10506,6 +10639,9 @@
     clearTimeout(botTimer);
     clearTimeout(trickResolveTimer);
     clearTimeout(trickSweepTimer);
+    clearTimeout(drawIntroTimer);
+    clearTimeout(drawSettleTimer);
+    if (croupierRafId) { cancelAnimationFrame(croupierRafId); croupierRafId = null; }
     clearTimeout(roundAutoNextTimer);
     roundAutoNextTimer = null;
     clearInterval(roundCountdownInterval);
@@ -10743,6 +10879,7 @@
       }
     } catch (_) {}
   }
+
 
   function releaseWakeLock() {
     try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (_) {}
@@ -11024,7 +11161,9 @@
   let roundCountdownEndAt = 0;
   let roundCountdownRoundIdx = -1;
   let lastDrawSpreadGen = -1;
+  let drawIntroTimer = null;
   let drawSettleTimer = null;
+  let croupierRafId = null;
   let lastRankAnimRoundIdx = -1;
   let mobileBoardUserToggled = false;
 
@@ -11036,7 +11175,9 @@
     lastDealtRoundIdx = -1;
     lastDrawGen = -1;
     lastDrawSpreadGen = -1;
+    clearTimeout(drawIntroTimer);
     clearTimeout(drawSettleTimer);
+    if (croupierRafId) { cancelAnimationFrame(croupierRafId); croupierRafId = null; }
     clearTimeout(roundAutoNextTimer);
     roundAutoNextTimer = null;
     clearInterval(roundCountdownInterval);
@@ -11247,14 +11388,16 @@
     void tw.offsetWidth;
     tw.classList.add((isMega || isSur) ? 'shake-heavy' : 'shake-light');
 
-    playSound(isMega ? 'megacoupe' : (isSur ? 'surcoupe' : 'coupe'));
-    vibrateSafe(isMega ? [60, 35, 60, 35, 110] : (isSur ? [45, 35, 80] : [35]));
-    if (isMega) launchConfetti(48);
+    // Dark imposing cinema announcer voice + dramatic vibration (+ confetti on Mega Coupe!)
+    const voiceTier = isMega ? 'megacoupe' : (isSur ? 'surcoupe' : 'coupe');
+    playDarkAnnouncer(voiceTier);
+    vibrateSafe(isMega ? [65, 35, 65, 35, 130] : (isSur ? [45, 35, 85] : [40]));
+    if (isMega) launchConfetti(54);
 
     clearTimeout(specialFxTimer);
     specialFxTimer = setTimeout(() => {
       overlay.className = 'special-fx-overlay';
-    }, isMega ? 2800 : (isSur ? 2250 : 1880));
+    }, isMega ? 4300 : (isSur ? 2600 : 2100));
   }
 
   function pushKahootCard(ev, delayMs = 0) {
@@ -12294,7 +12437,9 @@
       grid.style.display = 'none';
       grid.innerHTML = '';
       lastDrawSpreadGen = -1;
+      clearTimeout(drawIntroTimer);
       clearTimeout(drawSettleTimer);
+      if (croupierRafId) { cancelAnimationFrame(croupierRafId); croupierRafId = null; }
       return;
     }
 
@@ -12448,31 +12593,43 @@
 
     if (lastDrawSpreadGen !== v.drawGen || grid.querySelectorAll('.card-back-btn').length !== M) {
       lastDrawSpreadGen = v.drawGen;
+      clearTimeout(drawIntroTimer);
       clearTimeout(drawSettleTimer);
+      if (croupierRafId) { cancelAnimationFrame(croupierRafId); croupierRafId = null; }
       grid._previewIdx = -1;
-      grid.classList.remove('spread', 'settled');
+      grid.classList.remove('intro', 'spread', 'settled');
       grid.innerHTML = '';
 
-      // 7 smooth circular waypoints for the theatrical croupier sweep
-      const wp = [-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map(arcPoint);
-      const p0 = wp[0], pMid = wp[3], pEnd = wp[6];
+      // Warm up the 3 dark voice announcer buffers early while everyone watches the croupier!
+      preloadAllDarkVoices();
 
-      // Warm velvet casino spotlight halo beneath the arc
+      const p0 = arcPoint(-1), pMid = arcPoint(0), pEnd = arcPoint(1);
+
+      // 1. Warm velvet casino spotlight halo beneath the arc
       const stageGlow = document.createElement('div');
       stageGlow.className = 'croupier-stage-glow';
       grid.appendChild(stageGlow);
 
-      // Luminous golden ribbon trail SVG drawn synchronously behind the sweeping croupier glove
+      // 2. Luminous golden silk ribbon trail SVG (strokeDashoffset driven frame-by-frame by 60fps RAF!)
       const gleam = document.createElement('div');
-      gleam.className = 'croupier-arc-gleam active';
+      gleam.className = 'croupier-arc-gleam';
       const svgW = gridW, svgH = arcTopPad + arcDrop + cardH + 14;
       const cx0 = Math.round(svgW / 2 + p0.x), cy0 = Math.round(p0.y + cardH * 0.44);
-      const cx2 = Math.round(svgW / 2), cy2 = Math.round(pMid.y + cardH * 0.1);
+      const cx2 = Math.round(svgW / 2), cy2 = Math.round(pMid.y + cardH * 0.08);
       const cx4 = Math.round(svgW / 2 + pEnd.x), cy4 = Math.round(pEnd.y + cardH * 0.44);
-      gleam.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none"><defs><linearGradient id="cgArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fef08a" stop-opacity="0"/><stop offset="28%" stop-color="#facc15" stop-opacity="0.72"/><stop offset="50%" stop-color="#fffbeb" stop-opacity="0.92"/><stop offset="72%" stop-color="#facc15" stop-opacity="0.72"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0"/></linearGradient></defs><path class="ribbon-stroke" d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 30} ${cx4} ${cy4}" fill="none" stroke="rgba(250,204,21,0.34)" stroke-width="14" stroke-linecap="round"/><path class="ribbon-stroke" d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 30} ${cx4} ${cy4}" fill="none" stroke="url(#cgArc)" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+      gleam.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none"><defs><linearGradient id="cgArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fef08a" stop-opacity="0"/><stop offset="22%" stop-color="#facc15" stop-opacity="0.78"/><stop offset="50%" stop-color="#fffef2" stop-opacity="0.96"/><stop offset="78%" stop-color="#facc15" stop-opacity="0.78"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0"/></linearGradient></defs><path id="croupier-rib-glow" d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 32} ${cx4} ${cy4}" fill="none" stroke="rgba(250,204,21,0.38)" stroke-width="15" stroke-linecap="round"/><path id="croupier-rib-core" d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 32} ${cx4} ${cy4}" fill="none" stroke="url(#cgArc)" stroke-width="4.5" stroke-linecap="round"/></svg>`;
       grid.appendChild(gleam);
+      const ribGlow = gleam.querySelector('#croupier-rib-glow');
+      const ribCore = gleam.querySelector('#croupier-rib-core');
+      const ribLen = (ribCore && ribCore.getTotalLength) ? Math.ceil(ribCore.getTotalLength()) : 760;
+      [ribGlow, ribCore].forEach(path => {
+        if (!path) return;
+        path.style.strokeDasharray = String(ribLen);
+        path.style.strokeDashoffset = String(ribLen);
+      });
 
-      // Build all M face-down cards neatly stacked on the left, then unfurled majestically into a casino semicircle!
+      // 3. Build all M face-down cards neatly stacked on the left as a real physical casino deck
+      const cardBtns = [];
       const frag = document.createDocumentFragment();
       for (let i = 0; i < M; i++) {
         const t = M > 1 ? (i / (M - 1)) * 2 - 1 : 0;
@@ -12487,65 +12644,243 @@
         btn.style.setProperty('--start-x', `${p0.x}px`);
         btn.style.setProperty('--start-y', `${p0.y}px`);
         btn.style.setProperty('--start-rot', `${p0.rot}deg`);
-        btn.style.setProperty('--stack-dx', `${(i * 0.45).toFixed(1)}px`);
-        btn.style.setProperty('--stack-dy', `${(-i * 0.35).toFixed(1)}px`);
+        btn.style.setProperty('--stack-dx', `${(i * 0.55).toFixed(1)}px`);
+        btn.style.setProperty('--stack-dy', `${(-i * 0.42).toFixed(1)}px`);
         btn.style.setProperty('--arc-x', `${pt.x}px`);
         btn.style.setProperty('--arc-y', `${pt.y}px`);
         btn.style.setProperty('--arc-rot', `${pt.rot}deg`);
         btn.style.setProperty('--pop-x', `${pt.popX}px`);
         btn.style.setProperty('--pop-y', `${pt.popY}px`);
         btn.style.setProperty('--pop-rot', `${pt.popRot}deg`);
-        // Theatrical slower staggered unfurl right behind the croupier's fingertips (~260ms..1480ms)
-        btn.style.setProperty('--spread-delay', `${Math.round(260 + i * 74)}ms`);
-        btn.disabled = !canPick || !v.drawPoolMask[i];
+        // Locked during the theatrical presentation so nobody interrupts the croupier show!
+        btn.disabled = true;
         btn.onfocus = () => { if (grid.classList.contains('settled')) applyDrawPreview(i, false); };
         btn.onblur = () => { if (grid._previewIdx === i) applyDrawPreview(-1, false); };
+        cardBtns.push(btn);
         frag.appendChild(btn);
       }
       grid.appendChild(frag);
 
-      // Delicate floating golden casino dust sparkles blooming right behind the sweeping glove
-      const sparkFrag = document.createDocumentFragment();
-      for (let s = 0; s < 10; s++) {
-        const ts = (s / 9) * 2 - 1;
-        const sp = arcPoint(ts);
-        const dot = document.createElement('div');
-        dot.className = 'croupier-spark';
-        dot.setAttribute('aria-hidden', 'true');
-        dot.style.setProperty('--sp-x', `${sp.x}px`);
-        dot.style.setProperty('--sp-y', `${sp.y + 10}px`);
-        dot.style.setProperty('--sp-dx', `${Math.round((s % 2 === 0 ? 1 : -1) * 14)}px`);
-        dot.style.setProperty('--sp-delay', `${Math.round(340 + s * 135)}ms`);
-        sparkFrag.appendChild(dot);
-      }
-      grid.appendChild(sparkFrag);
-
-      // Aristocratic White-Gloved Casino Croupier Hand with tuxedo cuff & gold cufflink
+      // 4. Hyper-Realistic Sculpted Casino Croupier Hand (3/4 satin white glove, stitched pintucks, French cuff, gold-onyx cufflink & tuxedo sleeve!)
       const hand = document.createElement('div');
       hand.className = 'croupier-hand';
       hand.setAttribute('aria-hidden', 'true');
-      wp.forEach((p, k) => {
-        hand.style.setProperty(`--c${k}-x`, `${p.x}px`);
-        hand.style.setProperty(`--c${k}-y`, `${p.y + (k === 3 ? 4 : (k === 2 || k === 4 ? 8 : 14))}px`);
-      });
-      hand.innerHTML = `<svg viewBox="0 0 68 68" width="68" height="68" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gloveG" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f8f4e8"/><stop offset="100%" stop-color="#e2d9c5"/></linearGradient><linearGradient id="cuffG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs><g><path d="M19 43 C15.5 36.5 13.5 29 15 23.5 C16.2 20 20.5 20.2 21.8 23.8 L24 30 L24.6 13.5 C24.8 9.6 30 9.6 30.2 13.5 L30.8 27.2 L32.8 10.8 C33.4 7 38.8 7.6 38.4 11.4 L37.6 27.8 L41 14.2 C41.9 10.8 46.8 11.8 46 15.5 L43.4 30.5 L47.2 21.2 C48.5 18.2 52.8 20 51.4 23.4 L45.5 42.2 C43.4 49 37.5 52.6 30.6 52.6 C25.2 52.6 21.4 49.2 19 43 Z" fill="url(#gloveG)" stroke="#d4af37" stroke-width="2" stroke-linejoin="round"/><path d="M25.2 33.5 L25.2 42 M31.8 31.5 L31.8 41.2 M38.2 32.5 L37.6 41.2" stroke="#cbd5e1" stroke-width="1.35" stroke-linecap="round"/><rect x="21" y="50" width="22.5" height="9.5" rx="3.2" fill="url(#cuffG)" stroke="#facc15" stroke-width="1.8"/><line x1="23.5" y1="53" x2="41" y2="53" stroke="rgba(250,204,21,0.45)" stroke-width="1"/><circle cx="38" cy="55.5" r="2.1" fill="#fef08a" stroke="#b45309" stroke-width="0.8"/></g></svg>`;
+      hand.innerHTML = `<svg viewBox="0 0 100 124" width="98" height="122" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cgGloveBase" x1="0.15" y1="0.05" x2="0.88" y2="0.92">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="48%" stop-color="#f7f3e8"/>
+            <stop offset="82%" stop-color="#e4dccb"/>
+            <stop offset="100%" stop-color="#cec3ae"/>
+          </linearGradient>
+          <linearGradient id="cgGloveHighlight" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="cgTuxSleeve" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#273142"/>
+            <stop offset="45%" stop-color="#111622"/>
+            <stop offset="100%" stop-color="#06080f"/>
+          </linearGradient>
+          <linearGradient id="cgGoldTrim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fffbeb"/>
+            <stop offset="45%" stop-color="#facc15"/>
+            <stop offset="100%" stop-color="#a16207"/>
+          </linearGradient>
+        </defs>
+        <g>
+          <!-- Black velvet tuxedo jacket sleeve -->
+          <path d="M27 89 L71 89 L78 122 L20 122 Z" fill="url(#cgTuxSleeve)" stroke="#05070c" stroke-width="1.4"/>
+          <path d="M31 92 L35 120" stroke="rgba(255,255,255,0.12)" stroke-width="3" stroke-linecap="round"/>
+          <!-- Crisp French white shirt cuff peeking above tuxedo sleeve -->
+          <path d="M29 77 Q49 74 69 77 L71 91 Q49 88 27 91 Z" fill="#fbf9f3" stroke="#cbd5e1" stroke-width="1.2"/>
+          <path d="M28 89.5 Q49 86.5 70 89.5" fill="none" stroke="url(#cgGoldTrim)" stroke-width="2.2"/>
+          <!-- Faceted Gold & Onyx Casino Cufflink -->
+          <circle cx="62" cy="84" r="4.4" fill="url(#cgGoldTrim)" stroke="#78350f" stroke-width="1"/>
+          <circle cx="62" cy="84" r="2.1" fill="#0f172a"/>
+          <circle cx="61.2" cy="83.1" r="0.7" fill="#fef9c3"/>
+          <!-- Anatomically sculpted satin dress glove with natural leading index & middle fingers -->
+          <path d="M29 77
+                   C24 68 20 57 17 48
+                   C15.2 42.5 19.6 39.2 22.8 43.2
+                   L29.5 52.5
+                   L29.5 23.5
+                   C29.5 18.2 35.8 18.0 36.2 23.2
+                   L37.4 45.5
+                   L39.6 14.2
+                   C40.1 8.8 47.0 9.0 47.0 14.4
+                   L46.4 44.8
+                   L50.8 17.5
+                   C51.6 12.4 58.2 13.4 57.6 18.6
+                   L54.8 46.8
+                   L61.2 26.8
+                   C62.8 22.2 68.8 24.2 67.2 29.0
+                   L62.0 54.5
+                   C61.2 64.5 64.8 71.5 67.8 77.2
+                   Z"
+                fill="url(#cgGloveBase)" stroke="#c7b58e" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Soft directional satin highlight along index & thumb side -->
+          <path d="M31.5 24 C31.5 21 34.4 21 34.6 24 L35.2 47 L31.8 48 Z" fill="url(#cgGloveHighlight)"/>
+          <path d="M41.5 15 C41.7 11.8 45.2 11.8 45.2 15 L44.8 45 L41.5 46 Z" fill="url(#cgGloveHighlight)"/>
+          <!-- Subtle knuckle contours & finger crease shading -->
+          <path d="M31 46 Q35 44.5 39 46 M41 44.5 Q45.5 43 49.5 45 M51 46.5 Q55 45.5 58.5 47.5" fill="none" stroke="rgba(148,136,112,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Classic Monte-Carlo 3-line stitched dress-glove pintucks on back of hand -->
+          <path d="M36.5 52 L39 71" stroke="#b9ad95" stroke-width="1.35" stroke-linecap="round"/>
+          <path d="M45.5 50.5 L46.8 70.5" stroke="#b9ad95" stroke-width="1.45" stroke-linecap="round"/>
+          <path d="M54.2 52.5 L53.5 70.5" stroke="#b9ad95" stroke-width="1.35" stroke-linecap="round"/>
+          <!-- Soft satin fingertip contact sheen -->
+          <ellipse cx="43.3" cy="14" rx="2.1" ry="1.4" fill="#ffffff" opacity="0.85"/>
+          <ellipse cx="32.9" cy="22.8" rx="1.9" ry="1.2" fill="#ffffff" opacity="0.8"/>
+        </g>
+      </svg>`;
       grid.appendChild(hand);
 
-      playSound('croupier');
+      // 5. Act 0 — Attention Curtain Banner ("PLACE AU CROUPIER") so NOBODY misses the show!
+      const introBanner = document.createElement('div');
+      introBanner.className = 'croupier-intro-banner';
+      introBanner.innerHTML = `<div class="cib-title">🎩 Place au Croupier</div><div class="cib-line"></div><div class="cib-sub">Regardez le tapis… le tirage va commencer !</div>`;
+      grid.appendChild(introBanner);
+
+      playSound('croupierIntro');
+      // Warm up the 3 dark voice announcer buffers early while everyone watches the croupier!
+      preloadAllDarkVoices();
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          grid.classList.add('spread');
-          hand.classList.add('sweeping');
-        });
+        grid.classList.add('intro');
+        introBanner.classList.add('show');
       });
-      drawSettleTimer = setTimeout(() => {
-        grid.classList.add('settled');
-        if (hand.parentNode) hand.parentNode.removeChild(hand);
-        if (gleam.parentNode) gleam.parentNode.removeChild(gleam);
-        grid.querySelectorAll('.croupier-spark').forEach(el => { if (el.parentNode) el.parentNode.removeChild(el); });
-      }, 2350);
+
+      // After 1.42s attention pause, part the curtain and run the 60fps physics-driven Croupier Sweep!
+      const thisGen = v.drawGen;
+      drawIntroTimer = setTimeout(() => {
+        if (lastDrawSpreadGen !== thisGen || !hand.parentNode) return;
+        introBanner.classList.remove('show');
+        introBanner.classList.add('fade-out');
+        grid.classList.add('spread');
+        gleam.classList.add('active');
+
+        const T_APPROACH = 440; // Hand descends gracefully onto deck + brief anticipation touch
+        const T_SWEEP = 1860;   // Silky theatrical semicircle ribbon spread
+        const T_FLOURISH = 520; // Aristocratic wrist lift & exit dissolve
+        const T_TOTAL = T_APPROACH + T_SWEEP + T_FLOURISH;
+        const startTime = performance.now();
+        let rifflePlayed = false;
+        let lastFannedIdx = -1;
+        let nextSparkStep = 0;
+        const totalSparks = 11;
+
+        const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+        const easeInOutQuint = t => t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+        const easeInOutSine = t => -(Math.cos(Math.PI * t) - 1) / 2;
+
+        const spawnSpark = (x, y, idx) => {
+          const dot = document.createElement('div');
+          dot.className = 'croupier-spark';
+          dot.setAttribute('aria-hidden', 'true');
+          dot.style.setProperty('--sp-x', `${Math.round(x)}px`);
+          dot.style.setProperty('--sp-y', `${Math.round(y)}px`);
+          dot.style.setProperty('--sp-dx', `${(idx % 2 === 0 ? 1 : -1) * (10 + (idx % 3) * 6)}px`);
+          grid.appendChild(dot);
+          setTimeout(() => { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 1100);
+        };
+
+        const tickCroupier = (now) => {
+          if (lastDrawSpreadGen !== thisGen || !hand.parentNode) return;
+          const elapsed = now - startTime;
+
+          if (elapsed < T_APPROACH) {
+            // Phase A: Graceful entry & fingertips touching down on the left deck with anticipation
+            const p = easeOutCubic(Math.min(1, elapsed / T_APPROACH));
+            const hx = p0.x - 28 * (1 - p);
+            const hy = p0.y - 42 * (1 - p) + 12;
+            const hrot = p0.rot - 16 * (1 - p) - 6;
+            const hscale = 1.15 - 0.16 * p;
+            const shadowBlur = Math.round(28 - 14 * p);
+            hand.style.opacity = String(Math.min(1, p * 1.45));
+            hand.style.transform = `translate3d(calc(-50% + ${hx.toFixed(1)}px), ${hy.toFixed(1)}px, 0) rotate(${hrot.toFixed(1)}deg) scale(${hscale.toFixed(3)})`;
+            hand.style.filter = `drop-shadow(0 ${Math.round(22 - 12 * p)}px ${shadowBlur}px rgba(0,0,0,0.72)) drop-shadow(0 0 16px rgba(250,204,21,0.45))`;
+          } else if (elapsed < T_APPROACH + T_SWEEP) {
+            // Phase B: Continuous 60fps parametric circular-arc ribbon spread!
+            if (!rifflePlayed) {
+              rifflePlayed = true;
+              playSound('croupier');
+            }
+            const rawU = (elapsed - T_APPROACH) / T_SWEEP;
+            // Blend smooth quintic drama + sine silkiness so apex glides effortlessly
+            const u = 0.62 * easeInOutSine(rawU) + 0.38 * easeInOutQuint(rawU);
+            const pt = arcPoint(u * 2 - 1);
+            // Natural wrist inclination: fingertips lead slightly ahead along the arc tangent
+            const wristRot = pt.rot * 0.92 - 5 + Math.sin(rawU * Math.PI) * 4;
+            const pressScale = 0.985 + Math.sin(rawU * Math.PI) * 0.045;
+            const hx = pt.x + Math.cos((pt.rot * Math.PI) / 180) * 6;
+            const hy = pt.y + 10;
+
+            hand.style.opacity = '1';
+            hand.style.transform = `translate3d(calc(-50% + ${hx.toFixed(1)}px), ${hy.toFixed(1)}px, 0) rotate(${wristRot.toFixed(1)}deg) scale(${pressScale.toFixed(3)})`;
+            hand.style.filter = `drop-shadow(0 10px 14px rgba(0,0,0,0.68)) drop-shadow(0 0 22px rgba(250,204,21,0.58))`;
+
+            // Synchronized golden ribbon trail drawing right behind the croupier's fingertips
+            const dashOff = Math.max(0, Math.round(ribLen * (1 - u)));
+            if (ribGlow) ribGlow.style.strokeDashoffset = String(dashOff);
+            if (ribCore) ribCore.style.strokeDashoffset = String(dashOff);
+
+            // Physically unveil each card at the EXACT frame the dealer's satin glove passes over it!
+            const targetIdx = Math.min(M - 1, Math.floor(u * (M - 0.15)));
+            while (lastFannedIdx < targetIdx) {
+              lastFannedIdx += 1;
+              const b = cardBtns[lastFannedIdx];
+              if (b) b.classList.add('fanned');
+            }
+
+            // Spawn shimmering gold dust sparkles behind the sweeping fingertips
+            if (nextSparkStep < totalSparks && u >= nextSparkStep / (totalSparks - 1)) {
+              spawnSpark(pt.x, pt.y + 12, nextSparkStep);
+              nextSparkStep += 1;
+            }
+          } else {
+            // Ensure every card is fanned & ribbon fully drawn
+            while (lastFannedIdx < M - 1) {
+              lastFannedIdx += 1;
+              if (cardBtns[lastFannedIdx]) cardBtns[lastFannedIdx].classList.add('fanned');
+            }
+            if (ribGlow) ribGlow.style.strokeDashoffset = '0';
+            if (ribCore) ribCore.style.strokeDashoffset = '0';
+
+            // Phase C: Aristocratic wrist presentation flourish & silky exit dissolve
+            const q = easeOutCubic(Math.min(1, (elapsed - T_APPROACH - T_SWEEP) / T_FLOURISH));
+            const hx = pEnd.x + 6 + 38 * q;
+            const hy = pEnd.y + 10 - 44 * q;
+            const hrot = pEnd.rot + 24 * q;
+            const hscale = 1.0 + 0.08 * Math.sin(q * Math.PI) - 0.14 * q;
+            hand.style.opacity = String(Math.max(0, 1 - Math.pow(q, 1.35)));
+            hand.style.transform = `translate3d(calc(-50% + ${hx.toFixed(1)}px), ${hy.toFixed(1)}px, 0) rotate(${hrot.toFixed(1)}deg) scale(${hscale.toFixed(3)})`;
+            hand.style.filter = `drop-shadow(0 ${Math.round(12 + 18 * q)}px ${Math.round(16 + 16 * q)}px rgba(0,0,0,${(0.65 * (1 - q)).toFixed(2)}))`;
+            if (q > 0.35) gleam.classList.remove('active');
+          }
+
+          if (elapsed < T_TOTAL) {
+            croupierRafId = requestAnimationFrame(tickCroupier);
+          } else {
+            croupierRafId = null;
+            grid.classList.add('settled');
+            if (hand.parentNode) hand.parentNode.removeChild(hand);
+            if (gleam.parentNode) gleam.parentNode.removeChild(gleam);
+            if (introBanner.parentNode) introBanner.parentNode.removeChild(introBanner);
+            // Unlock interactive cards cleanly for the eligible player!
+            const liveMe = view && view.players ? view.players[view.mySeat] : null;
+            const liveCanPick = !!(view && !view.isSpectator && !view.drawOutcome && view.drawEligible.includes(view.mySeat) && liveMe && !liveMe.drawCard);
+            cardBtns.forEach((b, idx) => {
+              const avail = !!(view && view.drawPoolMask && view.drawPoolMask[idx]);
+              b.classList.add('fanned');
+              b.disabled = !liveCanPick || !avail;
+            });
+          }
+        };
+
+        croupierRafId = requestAnimationFrame(tickCroupier);
+      }, 1420);
     } else {
       // Zero DOM rebuild when a bot picks a card or screen rotates: smoothly update arc & picked/disabled states in place!
+      const isSettledNow = grid.classList.contains('settled');
       grid.querySelectorAll('.card-back-btn').forEach(btn => {
         const idx = Number(btn.getAttribute('data-didx'));
         const t = M > 1 ? (idx / (M - 1)) * 2 - 1 : 0;
@@ -12559,7 +12894,7 @@
         btn.style.setProperty('--pop-rot', `${pt.popRot}deg`);
         btn.classList.toggle('picked', !avail);
         if (!avail && grid._previewIdx === idx) applyDrawPreview(-1, false);
-        btn.disabled = !canPick || !avail;
+        btn.disabled = !isSettledNow || !canPick || !avail;
       });
     }
   }

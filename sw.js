@@ -1,5 +1,5 @@
-const CACHE_NAME = 'whist-ascenseur-v31';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE_NAME = 'whist-ascenseur-v32';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './audio/coupe.m4a', './audio/surcoupe.m4a', './audio/megacoupe.m4a'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -19,7 +19,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.headers.get('range')) return;
   const url = new URL(req.url);
   // Never intercept cross-origin APIs (MQTT/ntfy relays, Supabase, CDNs)
   if (url.origin !== self.location.origin) return;
