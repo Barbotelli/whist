@@ -6767,118 +6767,6 @@
   }
 
   /* =========================================================
-     DARK CHARISMATIC CINEMA ANNOUNCER VOICE (COUPED / SURCOUPED / MÉGA COUPE)
-     - Preloads studio-mastered deep French AAC clips (audio/coupe.m4a, surcoupe.m4a, megacoupe.m4a)
-     - Plays with 0ms latency via Web Audio API (100% iOS Safari / Android / PC compatible!)
-     - Graceful HTML5 Audio & low-pitched French speechSynthesis fallback if offline/file://
-     ========================================================= */
-  const DARK_VOICE_URLS = {
-    coupe: './audio/coupe.m4a',
-    surcoupe: './audio/surcoupe.m4a',
-    megacoupe: './audio/megacoupe.m4a'
-  };
-  const DARK_VOICE_TEXT = {
-    coupe: 'Cou-pède !',
-    surcoupe: 'Sur-cou-pède !',
-    megacoupe: 'La méga coupe, de la mort, qui tue !'
-  };
-  const darkVoiceBuffers = {};
-  const darkVoiceLoading = {};
-  let activeDarkVoiceSrc = null;
-  let activeDarkVoiceEl = null;
-
-  function ensureDarkVoiceLoaded(tier) {
-    if (darkVoiceBuffers[tier] || darkVoiceLoading[tier] || !DARK_VOICE_URLS[tier]) return darkVoiceLoading[tier] || Promise.resolve(darkVoiceBuffers[tier]);
-    darkVoiceLoading[tier] = fetch(DARK_VOICE_URLS[tier])
-      .then(r => (r && r.ok) ? r.arrayBuffer() : null)
-      .then(buf => {
-        if (!buf) return null;
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        return audioCtx.decodeAudioData(buf.slice(0));
-      })
-      .then(decoded => {
-        if (decoded) darkVoiceBuffers[tier] = decoded;
-        return decoded;
-      })
-      .catch(() => null);
-    return darkVoiceLoading[tier];
-  }
-
-  function preloadAllDarkVoices() {
-    if (!soundOn) return;
-    try {
-      if (audioCtx) {
-        ensureDarkVoiceLoaded('coupe');
-        ensureDarkVoiceLoaded('surcoupe');
-        ensureDarkVoiceLoaded('megacoupe');
-      }
-    } catch (_) {}
-  }
-
-  function speakDarkFallback(tier) {
-    try {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(DARK_VOICE_TEXT[tier] || 'Cou-pède !');
-      u.lang = 'fr-FR';
-      u.pitch = 1.0;
-      u.rate = 1.02;
-      u.volume = 1.0;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const frMale = voices.find(v => /fr/i.test(v.lang) && /thomas|henri|paul|nicolas|daniel|jacques|male/i.test(v.name))
-        || voices.find(v => /fr/i.test(v.lang));
-      if (frMale) u.voice = frMale;
-      window.speechSynthesis.speak(u);
-    } catch (_) {}
-  }
-
-  function playDarkAnnouncer(tier) {
-    if (!soundOn) return;
-    try {
-      if (activeDarkVoiceSrc) { try { activeDarkVoiceSrc.stop(); } catch (_) {} activeDarkVoiceSrc = null; }
-      if (activeDarkVoiceEl) { try { activeDarkVoiceEl.pause(); activeDarkVoiceEl.currentTime = 0; } catch (_) {} activeDarkVoiceEl = null; }
-
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-
-      const playDecoded = (decoded) => {
-        if (!decoded || !audioCtx || !soundOn) return false;
-        const src = audioCtx.createBufferSource();
-        src.buffer = decoded;
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(tier === 'megacoupe' ? 1.0 : 0.94, audioCtx.currentTime);
-        src.connect(gain);
-        gain.connect(audioCtx.destination);
-        activeDarkVoiceSrc = src;
-        src.onended = () => { if (activeDarkVoiceSrc === src) activeDarkVoiceSrc = null; };
-        src.start(0);
-        return true;
-      };
-
-      if (darkVoiceBuffers[tier]) {
-        playDecoded(darkVoiceBuffers[tier]);
-        return;
-      }
-
-      // Decode on demand if not yet preloaded, with HTML5 <audio> / speechSynthesis fallback
-      ensureDarkVoiceLoaded(tier).then(decoded => {
-        if (decoded && playDecoded(decoded)) return;
-        const url = DARK_VOICE_URLS[tier];
-        if (url) {
-          const el = new Audio(url);
-          el.volume = 0.96;
-          activeDarkVoiceEl = el;
-          el.play().catch(() => speakDarkFallback(tier));
-        } else {
-          speakDarkFallback(tier);
-        }
-      });
-    } catch (_) {
-      speakDarkFallback(tier);
-    }
-  }
-
-  /* =========================================================
      APP STATE (HOST vs GUEST vs SOLO)
      ========================================================= */
   let myId = getClientId();
@@ -11579,14 +11467,13 @@
     void overlay.offsetWidth;
     overlay.classList.add('show', isMega ? 'mode-megacoupe' : (isSur ? 'mode-surcoupe' : 'mode-coupe'));
 
-    // Crisp subtle table shake + natural voice + gentle haptic
+    // Crisp subtle table shake + classic short sound effect + gentle haptic
     const tw = $('table-wrap');
     tw.classList.remove('shake-light', 'shake-heavy');
     void tw.offsetWidth;
     tw.classList.add((isMega || isSur) ? 'shake-heavy' : 'shake-light');
 
-    const voiceTier = isMega ? 'megacoupe' : (isSur ? 'surcoupe' : 'coupe');
-    playDarkAnnouncer(voiceTier);
+    playSound(isMega ? 'megacoupe' : (isSur ? 'surcoupe' : 'coupe'));
     vibrateSafe(isMega ? [55, 30, 55, 30, 100] : (isSur ? [40, 30, 70] : [35]));
 
     clearTimeout(specialFxTimer);
@@ -12796,9 +12683,6 @@
       grid.classList.remove('intro', 'spread', 'settled');
       grid.innerHTML = '';
 
-      // Warm up the 3 dark voice announcer buffers early while everyone watches the croupier!
-      preloadAllDarkVoices();
-
       const p0 = arcPoint(-1), pMid = arcPoint(0), pEnd = arcPoint(1);
 
       // 1. Warm velvet casino spotlight halo beneath the arc
@@ -12938,8 +12822,6 @@
       grid.appendChild(introBanner);
 
       playSound('croupierIntro');
-      // Warm up the 3 dark voice announcer buffers early while everyone watches the croupier!
-      preloadAllDarkVoices();
       requestAnimationFrame(() => {
         grid.classList.add('intro');
         introBanner.classList.add('show');
