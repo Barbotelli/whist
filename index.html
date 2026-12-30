@@ -1171,30 +1171,30 @@
     }
     .special-fx-overlay.show { display: flex; }
 
-    /* Soft open felt halo (NO dark box or heavy blackout — keeps cards & tapis brightly visible!) */
+    /* Soft open felt halo + subtle feather behind lettering for crisp readability over white cards (ZERO heavy box!) */
     .fx-felt-halo {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(88%, 390px);
-      height: min(76%, 240px);
+      width: min(92%, 420px);
+      height: min(80%, 260px);
       border-radius: 50%;
       transform: translate(-50%, -50%) scale(0.5);
       opacity: 0;
-      background: radial-gradient(ellipse at 50% 50%, rgba(254, 240, 138, 0.36) 0%, rgba(236, 194, 88, 0.14) 48%, transparent 74%);
+      background: radial-gradient(ellipse at 50% 50%, rgba(4, 16, 12, 0.44) 0%, rgba(254, 240, 138, 0.34) 38%, rgba(236, 194, 88, 0.14) 58%, transparent 78%);
     }
     .special-fx-overlay.mode-coupe .fx-felt-halo {
-      animation: fxHaloBloom 1.55s ease-out forwards;
+      animation: fxHaloBloom 1.75s ease-out forwards;
     }
     .special-fx-overlay.mode-surcoupe .fx-felt-halo {
-      background: radial-gradient(ellipse at 50% 50%, rgba(251, 191, 36, 0.44) 0%, rgba(251, 146, 60, 0.18) 50%, transparent 76%);
-      animation: fxHaloBloom 1.95s ease-out forwards;
+      background: radial-gradient(ellipse at 50% 50%, rgba(24, 10, 4, 0.46) 0%, rgba(251, 191, 36, 0.42) 38%, rgba(251, 146, 60, 0.18) 58%, transparent 78%);
+      animation: fxHaloBloom 2.15s ease-out forwards;
     }
     .special-fx-overlay.mode-megacoupe .fx-felt-halo {
-      width: min(96%, 460px);
-      height: min(84%, 280px);
-      background: radial-gradient(ellipse at 50% 50%, rgba(254, 240, 138, 0.48) 0%, rgba(244, 114, 182, 0.22) 48%, transparent 78%);
-      animation: fxHaloBloom 3.25s ease-out forwards;
+      width: min(98%, 480px);
+      height: min(88%, 300px);
+      background: radial-gradient(ellipse at 50% 50%, rgba(22, 6, 20, 0.50) 0%, rgba(254, 240, 138, 0.44) 38%, rgba(244, 114, 182, 0.22) 58%, transparent 80%);
+      animation: fxHaloBloom 3.45s ease-out forwards;
     }
     @keyframes fxHaloBloom {
       0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
@@ -1243,25 +1243,25 @@
       position: absolute;
       left: 50%;
       top: 48%;
-      font-size: clamp(106px, 28vw, 152px);
+      font-size: clamp(114px, 30vw, 162px);
       line-height: 1;
-      color: rgba(254, 240, 138, 0.22);
-      text-shadow: 0 0 28px rgba(250, 204, 21, 0.32);
+      color: rgba(254, 240, 138, 0.32);
+      text-shadow: 0 0 32px rgba(250, 204, 21, 0.45);
       transform: translate(-50%, -50%) scale(0.5);
       opacity: 0;
       z-index: 2;
     }
     .special-fx-overlay.mode-coupe .fx-suit-crest {
-      animation: fxCrestBloom 1.55s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
+      animation: fxCrestBloom 1.75s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
     }
     .special-fx-overlay.mode-surcoupe .fx-suit-crest {
-      color: rgba(253, 186, 116, 0.28);
-      animation: fxCrestBloom 1.95s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
+      color: rgba(253, 186, 116, 0.38);
+      animation: fxCrestBloom 2.15s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
     }
     .special-fx-overlay.mode-megacoupe .fx-suit-crest {
-      font-size: clamp(128px, 34vw, 186px);
-      color: rgba(254, 240, 138, 0.30);
-      animation: fxCrestBloom 3.25s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
+      font-size: clamp(134px, 35vw, 194px);
+      color: rgba(254, 240, 138, 0.40);
+      animation: fxCrestBloom 3.45s cubic-bezier(0.18, 0.92, 0.28, 1.08) forwards;
     }
     @keyframes fxCrestBloom {
       0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-14deg); }
@@ -1312,13 +1312,13 @@
       opacity: 0;
     }
     .special-fx-overlay.mode-coupe .fx-plaque {
-      animation: fxOpenFloat 1.56s cubic-bezier(0.2, 0.92, 0.28, 1.12) forwards;
+      animation: fxOpenFloat 1.76s cubic-bezier(0.2, 0.92, 0.28, 1.12) forwards;
     }
     .special-fx-overlay.mode-surcoupe .fx-plaque {
-      animation: fxOpenFloat 1.96s cubic-bezier(0.2, 0.92, 0.28, 1.14) forwards;
+      animation: fxOpenFloat 2.16s cubic-bezier(0.2, 0.92, 0.28, 1.14) forwards;
     }
     .special-fx-overlay.mode-megacoupe .fx-plaque {
-      animation: fxOpenFloatMega 3.22s cubic-bezier(0.2, 0.92, 0.28, 1.12) forwards;
+      animation: fxOpenFloatMega 3.42s cubic-bezier(0.2, 0.92, 0.28, 1.12) forwards;
     }
     @keyframes fxOpenFloat {
       0% { opacity: 0; transform: translateY(18px) scale(0.76); }
@@ -1340,26 +1340,26 @@
 
     .fx-word {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      font-size: clamp(34px, 10.5vw, 56px);
+      font-size: clamp(38px, 11.4vw, 62px);
       font-weight: 950;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.6px;
       line-height: 1.02;
       text-transform: uppercase;
       background: linear-gradient(180deg, #ffffff 0%, #fef08a 52%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      -webkit-text-stroke: 1px rgba(24, 14, 2, 0.42);
-      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.55));
+      -webkit-text-stroke: 1.4px rgba(16, 9, 2, 0.72);
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 22px rgba(250, 204, 21, 0.68));
     }
     .special-fx-overlay.mode-surcoupe .fx-word {
-      font-size: clamp(32px, 9.6vw, 54px);
+      font-size: clamp(35px, 10.4vw, 58px);
       background: linear-gradient(180deg, #ffffff 0%, #fef08a 40%, #fb923c 82%, #ea580c 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 22px rgba(251, 146, 60, 0.72));
+      filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.96)) drop-shadow(0 0 26px rgba(251, 146, 60, 0.82));
     }
 
-    /* 3-Beat Voice-Synchronized Open Floating Stack for LA MÉGA COUPE (0.05s) / DE LA MORT (1.12s) / QUI TUE ! (2.12s) */
+    /* 3-Beat Open Floating Stack for LA MÉGA COUPE / DE LA MORT / QUI TUE ! */
     .fx-mega-stack {
       display: none;
       flex-direction: column;
@@ -1376,7 +1376,7 @@
       text-transform: uppercase;
       line-height: 1.03;
       opacity: 0;
-      -webkit-text-stroke: 1px rgba(20, 10, 4, 0.45);
+      -webkit-text-stroke: 1.4px rgba(16, 8, 2, 0.75);
     }
     .fx-mega-l1 {
       font-size: clamp(24px, 7.2vw, 38px);
@@ -1420,13 +1420,13 @@
     /* Compact sleek floating ribbon pill matching .banner-status & .lead-suit-pill */
     .fx-sub {
       margin-top: 8px;
-      padding: 5px 15px;
+      padding: 6px 17px;
       border-radius: 999px;
-      background: rgba(5, 18, 14, 0.86);
-      border: 1.5px solid rgba(250, 204, 21, 0.78);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
-      font-size: clamp(12px, 3.2vw, 14px);
-      font-weight: 850;
+      background: rgba(4, 16, 12, 0.92);
+      border: 1.5px solid rgba(250, 204, 21, 0.88);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      font-size: clamp(13px, 3.5vw, 15.5px);
+      font-weight: 900;
       letter-spacing: 0.2px;
       color: #fffef5;
       white-space: nowrap;
@@ -1434,7 +1434,355 @@
       overflow: hidden;
       text-overflow: ellipsis;
       opacity: 0;
-      animation: fxSubPillIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.14s forwards;
+      animation: fxSubPillIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1) 0.12s forwards;
+    }
+
+    /* ---------- ANIMATED CASINO PODIUM CEREMONY (1er OR, 2e ARGENT, 3e BRONZE + 4e DISCRET CHOCOLAT!) ---------- */
+    .podium-stage {
+      position: relative;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      padding: 26px 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(254, 240, 138, 0.24) 0%, rgba(236, 194, 88, 0.08) 44%, transparent 72%),
+        linear-gradient(180deg, var(--felt-core) 0%, var(--felt-mid) 56%, var(--felt-deep) 100%);
+      border: 1.5px solid rgba(236, 194, 88, 0.48);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 253, 240, 0.24),
+        inset 0 -18px 34px rgba(0, 0, 0, 0.36),
+        0 10px 28px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    .podium-stage.show { display: flex; }
+
+    /* Soft rotating gala spotlight beams behind the #1 champion */
+    .podium-spotlight {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      width: 260px;
+      height: 220px;
+      transform: translateX(-50%);
+      background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(254, 240, 138, 0.16) 14deg, transparent 28deg, rgba(254, 240, 138, 0.12) 44deg, transparent 58deg);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      animation: podiumSpotlightIn 1.1s ease 0.45s forwards;
+    }
+    @keyframes podiumSpotlightIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .podium-arena {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 214px;
+      padding-top: 28px;
+    }
+
+    .podium-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 0 1 112px;
+      min-width: 78px;
+    }
+    .podium-col.rank-1 { flex-basis: 124px; z-index: 4; }
+    .podium-col.rank-2 { z-index: 3; }
+    .podium-col.rank-3 { z-index: 2; }
+    /* 4th place: tucked discreetly on the far right side, off the podium! */
+    .podium-col.rank-4 {
+      flex: 0 1 78px;
+      min-width: 64px;
+      margin-left: 8px;
+      padding-bottom: 4px;
+      opacity: 0;
+      animation: podiumFourthPeek 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards;
+      z-index: 2;
+    }
+    @keyframes podiumFourthPeek {
+      0% { opacity: 0; transform: translateX(22px) scale(0.84); }
+      70% { opacity: 0.94; transform: translateX(-2px) scale(0.95); }
+      100% { opacity: 0.92; transform: translateX(0) scale(0.93); }
+    }
+
+    /* Player Avatar + Little Emblem/Crown on Top of Head */
+    .podium-player {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(18px) scale(0.82);
+    }
+    .podium-col.rank-1 .podium-player { margin-bottom: 23px; }
+    .podium-col.rank-3 .podium-player { animation: podiumAvatarPop 0.52s cubic-bezier(0.2, 0.92, 0.28, 1.18) 0.22s forwards; }
+    .podium-col.rank-2 .podium-player { animation: podiumAvatarPop 0.52s cubic-bezier(0.2, 0.92, 0.28, 1.18) 0.50s forwards; }
+    .podium-col.rank-1 .podium-player { animation: podiumAvatarPop 0.58s cubic-bezier(0.2, 0.92, 0.28, 1.22) 0.78s forwards; }
+    .podium-col.rank-4 .podium-player { opacity: 1; transform: none; animation: none; margin-bottom: 4px; }
+    @keyframes podiumAvatarPop {
+      0% { opacity: 0; transform: translateY(20px) scale(0.76); }
+      68% { opacity: 1; transform: translateY(-4px) scale(1.06); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .podium-avatar-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .podium-av {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      border: 2.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
+    }
+    .podium-col.rank-1 .podium-av {
+      width: 52px;
+      height: 52px;
+      font-size: 23px;
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.36), 0 0 22px rgba(250, 204, 21, 0.55), 0 6px 16px rgba(0,0,0,0.52);
+    }
+    .podium-col.rank-2 .podium-av { border-color: #e2e8f0; box-shadow: 0 0 14px rgba(226, 232, 240, 0.35), 0 5px 14px rgba(0,0,0,0.48); }
+    .podium-col.rank-3 .podium-av { border-color: #fdba74; box-shadow: 0 0 14px rgba(217, 119, 6, 0.35), 0 5px 14px rgba(0,0,0,0.48); }
+    .podium-col.rank-4 .podium-av {
+      width: 36px;
+      height: 36px;
+      font-size: 16px;
+      border-width: 2px;
+      border-color: rgba(180, 125, 86, 0.78);
+      filter: saturate(0.92);
+    }
+
+    /* Sculpted Little Crown / Emblem Sitting on Top of Each Winner's Head! */
+    .podium-head-logo {
+      position: absolute;
+      top: -21px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      width: 30px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.62));
+    }
+    .podium-col.rank-1 .podium-head-logo {
+      top: -25px;
+      width: 36px;
+      height: 28px;
+      animation: headLogoPop 0.5s cubic-bezier(0.2, 0.92, 0.28, 1.32) 1.05s forwards;
+    }
+    .podium-col.rank-2 .podium-head-logo { animation: headLogoPop 0.48s cubic-bezier(0.2, 0.92, 0.28, 1.28) 0.78s forwards; }
+    .podium-col.rank-3 .podium-head-logo { animation: headLogoPop 0.48s cubic-bezier(0.2, 0.92, 0.28, 1.28) 0.52s forwards; }
+    @keyframes headLogoPop {
+      0% { transform: translateX(-50%) translateY(-10px) scale(0) rotate(-18deg); opacity: 0; }
+      70% { transform: translateX(-50%) translateY(1px) scale(1.16) rotate(4deg); opacity: 1; }
+      100% { transform: translateX(-50%) translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .podium-name {
+      margin-top: 5px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #ffffff;
+      max-width: 108px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    .podium-col.rank-1 .podium-name { font-size: 13.5px; color: #fef08a; }
+    .podium-col.rank-4 .podium-name { font-size: 11px; color: rgba(248, 245, 236, 0.84); max-width: 72px; }
+
+    .podium-pts {
+      font-size: 11px;
+      font-weight: 850;
+      color: rgba(254, 240, 138, 0.9);
+      margin-top: 1px;
+    }
+    .podium-col.rank-4 .podium-pts { font-size: 10px; color: rgba(248, 245, 236, 0.68); }
+
+    /* Podium Steps (1st tallest, 2nd medium, 3rd lowest) rising smoothly from the felt */
+    .podium-step {
+      position: relative;
+      width: 100%;
+      border-radius: 12px 12px 5px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      opacity: 0;
+      overflow: visible;
+    }
+    .podium-col.rank-1 .podium-step {
+      height: 102px;
+      background: linear-gradient(180deg, #fde047 0%, #eab308 32%, #a16207 100%);
+      border: 1.5px solid #fef9c3;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 8px 24px rgba(234, 179, 8, 0.34);
+      animation: podiumStepRise 0.56s cubic-bezier(0.2, 0.9, 0.28, 1.08) 0.58s forwards;
+    }
+    .podium-col.rank-2 .podium-step {
+      height: 80px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 36%, #64748b 100%);
+      border: 1.5px solid #ffffff;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), 0 6px 18px rgba(0, 0, 0, 0.42);
+      animation: podiumStepRise 0.52s cubic-bezier(0.2, 0.9, 0.28, 1.08) 0.32s forwards;
+    }
+    .podium-col.rank-3 .podium-step {
+      height: 64px;
+      background: linear-gradient(180deg, #fdba74 0%, #d97706 40%, #7c2d12 100%);
+      border: 1.5px solid #ffedd5;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.52), 0 6px 16px rgba(0, 0, 0, 0.42);
+      animation: podiumStepRise 0.48s cubic-bezier(0.2, 0.9, 0.28, 1.08) 0.08s forwards;
+    }
+    @keyframes podiumStepRise {
+      0% { transform: scaleY(0); opacity: 0; }
+      75% { transform: scaleY(1.04); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .podium-num {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .podium-col.rank-1 .podium-num { font-size: 28px; color: #3b2403; text-shadow: 0 1px 0 rgba(255, 253, 224, 0.72); }
+    .podium-col.rank-2 .podium-num { color: #1e293b; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78); }
+
+    /* Medals Falling Gracefully From the Sky onto 1st (Gold), 2nd (Silver), 3rd (Bronze) & 4th (Chocolate!) */
+    .podium-medal-drop {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      width: 31px;
+      height: 35px;
+      transform: translate(-50%, -185px) scale(0.9);
+      opacity: 0;
+      z-index: 10;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.56));
+    }
+    .podium-medal-drop svg { width: 100%; height: 100%; display: block; }
+    .podium-col.rank-1 .podium-medal-drop {
+      width: 37px;
+      height: 42px;
+      top: -14px;
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px rgba(250, 204, 21, 0.72));
+      animation: medalSkyFall 0.78s cubic-bezier(0.22, 0.95, 0.34, 1.16) 1.72s forwards;
+    }
+    .podium-col.rank-2 .podium-medal-drop {
+      animation: medalSkyFall 0.74s cubic-bezier(0.22, 0.95, 0.34, 1.16) 1.40s forwards;
+    }
+    .podium-col.rank-3 .podium-medal-drop {
+      animation: medalSkyFall 0.72s cubic-bezier(0.22, 0.95, 0.34, 1.16) 1.08s forwards;
+    }
+    .podium-col.rank-4 .podium-medal-drop {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: 34px;
+      height: 38px;
+      margin-top: 2px;
+      transform: translateY(-165px) rotate(-14deg) scale(0.9);
+      animation: chocoSkyFall 0.82s cubic-bezier(0.24, 0.95, 0.34, 1.2) 2.68s forwards;
+    }
+    @keyframes medalSkyFall {
+      0% { opacity: 0; transform: translate(-50%, -195px) rotate(-16deg) scale(0.85); }
+      18% { opacity: 1; }
+      68% { opacity: 1; transform: translate(-50%, 4px) rotate(5deg) scale(1.08); }
+      84% { opacity: 1; transform: translate(-50%, -5px) rotate(-2deg) scale(0.97); }
+      100% { opacity: 1; transform: translate(-50%, 0px) rotate(0deg) scale(1); }
+    }
+    @keyframes chocoSkyFall {
+      0% { opacity: 0; transform: translateY(-170px) rotate(-20deg) scale(0.82); }
+      20% { opacity: 1; }
+      68% { opacity: 1; transform: translateY(4px) rotate(7deg) scale(1.12, 0.88); }
+      84% { opacity: 1; transform: translateY(-4px) rotate(-3deg) scale(0.96, 1.05); }
+      100% { opacity: 1; transform: translateY(0px) rotate(0deg) scale(1, 1); }
+    }
+
+    .podium-choco-tag {
+      margin-top: 2px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(92, 46, 20, 0.78);
+      border: 1px solid rgba(217, 165, 114, 0.65);
+      color: #fde8cd;
+      font-size: 9.5px;
+      font-weight: 850;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      opacity: 0;
+      animation: podiumTagFade 0.4s ease 3.25s forwards;
+    }
+    @keyframes podiumTagFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Soft sparkle ring bursting when the gold medal lands on #1 */
+    .podium-gold-ring {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2.5px solid #fef08a;
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0;
+      pointer-events: none;
+      animation: podiumRingPop 0.85s ease-out 2.22s forwards;
+    }
+    @keyframes podiumRingPop {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
+    }
+
+    @media (max-width: 520px) {
+      .podium-stage { padding: 22px 6px 12px; }
+      .podium-arena { gap: 5px; min-height: 196px; padding-top: 24px; }
+      .podium-col { min-width: 68px; }
+      .podium-col.rank-1 { flex-basis: 100px; }
+      .podium-col.rank-4 { min-width: 58px; margin-left: 4px; }
+      .podium-col.rank-1 .podium-step { height: 94px; }
+      .podium-col.rank-2 .podium-step { height: 74px; }
+      .podium-col.rank-3 .podium-step { height: 60px; }
+      .podium-col.rank-1 .podium-av { width: 46px; height: 46px; font-size: 20px; }
+      .podium-av { width: 38px; height: 38px; font-size: 17px; }
+      .podium-col.rank-4 .podium-av { width: 32px; height: 32px; font-size: 14px; }
+      .podium-name { font-size: 11.5px; max-width: 84px; }
     }
     .special-fx-overlay.mode-surcoupe .fx-sub {
       border-color: rgba(251, 146, 60, 0.88);
@@ -5527,6 +5875,7 @@
         <span>🏆 Classement final</span>
         <span id="gameover-saved-badge" class="badge badge-ok" style="font-size:11px;">💾 Sauvegardé</span>
       </h2>
+      <div id="gameover-podium" class="podium-stage" aria-label="Podium de fin de partie"></div>
       <div id="gameover-body"></div>
       <div id="gameover-highlights-wrap" class="analytics-section" style="margin-top:10px; margin-bottom:10px; display:none;">
         <h3>✨ Moments forts du match</h3>
@@ -8331,8 +8680,8 @@
       state.banner = `🏆 Pli remporté par ${state.players[winnerSeat].name} !`;
       broadcastState();
 
-      // Natural reading pause locked cleanly to the upbeat natural voices & open felt animation
-      const pauseMs = firedSpecial === 'megacoupe' ? 3350 : (firedSpecial === 'surcoupe' ? 2050 : (firedSpecial === 'coupe' ? 1700 : 1650));
+      // Natural reading pause locked cleanly to the slightly longer open-felt visibility
+      const pauseMs = firedSpecial === 'megacoupe' ? 3550 : (firedSpecial === 'surcoupe' ? 2250 : (firedSpecial === 'coupe' ? 1900 : 1650));
       clearTimeout(trickSweepTimer);
       clearTimeout(trickResolveTimer);
       trickSweepTimer = setTimeout(() => {
@@ -11480,7 +11829,7 @@
     specialFxTimer = setTimeout(() => {
       overlay.className = 'special-fx-overlay';
       if (embersEl) embersEl.innerHTML = '';
-    }, isMega ? 3300 : (isSur ? 2020 : 1620));
+    }, isMega ? 3500 : (isSur ? 2220 : 1820));
   }
 
   function pushKahootCard(ev, delayMs = 0) {
@@ -13927,8 +14276,14 @@
       closeModal('modal-round');
     }
 
-    // Game over modal with luck-adjusted /10 notes, deep per-player analysis & relevant awards!
+    // Game over modal with animated casino podium (1st Gold, 2nd Silver, 3rd Bronze + discreet 4th Chocolate!), luck-adjusted /10 notes & awards!
     if (v.phase === 'gameOver') {
+      const goId = (v.completedMatch && v.completedMatch.id) || ('go_' + v.roundIdx);
+      const podiumEl = $('gameover-podium');
+      if (podiumEl && shownGameOverMatchId !== goId) {
+        podiumEl.innerHTML = renderGameOverPodiumHTML(standings);
+        podiumEl.classList.add('show');
+      }
       const mNotes = v.completedMatch ? computeMatchNotes(v.completedMatch) : { byId: {}, details: {}, mvpId: null };
       let html = `<table class="score-table"><thead><tr><th>Pos.</th><th>Joueur</th><th>Contrats</th><th>Tirage</th><th>Note /10</th><th>Score</th></tr></thead><tbody>`;
       standings.forEach(p => {
@@ -14069,7 +14424,6 @@
         }
       }
 
-      const goId = (v.completedMatch && v.completedMatch.id) || ('go_' + v.roundIdx);
       if (shownGameOverMatchId !== goId) {
         shownGameOverMatchId = goId;
         openModal('modal-gameover');
@@ -14080,6 +14434,8 @@
       if (rb) { rb.textContent = '🏆 Classement final'; rb.classList.add('show'); }
     } else {
       shownGameOverMatchId = null;
+      const podiumEl = $('gameover-podium');
+      if (podiumEl) { podiumEl.classList.remove('show'); podiumEl.innerHTML = ''; }
       closeModal('modal-gameover');
       const rb = $('btn-reopen-summary');
       if (rb) {
@@ -14087,6 +14443,95 @@
         else rb.classList.remove('show');
       }
     }
+  }
+
+  /* =========================================================
+     ANIMATED LUXURY CASINO PODIUM CEREMONY (1er OR, 2e ARGENT, 3e BRONZE + 4e DISCRET MÉDAILLE EN CHOCOLAT!)
+     ========================================================= */
+  function podiumHeadLogoSVG(pos) {
+    if (pos === 1) {
+      // Sculpted Golden Royal Crown on #1's head
+      return `<svg viewBox="0 0 40 30" width="36" height="28" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pgCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffef2"/><stop offset="48%" stop-color="#facc15"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M5 24 L3 9 L12.5 16 L20 5 L27.5 16 L37 9 L35 24 Z" fill="url(#pgCrown)" stroke="#78350f" stroke-width="1.6" stroke-linejoin="round"/><rect x="5" y="22.5" width="30" height="4.5" rx="2" fill="#eab308" stroke="#78350f" stroke-width="1.2"/><circle cx="20" cy="4.2" r="2.6" fill="#fffef2" stroke="#b45309" stroke-width="1"/><circle cx="3" cy="8.5" r="2.1" fill="#fef08a" stroke="#b45309" stroke-width="0.9"/><circle cx="37" cy="8.5" r="2.1" fill="#fef08a" stroke="#b45309" stroke-width="0.9"/><circle cx="20" cy="18.5" r="2.2" fill="#dc2626"/></svg>`;
+    }
+    if (pos === 2) {
+      // Polished Silver Star Crest on #2's head
+      return `<svg viewBox="0 0 32 26" width="30" height="24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="psCrest" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs><path d="M16 2 L19.8 9.8 L28.5 11 L22.2 17 L23.8 25 L16 21 L8.2 25 L9.8 17 L3.5 11 L12.2 9.8 Z" fill="url(#psCrest)" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/><circle cx="16" cy="14" r="3" fill="#38bdf8" opacity="0.85"/></svg>`;
+    }
+    // Warm Bronze Diamond Emblem on #3's head
+    return `<svg viewBox="0 0 32 26" width="28" height="22" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pbCrest" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffedd5"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient></defs><path d="M16 2 L27 13 L16 24 L5 13 Z" fill="url(#pbCrest)" stroke="#7c2d12" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 7 L21.5 13 L16 19 L10.5 13 Z" fill="#fef3c7" opacity="0.68"/></svg>`;
+  }
+
+  function podiumMedalSVG(pos) {
+    if (pos === 4) {
+      // Cheeky sculpted Swiss Chocolate Medal with a cute bite mark taken out of the top-right corner!
+      return `<svg viewBox="0 0 42 48" width="34" height="38" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pmChoc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b4d28"/><stop offset="48%" stop-color="#5c2e14"/><stop offset="100%" stop-color="#361708"/></linearGradient></defs><path d="M13 2 L19 16 L23 16 L29 2 L24 2 L21 11 L18 2 Z" fill="#d97706" stroke="#78350f" stroke-width="1"/><path d="M21 14 C12.5 14 6 20.5 6 29 C6 37.5 12.5 44 21 44 C29.5 44 36 37.5 36 29 C36 26.8 35.5 24.8 34.7 23 C33.2 23.6 31.6 22.8 31.2 21.3 C29.6 21.5 28.4 20.2 28.6 18.6 C26.6 15.8 24 14 21 14 Z" fill="url(#pmChoc)" stroke="#d6a06e" stroke-width="1.6" stroke-linejoin="round"/><rect x="13" y="21" width="6.5" height="6.5" rx="1.4" fill="rgba(255,235,205,0.16)" stroke="rgba(255,235,205,0.28)" stroke-width="0.9"/><rect x="21.5" y="21" width="6.5" height="6.5" rx="1.4" fill="rgba(255,235,205,0.12)" stroke="rgba(255,235,205,0.24)" stroke-width="0.9"/><rect x="13" y="29.5" width="6.5" height="6.5" rx="1.4" fill="rgba(255,235,205,0.12)" stroke="rgba(255,235,205,0.24)" stroke-width="0.9"/><rect x="21.5" y="29.5" width="6.5" height="6.5" rx="1.4" fill="rgba(255,235,205,0.16)" stroke="rgba(255,235,205,0.28)" stroke-width="0.9"/><text x="21" y="34" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="900" fill="#fde8cd">4</text></svg>`;
+    }
+    const cfg = pos === 1
+      ? { id: 'pmG', c1: '#fffef2', c2: '#facc15', c3: '#a16207', rib: '#dc2626', stroke: '#78350f', txt: '#422006' }
+      : (pos === 2
+        ? { id: 'pmS', c1: '#ffffff', c2: '#cbd5e1', c3: '#475569', rib: '#2563eb', stroke: '#334155', txt: '#0f172a' }
+        : { id: 'pmB', c1: '#ffedd5', c2: '#f59e0b', c3: '#7c2d12', rib: '#059669', stroke: '#7c2d12', txt: '#431407' });
+    const szW = pos === 1 ? 40 : 34;
+    const szH = pos === 1 ? 46 : 40;
+    return `<svg viewBox="0 0 42 48" width="${szW}" height="${szH}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${cfg.id}" x1="0" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="${cfg.c1}"/><stop offset="48%" stop-color="${cfg.c2}"/><stop offset="100%" stop-color="${cfg.c3}"/></linearGradient></defs><path d="M12 1 L19 17 L23 17 L30 1 L24.5 1 L21 11.5 L17.5 1 Z" fill="${cfg.rib}" stroke="rgba(255,255,255,0.45)" stroke-width="1"/><circle cx="21" cy="29" r="14.5" fill="url(#${cfg.id})" stroke="${cfg.stroke}" stroke-width="1.8"/><circle cx="21" cy="29" r="11" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="1.1"/><text x="21" y="34.5" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="900" fill="${cfg.txt}">${pos}</text></svg>`;
+  }
+
+  function renderGameOverPodiumHTML(standings) {
+    if (!Array.isArray(standings) || !standings.length) return '';
+    const p1 = standings[0] || null;
+    const p2 = standings[1] || null;
+    const p3 = standings[2] || null;
+    const p4 = standings[3] || null;
+
+    const buildStepCol = (p, pos) => {
+      if (!p) return '';
+      const bg = getAvatarBg(p.id || p.name, p.isBot, p.avatarColor);
+      const avLbl = getAvatarLabel(p);
+      return `
+        <div class="podium-col rank-${pos}">
+          <div class="podium-player">
+            <div class="podium-avatar-wrap">
+              <div class="podium-head-logo" aria-hidden="true">${podiumHeadLogoSVG(pos)}</div>
+              <span class="podium-av" style="background:${bg};">${avLbl}</span>
+            </div>
+            <div class="podium-name">${escapeHtml(p.name)}</div>
+            <div class="podium-pts">${p.score} pt${Math.abs(p.score) > 1 ? 's' : ''}</div>
+          </div>
+          <div class="podium-step">
+            ${pos === 1 ? '<div class="podium-gold-ring" aria-hidden="true"></div>' : ''}
+            <div class="podium-medal-drop" aria-hidden="true">${podiumMedalSVG(pos)}</div>
+            <div class="podium-num">${pos}</div>
+          </div>
+        </div>`;
+    };
+
+    const buildFourthCol = (p) => {
+      if (!p) return '';
+      const bg = getAvatarBg(p.id || p.name, p.isBot, p.avatarColor);
+      const avLbl = getAvatarLabel(p);
+      return `
+        <div class="podium-col rank-4" title="4e place — Médaille en chocolat !">
+          <div class="podium-player">
+            <div class="podium-avatar-wrap">
+              <span class="podium-av" style="background:${bg};">${avLbl}</span>
+            </div>
+            <div class="podium-name">${escapeHtml(p.name)}</div>
+            <div class="podium-pts">${p.score} pt${Math.abs(p.score) > 1 ? 's' : ''}</div>
+          </div>
+          <div class="podium-medal-drop" aria-hidden="true">${podiumMedalSVG(4)}</div>
+          <div class="podium-choco-tag">4e • Chocolat</div>
+        </div>`;
+    };
+
+    // Classic Olympic / Casino order: 2nd (left), 1st (tallest center), 3rd (right) + discreet 4th on the far side!
+    return `
+      <div class="podium-spotlight" aria-hidden="true"></div>
+      <div class="podium-arena">
+        ${buildStepCol(p2, 2)}
+        ${buildStepCol(p1, 1)}
+        ${buildStepCol(p3, 3)}
+        ${buildFourthCol(p4)}
+      </div>`;
   }
 
   /* =========================================================
