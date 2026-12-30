@@ -2541,30 +2541,55 @@
     }
     .flip-back {
       transform: rotateY(180deg);
-      border: 1.5px solid #e6dbc5;
+      border: 1.5px solid #fff7e2;
       background-color: #5b0c1e;
       background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M7 0.8L13.2 7L7 13.2L0.8 7Z' fill='none' stroke='%23ecc258' stroke-opacity='0.36' stroke-width='0.75'/%3E%3Ccircle cx='7' cy='7' r='1.1' fill='%23ecc258' fill-opacity='0.42'/%3E%3C/svg%3E"),
-        radial-gradient(circle at 50% 45%, #84142e 0%, #560a1c 68%, #3a0511 100%);
+        radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.16) 0%, transparent 48%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M7 0.8L13.2 7L7 13.2L0.8 7Z' fill='none' stroke='%23f5ce67' stroke-opacity='0.44' stroke-width='0.75'/%3E%3Ccircle cx='7' cy='7' r='1.15' fill='%23fef08a' fill-opacity='0.48'/%3E%3C/svg%3E"),
+        radial-gradient(circle at 50% 42%, #921836 0%, #5e0b1f 66%, #33040f 100%);
       box-shadow:
-        inset 0 0 0 2.5px #f7efe0,
-        inset 0 0 0 3.6px rgba(236, 194, 88, 0.72),
-        0 5px 14px rgba(0,0,0,0.48);
+        inset 0 0 0 2.5px #fff8eb,
+        inset 0 0 0 3.7px rgba(245, 206, 103, 0.86),
+        0 6px 16px rgba(0,0,0,0.52);
       display: flex; align-items: center; justify-content: center;
-      color: #f6d57a;
+      color: #fde68a;
       font-weight: 900; font-size: 17px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+      text-shadow: 0 1px 6px rgba(0,0,0,0.72), 0 0 8px rgba(250, 204, 21, 0.45);
     }
 
     .draw-grid {
       position: relative;
-      width: min(560px, 94vw);
-      height: var(--draw-arc-h, 168px);
-      margin: 4px auto 0;
+      width: min(580px, 95vw);
+      height: var(--draw-arc-h, 182px);
+      margin: 6px auto 0;
       overflow: visible;
       flex-shrink: 0;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Warm Monte-Carlo casino spotlight & velvet shadow beneath the fanned semicircle */
+    .croupier-stage-glow {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 96%;
+      height: 118%;
+      transform: translate(-50%, -50%) scale(0.72);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 46%, rgba(250, 204, 21, 0.24) 0%, rgba(217, 155, 38, 0.10) 44%, transparent 74%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.9s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .draw-grid.spread .croupier-stage-glow {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .draw-grid.settled .croupier-stage-glow {
+      opacity: 0.62;
     }
 
     .draw-grid .card-back-btn {
@@ -2573,112 +2598,214 @@
       top: 0;
       width: var(--draw-card-w, 54px);
       height: var(--draw-card-h, 79px);
-      border-radius: 9px;
-      border: 1.5px solid #e6dbc5;
+      padding: 0;
+      border-radius: 10px;
+      border: 1.5px solid #fff7e2;
       background-color: #5b0c1e;
       background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M7 0.8L13.2 7L7 13.2L0.8 7Z' fill='none' stroke='%23ecc258' stroke-opacity='0.36' stroke-width='0.75'/%3E%3Ccircle cx='7' cy='7' r='1.1' fill='%23ecc258' fill-opacity='0.42'/%3E%3C/svg%3E"),
-        radial-gradient(circle at 50% 45%, #84142e 0%, #560a1c 68%, #3a0511 100%);
+        radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.18) 0%, transparent 46%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M7 0.8L13.2 7L7 13.2L0.8 7Z' fill='none' stroke='%23f5ce67' stroke-opacity='0.44' stroke-width='0.75'/%3E%3Ccircle cx='7' cy='7' r='1.15' fill='%23fef08a' fill-opacity='0.48'/%3E%3C/svg%3E"),
+        radial-gradient(circle at 50% 42%, #941937 0%, #5e0b1f 66%, #31040e 100%);
       box-shadow:
-        inset 0 0 0 2.5px #f7efe0,
-        inset 0 0 0 3.5px rgba(236, 194, 88, 0.74),
-        -2px 4px 12px rgba(0,0,0,0.52);
+        inset 0 0 0 2.5px #fff8eb,
+        inset 0 0 0 3.7px rgba(245, 206, 103, 0.84),
+        -3px 6px 14px rgba(0, 0, 0, 0.56);
       cursor: pointer;
-      color: #f6d57a;
+      color: #fde68a;
       font-weight: 900;
-      font-size: 15px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+      font-size: 16px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72), 0 0 10px rgba(250, 204, 21, 0.42);
       display: flex; align-items: center; justify-content: center;
       transform-origin: center 75%;
-      transform: translate3d(calc(-50% + var(--start-x, -160px)), var(--start-y, 44px), 0) rotate(var(--start-rot, -32deg)) scale(0.92);
-      opacity: 0;
+      /* Start as a neat visible stacked casino deck on the left before the croupier sweeps! */
+      transform: translate3d(calc(-50% + var(--start-x, -160px) + var(--stack-dx, 0px)), calc(var(--start-y, 44px) + var(--stack-dy, 0px)), 0) rotate(var(--start-rot, -30deg)) scale(0.95);
+      opacity: 0.96;
       will-change: transform, opacity;
       transition:
-        transform 0.56s cubic-bezier(0.2, 0.88, 0.3, 1.04) var(--spread-delay, 0ms),
-        opacity 0.24s ease var(--spread-delay, 0ms),
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
-      touch-action: manipulation;
+        transform 0.82s cubic-bezier(0.18, 0.88, 0.24, 1.06) var(--spread-delay, 0ms),
+        opacity 0.3s ease var(--spread-delay, 0ms),
+        box-shadow 0.26s ease,
+        border-color 0.22s ease,
+        filter 0.22s ease;
+      touch-action: none;
+    }
+    .draw-grid .card-back-btn .cb-medallion {
+      position: relative;
+      z-index: 2;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(254, 240, 138, 0.62);
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.24) 0%, rgba(74, 8, 24, 0.72) 78%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.28);
+      pointer-events: none;
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    /* Diagonal golden specular light sweep clipped cleanly inside each rounded card */
+    .draw-grid .card-back-btn .cb-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .draw-grid .card-back-btn .cb-sheen::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      left: -120%;
+      width: 72%;
+      height: 165%;
+      background: linear-gradient(108deg, transparent 20%, rgba(255, 250, 224, 0.56) 50%, transparent 80%);
+      transform: skewX(-18deg);
+      opacity: 0;
+    }
+    .draw-grid.spread .card-back-btn .cb-sheen::before {
+      animation: cardDealSheen 0.85s ease-out calc(var(--spread-delay, 0ms) + 260ms) forwards;
+    }
+    @keyframes cardDealSheen {
+      0% { left: -120%; opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { left: 155%; opacity: 0; }
     }
     .draw-grid.spread .card-back-btn {
-      transform: translate3d(calc(-50% + var(--arc-x, 0px)), var(--arc-y, 0px), 0) rotate(var(--arc-rot, 0deg)) scale(1);
+      transform: translate3d(
+        calc(-50% + var(--arc-x, 0px) + var(--part-x, 0px)),
+        calc(var(--arc-y, 0px) + var(--part-y, 0px)),
+        0
+      ) rotate(calc(var(--arc-rot, 0deg) + var(--part-rot, 0deg))) scale(1);
       opacity: 1;
     }
     .draw-grid.settled .card-back-btn {
-      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.28s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        box-shadow 0.24s ease,
+        border-color 0.22s ease,
+        filter 0.22s ease;
     }
     .draw-grid .card-back-btn::before,
     .flip-back::before {
       content: '';
       position: absolute;
       inset: 6px;
-      border: 1px solid rgba(236, 194, 88, 0.4);
-      border-radius: 4px;
+      border: 1px solid rgba(250, 204, 21, 0.48);
+      border-radius: 5px;
       pointer-events: none;
     }
-    .draw-grid.settled .card-back-btn:hover:not(:disabled):not(.picked),
-    .draw-grid.settled .card-back-btn:focus-visible:not(:disabled):not(.picked) {
-      transform: translate3d(calc(-50% + var(--arc-x, 0px)), calc(var(--arc-y, 0px) - 16px), 0) rotate(var(--arc-rot, 0deg)) scale(1.12);
-      z-index: 55 !important;
+    /* Silky zero-flicker radial hover & touch-scrub preview (cards lift outward along their own angle!) */
+    .draw-grid.settled .card-back-btn.is-preview:not(:disabled):not(.picked) {
+      transform: translate3d(
+        calc(-50% + var(--arc-x, 0px) + var(--pop-x, 0px)),
+        calc(var(--arc-y, 0px) + var(--pop-y, -22px)),
+        0
+      ) rotate(var(--pop-rot, 0deg)) scale(1.16);
+      z-index: 62 !important;
+      border-color: #fffef2;
+      filter: brightness(1.12);
       box-shadow:
-        inset 0 0 0 2.5px #fff7e6,
-        inset 0 0 0 3.8px #facc15,
-        0 12px 26px rgba(250, 204, 21, 0.55);
-      border-color: #fef08a;
+        inset 0 0 0 2.5px #fffef5,
+        inset 0 0 0 4px #facc15,
+        0 0 0 2.5px rgba(254, 240, 138, 0.88),
+        0 0 26px rgba(250, 204, 21, 0.72),
+        0 18px 34px rgba(0, 0, 0, 0.68);
       outline: none;
     }
-    .draw-grid .card-back-btn:disabled:not(.picked) { opacity: 0.58; cursor: default; }
+    /* Invisible bottom/radial hit anchor prevents hover jitter when the card rises outward! */
+    .draw-grid.settled .card-back-btn.is-preview:not(:disabled):not(.picked)::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      top: -6px;
+      bottom: -30px;
+    }
+    .draw-grid.settled .card-back-btn.is-preview:not(:disabled):not(.picked) .cb-medallion {
+      transform: scale(1.16);
+      border-color: #fffbeb;
+      box-shadow: 0 0 14px rgba(254, 240, 138, 0.82);
+    }
+    .draw-grid.settled .card-back-btn.is-preview:not(:disabled):not(.picked) .cb-sheen::before {
+      animation: cardHoverSheen 0.68s ease-out forwards;
+    }
+    @keyframes cardHoverSheen {
+      0% { left: -120%; opacity: 0; }
+      20% { opacity: 1; }
+      100% { left: 155%; opacity: 0; }
+    }
+    .draw-grid.settled .card-back-btn:focus-visible:not(:disabled):not(.picked) {
+      outline: 2px solid #fef08a;
+      outline-offset: 2px;
+    }
+    .draw-grid .card-back-btn:disabled:not(.picked) { opacity: 0.56; cursor: default; }
     .draw-grid .card-back-btn.picked {
-      transform: translate3d(calc(-50% + var(--arc-x, 0px)), calc(var(--arc-y, 0px) - 34px), 0) rotate(var(--arc-rot, 0deg)) scale(0.76) !important;
+      transform: translate3d(
+        calc(-50% + var(--arc-x, 0px) + var(--pop-x, 0px) * 1.4),
+        calc(var(--arc-y, 0px) + var(--pop-y, -22px) * 2.1),
+        0
+      ) rotate(0deg) scale(0.78) !important;
       opacity: 0 !important;
       pointer-events: none !important;
-      transition: transform 0.32s ease-out, opacity 0.26s ease-out !important;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease-out !important;
     }
 
-    /* Casino Croupier sweeping gloved hand + golden arc sparkle trail */
+    /* Theatrical White-Gloved Casino Croupier Hand + Golden Ribbon Trail + Floating Sparkles */
     .croupier-hand {
       position: absolute;
       left: 50%;
       top: 0;
-      width: 58px;
-      height: 58px;
+      width: 68px;
+      height: 68px;
       pointer-events: none;
-      z-index: 80;
+      z-index: 85;
       opacity: 0;
       will-change: transform, opacity;
-      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.62)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.45));
+      filter: drop-shadow(0 12px 18px rgba(0,0,0,0.68)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.58));
     }
     .croupier-hand.sweeping {
-      animation: croupierArcSweep 1.08s cubic-bezier(0.24, 0.82, 0.36, 1) forwards;
+      animation: croupierArcSweep 2.08s cubic-bezier(0.26, 0.72, 0.22, 1) forwards;
     }
     @keyframes croupierArcSweep {
       0% {
         opacity: 0;
-        transform: translate3d(calc(-50% + var(--c0-x, -165px)), calc(var(--c0-y, 68px) + 18px), 0) rotate(-32deg) scale(0.9);
+        transform: translate3d(calc(-50% + var(--c0-x, -160px) - 18px), calc(var(--c0-y, 68px) - 34px), 0) rotate(-36deg) scale(0.84);
       }
-      10% {
+      12% {
         opacity: 1;
-        transform: translate3d(calc(-50% + var(--c0-x, -165px)), var(--c0-y, 68px), 0) rotate(-28deg) scale(1.02);
+        transform: translate3d(calc(-50% + var(--c0-x, -160px)), var(--c0-y, 68px), 0) rotate(-30deg) scale(1.06);
       }
-      30% {
+      24% {
         opacity: 1;
-        transform: translate3d(calc(-50% + var(--c1-x, -95px)), var(--c1-y, 26px), 0) rotate(-14deg) scale(1.04);
+        transform: translate3d(calc(-50% + var(--c1-x, -108px)), var(--c1-y, 40px), 0) rotate(-20deg) scale(1.08);
+      }
+      38% {
+        opacity: 1;
+        transform: translate3d(calc(-50% + var(--c2-x, -54px)), var(--c2-y, 18px), 0) rotate(-9deg) scale(1.10);
       }
       52% {
         opacity: 1;
-        transform: translate3d(calc(-50% + var(--c2-x, 0px)), var(--c2-y, 12px), 0) rotate(2deg) scale(1.06);
+        transform: translate3d(calc(-50% + var(--c3-x, 0px)), var(--c3-y, 10px), 0) rotate(2deg) scale(1.12);
       }
-      74% {
+      66% {
         opacity: 1;
-        transform: translate3d(calc(-50% + var(--c3-x, 95px)), var(--c3-y, 26px), 0) rotate(18deg) scale(1.04);
+        transform: translate3d(calc(-50% + var(--c4-x, 54px)), var(--c4-y, 18px), 0) rotate(13deg) scale(1.10);
+      }
+      79% {
+        opacity: 1;
+        transform: translate3d(calc(-50% + var(--c5-x, 108px)), var(--c5-y, 40px), 0) rotate(23deg) scale(1.08);
       }
       90% {
-        opacity: 0.92;
-        transform: translate3d(calc(-50% + var(--c4-x, 165px)), var(--c4-y, 68px), 0) rotate(30deg) scale(1);
+        opacity: 0.96;
+        transform: translate3d(calc(-50% + var(--c6-x, 160px)), var(--c6-y, 68px), 0) rotate(32deg) scale(1.04);
       }
       100% {
         opacity: 0;
-        transform: translate3d(calc(-50% + var(--c4-x, 165px) + 22px), calc(var(--c4-y, 68px) - 20px), 0) rotate(36deg) scale(0.86);
+        transform: translate3d(calc(-50% + var(--c6-x, 160px) + 34px), calc(var(--c6-y, 68px) - 32px), 0) rotate(42deg) scale(0.86);
       }
     }
     .croupier-arc-gleam {
@@ -2689,18 +2816,47 @@
       opacity: 0;
     }
     .croupier-arc-gleam.active {
-      animation: arcGleamFade 1.15s ease-out forwards;
+      animation: arcGleamFade 2.25s ease-out forwards;
+    }
+    .croupier-arc-gleam .ribbon-stroke {
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      animation: ribbonDraw 1.65s cubic-bezier(0.24, 0.72, 0.22, 1) 0.22s forwards;
+    }
+    @keyframes ribbonDraw {
+      0% { stroke-dashoffset: 900; }
+      100% { stroke-dashoffset: 0; }
     }
     @keyframes arcGleamFade {
       0% { opacity: 0; }
-      25% { opacity: 0.9; }
-      75% { opacity: 0.55; }
+      14% { opacity: 1; }
+      78% { opacity: 0.72; }
       100% { opacity: 0; }
+    }
+    .croupier-spark {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, rgba(250, 204, 21, 0) 75%);
+      box-shadow: 0 0 10px rgba(254, 240, 138, 0.9);
+      pointer-events: none;
+      z-index: 75;
+      opacity: 0;
+      animation: croupierSparkle 0.92s ease-out var(--sp-delay, 0ms) forwards;
+    }
+    @keyframes croupierSparkle {
+      0% { opacity: 0; transform: translate3d(calc(-50% + var(--sp-x, 0px)), var(--sp-y, 0px), 0) scale(0.3); }
+      30% { opacity: 1; transform: translate3d(calc(-50% + var(--sp-x, 0px)), calc(var(--sp-y, 0px) - 10px), 0) scale(1.25); }
+      100% { opacity: 0; transform: translate3d(calc(-50% + var(--sp-x, 0px) + var(--sp-dx, 0px)), calc(var(--sp-y, 0px) - 28px), 0) scale(0.2); }
     }
     @media (max-width: 520px) {
       .draw-player-slot { min-width: 70px; padding: 5px 6px; gap: 3px; }
       .draw-placeholder, .flip-scene { width: 52px; height: 76px; }
       .draw-slot-name { font-size: 11px; max-width: 72px; }
+      .draw-grid .card-back-btn .cb-medallion { width: 18px; height: 18px; font-size: 10px; }
     }
 
     /* Trump mini-card in table corner (ALWAYS ABOVE PLAYED CARDS!) */
@@ -6374,6 +6530,18 @@
         noiseBurst(0.11, 2400, 1.2, 0.11, 0);
         noiseBurst(0.07, 1500, 1.6, 0.07, 0.06);
         tone('sine', 420, 620, 0.01, 0.09, 0.045);
+      } else if (type === 'croupier') {
+        // Theatrical Monte-Carlo ribbon-spread riffle + subtle champagne shimmer chord
+        for (let i = 0; i < 14; i++) {
+          noiseBurst(0.042, 1650 + i * 115, 2.0, 0.052, 0.24 + i * 0.088);
+        }
+        tone('sine', 523.25, 523.25, 1.48, 0.24, 0.024);
+        tone('sine', 659.25, 659.25, 1.56, 0.26, 0.024);
+        tone('sine', 783.99, 783.99, 1.64, 0.30, 0.026);
+        tone('sine', 1046.5, 1046.5, 1.72, 0.36, 0.022);
+      } else if (type === 'tick') {
+        // Whisper-soft tactile card brush when gliding over the croupier fan
+        noiseBurst(0.024, 2850, 2.6, 0.038, 0);
       } else if (type === 'bid') {
         // Tactile casino chip click + warm chime
         noiseBurst(0.028, 3200, 2.2, 0.08, 0);
@@ -9875,9 +10043,9 @@
       const botSeat = state.drawEligible.find(i => state.players[i] && state.players[i].isBot && !state.players[i].drawCard);
       if (botSeat !== undefined) {
         const targetId = state.players[botSeat].id;
-        // Let the casino croupier semicircle spread finish cleanly (~1.3s) before bots pick!
+        // Let the full theatrical casino croupier semicircle spread (~2.5s) finish cleanly before bots pick!
         const spreadElapsed = state.drawSpreadStartedAt ? (Date.now() - state.drawSpreadStartedAt) : 99999;
-        const spreadGuardMs = Math.max(0, 1400 - spreadElapsed);
+        const spreadGuardMs = Math.max(0, 2650 - spreadElapsed);
         const delayMs = Math.max(Math.round(950 * spMult), spreadGuardMs);
         botTimer = setTimeout(() => {
           if (!state || state.phase !== 'draw' || state.drawOutcome) return;
@@ -12133,51 +12301,178 @@
     grid.style.display = 'block';
     const M = v.drawPoolMask.length;
     const isPhoneDraw = window.innerWidth < 560;
-    const cardW = isPhoneDraw ? 46 : 54;
-    const cardH = isPhoneDraw ? 68 : 79;
-    const gridW = Math.max(292, Math.min(560, Math.floor(grid.clientWidth || (window.innerWidth * 0.92))));
+    const cardW = isPhoneDraw ? 46 : 56;
+    const cardH = isPhoneDraw ? 68 : 82;
+    const gridW = Math.max(292, Math.min(580, Math.floor(grid.clientWidth || (window.innerWidth * 0.93))));
     // Account for outer rotated card corners (~30deg) so BOTH end cards stay 100% centered inside the felt rail!
-    const rotOverflowPad = isPhoneDraw ? 32 : 36;
+    const rotOverflowPad = isPhoneDraw ? 32 : 38;
     const arcHalfW = Math.max(88, Math.floor((gridW - cardW) / 2 - rotOverflowPad));
-    const arcDrop = isPhoneDraw ? 38 : 52;
-    const arcTopPad = 14;
+    const arcDrop = isPhoneDraw ? 40 : 56;
+    const arcTopPad = 24;
     const maxAngle = isPhoneDraw ? 30 : 36;
+    const popDist = isPhoneDraw ? 20 : 25;
     grid.style.setProperty('--draw-card-w', `${cardW}px`);
     grid.style.setProperty('--draw-card-h', `${cardH}px`);
     grid.style.setProperty('--draw-arc-h', `${arcTopPad + arcDrop + cardH + 14}px`);
 
-    // Exact circular arc point helper for t in [-1, +1]
+    // Exact circular arc + radial outward pop vector helper for t in [-1, +1]
     const arcPoint = (t) => {
       const x = Math.round(t * arcHalfW);
       const curve = 1 - Math.sqrt(Math.max(0.08, 1 - t * t * 0.84));
       const y = Math.round(arcTopPad + (curve / 0.6) * arcDrop);
       const rot = +(t * maxAngle).toFixed(1);
-      return { x, y, rot };
+      const rad = (rot * Math.PI) / 180;
+      const popX = Math.round(Math.sin(rad) * popDist);
+      const popY = Math.round(-Math.cos(rad) * popDist);
+      const popRot = +(rot * 0.45).toFixed(1);
+      return { x, y, rot, popX, popY, popRot };
     };
+
+    // Helper: set magnetic hover/touch preview + silky neighbor parting along the semicircle!
+    const applyDrawPreview = (previewIdx, playTick = false) => {
+      if (grid._previewIdx === previewIdx) return;
+      grid._previewIdx = previewIdx;
+      const btns = grid.querySelectorAll('.card-back-btn');
+      if (playTick && previewIdx >= 0) {
+        playSound('tick');
+        vibrateSafe([6]);
+      }
+      btns.forEach(b => {
+        const idx = Number(b.getAttribute('data-didx'));
+        const isTarget = (previewIdx >= 0 && idx === previewIdx && !b.disabled && !b.classList.contains('picked'));
+        b.classList.toggle('is-preview', isTarget);
+        if (previewIdx < 0 || isTarget || b.classList.contains('picked')) {
+          b.style.setProperty('--part-x', '0px');
+          b.style.setProperty('--part-y', '0px');
+          b.style.setProperty('--part-rot', '0deg');
+        } else {
+          const d = idx - previewIdx;
+          const absD = Math.abs(d);
+          const dir = d < 0 ? -1 : 1;
+          const isPhNow = window.innerWidth < 560;
+          const push = absD === 1 ? (isPhNow ? 8 : 11) : (absD === 2 ? (isPhNow ? 4 : 5.5) : (absD === 3 ? 2 : 0));
+          const rotPush = absD === 1 ? 3.2 : (absD === 2 ? 1.4 : 0);
+          b.style.setProperty('--part-x', `${dir * push}px`);
+          b.style.setProperty('--part-y', `${absD === 1 ? 2 : 0}px`);
+          b.style.setProperty('--part-rot', `${dir * rotPush}deg`);
+        }
+      });
+    };
+
+    // Bind silky zero-flicker mouse hover + finger-scrub interaction ONCE on #draw-grid!
+    if (!grid._magneticFanBound) {
+      grid._magneticFanBound = true;
+      grid._previewIdx = -1;
+      let activeTouchId = null;
+
+      const findCardIdxAtPoint = (clientX, clientY) => {
+        const hit = document.elementFromPoint(clientX, clientY);
+        const directBtn = hit && hit.closest ? hit.closest('#draw-grid .card-back-btn') : null;
+        if (directBtn && !directBtn.disabled && !directBtn.classList.contains('picked')) {
+          return Number(directBtn.getAttribute('data-didx'));
+        }
+        // Fallback: closest available card within generous magnetic radius
+        const rect = grid.getBoundingClientRect();
+        if (clientX < rect.left - 18 || clientX > rect.right + 18 || clientY < rect.top - 32 || clientY > rect.bottom + 24) {
+          return -1;
+        }
+        let bestIdx = -1, bestDist = 46;
+        grid.querySelectorAll('.card-back-btn:not(.picked)').forEach(b => {
+          if (b.disabled) return;
+          const r = b.getBoundingClientRect();
+          const cx = (r.left + r.right) / 2;
+          const cy = (r.top + r.bottom) / 2;
+          const dist = Math.hypot(clientX - cx, clientY - cy);
+          if (dist < bestDist) { bestDist = dist; bestIdx = Number(b.getAttribute('data-didx')); }
+        });
+        return bestIdx;
+      };
+
+      const commitDrawPick = (idx) => {
+        if (idx < 0) return;
+        const btn = grid.querySelector(`.card-back-btn[data-didx="${idx}"]`);
+        if (!btn || btn.disabled || btn.classList.contains('picked')) return;
+        applyDrawPreview(-1, false);
+        grid.querySelectorAll('.card-back-btn').forEach(b => { b.disabled = true; });
+        btn.classList.add('picked');
+        sendAction('draw', { poolIdx: idx });
+      };
+
+      grid.addEventListener('pointermove', e => {
+        if (!grid.classList.contains('settled')) return;
+        if (e.pointerType === 'mouse') {
+          const idx = findCardIdxAtPoint(e.clientX, e.clientY);
+          applyDrawPreview(idx, idx >= 0 && idx !== grid._previewIdx);
+        } else if (activeTouchId !== null && e.pointerId === activeTouchId) {
+          const idx = findCardIdxAtPoint(e.clientX, e.clientY);
+          applyDrawPreview(idx, idx >= 0 && idx !== grid._previewIdx);
+        }
+      });
+
+      grid.addEventListener('pointerleave', e => {
+        if (e.pointerType === 'mouse') applyDrawPreview(-1, false);
+      });
+
+      grid.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse') return; // Mouse uses native click after hover
+        if (!grid.classList.contains('settled')) return;
+        const idx = findCardIdxAtPoint(e.clientX, e.clientY);
+        if (idx >= 0) {
+          activeTouchId = e.pointerId;
+          applyDrawPreview(idx, true);
+        }
+      });
+
+      window.addEventListener('pointerup', e => {
+        if (activeTouchId === null || e.pointerId !== activeTouchId) return;
+        activeTouchId = null;
+        const idx = findCardIdxAtPoint(e.clientX, e.clientY);
+        const chosen = idx >= 0 ? idx : grid._previewIdx;
+        if (chosen >= 0) commitDrawPick(chosen);
+        else applyDrawPreview(-1, false);
+      });
+
+      window.addEventListener('pointercancel', e => {
+        if (activeTouchId !== null && e.pointerId === activeTouchId) {
+          activeTouchId = null;
+          applyDrawPreview(-1, false);
+        }
+      });
+
+      grid.addEventListener('click', e => {
+        const btn = e.target && e.target.closest ? e.target.closest('.card-back-btn') : null;
+        if (!btn || btn.disabled || btn.classList.contains('picked')) return;
+        commitDrawPick(Number(btn.getAttribute('data-didx')));
+      });
+    }
 
     if (lastDrawSpreadGen !== v.drawGen || grid.querySelectorAll('.card-back-btn').length !== M) {
       lastDrawSpreadGen = v.drawGen;
       clearTimeout(drawSettleTimer);
+      grid._previewIdx = -1;
       grid.classList.remove('spread', 'settled');
       grid.innerHTML = '';
 
-      const p0 = arcPoint(-1);
-      const p1 = arcPoint(-0.5);
-      const p2 = arcPoint(0);
-      const p3 = arcPoint(0.5);
-      const p4 = arcPoint(1);
+      // 7 smooth circular waypoints for the theatrical croupier sweep
+      const wp = [-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map(arcPoint);
+      const p0 = wp[0], pMid = wp[3], pEnd = wp[6];
 
-      // Subtle golden casino arc gleam SVG behind cards
+      // Warm velvet casino spotlight halo beneath the arc
+      const stageGlow = document.createElement('div');
+      stageGlow.className = 'croupier-stage-glow';
+      grid.appendChild(stageGlow);
+
+      // Luminous golden ribbon trail SVG drawn synchronously behind the sweeping croupier glove
       const gleam = document.createElement('div');
       gleam.className = 'croupier-arc-gleam active';
       const svgW = gridW, svgH = arcTopPad + arcDrop + cardH + 14;
-      const cx0 = Math.round(svgW / 2 + p0.x), cy0 = Math.round(p0.y + cardH * 0.45);
-      const cx2 = Math.round(svgW / 2), cy2 = Math.round(p2.y + cardH * 0.12);
-      const cx4 = Math.round(svgW / 2 + p4.x), cy4 = Math.round(p4.y + cardH * 0.45);
-      gleam.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none"><defs><linearGradient id="cgArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fef08a" stop-opacity="0"/><stop offset="50%" stop-color="#facc15" stop-opacity="0.55"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0"/></linearGradient></defs><path d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 26} ${cx4} ${cy4}" fill="none" stroke="url(#cgArc)" stroke-width="5" stroke-linecap="round"/></svg>`;
+      const cx0 = Math.round(svgW / 2 + p0.x), cy0 = Math.round(p0.y + cardH * 0.44);
+      const cx2 = Math.round(svgW / 2), cy2 = Math.round(pMid.y + cardH * 0.1);
+      const cx4 = Math.round(svgW / 2 + pEnd.x), cy4 = Math.round(pEnd.y + cardH * 0.44);
+      gleam.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none"><defs><linearGradient id="cgArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fef08a" stop-opacity="0"/><stop offset="28%" stop-color="#facc15" stop-opacity="0.72"/><stop offset="50%" stop-color="#fffbeb" stop-opacity="0.92"/><stop offset="72%" stop-color="#facc15" stop-opacity="0.72"/><stop offset="100%" stop-color="#fef08a" stop-opacity="0"/></linearGradient></defs><path class="ribbon-stroke" d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 30} ${cx4} ${cy4}" fill="none" stroke="rgba(250,204,21,0.34)" stroke-width="14" stroke-linecap="round"/><path class="ribbon-stroke" d="M ${cx0} ${cy0} Q ${cx2} ${cy2 - 30} ${cx4} ${cy4}" fill="none" stroke="url(#cgArc)" stroke-width="4.5" stroke-linecap="round"/></svg>`;
       grid.appendChild(gleam);
 
-      // Build all M face-down cards stacked at the left origin, then swept into a casino semicircle!
+      // Build all M face-down cards neatly stacked on the left, then unfurled majestically into a casino semicircle!
       const frag = document.createDocumentFragment();
       for (let i = 0; i < M; i++) {
         const t = M > 1 ? (i / (M - 1)) * 2 - 1 : 0;
@@ -12187,44 +12482,56 @@
         btn.className = 'card-back-btn' + (v.drawPoolMask[i] ? '' : ' picked');
         btn.setAttribute('data-didx', String(i));
         btn.setAttribute('aria-label', `Carte ${i + 1}`);
-        btn.textContent = '✦';
+        btn.innerHTML = `<span class="cb-medallion" aria-hidden="true">✦</span><span class="cb-sheen" aria-hidden="true"></span>`;
         btn.style.zIndex = String(10 + i);
         btn.style.setProperty('--start-x', `${p0.x}px`);
         btn.style.setProperty('--start-y', `${p0.y}px`);
         btn.style.setProperty('--start-rot', `${p0.rot}deg`);
+        btn.style.setProperty('--stack-dx', `${(i * 0.45).toFixed(1)}px`);
+        btn.style.setProperty('--stack-dy', `${(-i * 0.35).toFixed(1)}px`);
         btn.style.setProperty('--arc-x', `${pt.x}px`);
         btn.style.setProperty('--arc-y', `${pt.y}px`);
         btn.style.setProperty('--arc-rot', `${pt.rot}deg`);
-        btn.style.setProperty('--spread-delay', `${Math.round(i * 38)}ms`);
+        btn.style.setProperty('--pop-x', `${pt.popX}px`);
+        btn.style.setProperty('--pop-y', `${pt.popY}px`);
+        btn.style.setProperty('--pop-rot', `${pt.popRot}deg`);
+        // Theatrical slower staggered unfurl right behind the croupier's fingertips (~260ms..1480ms)
+        btn.style.setProperty('--spread-delay', `${Math.round(260 + i * 74)}ms`);
         btn.disabled = !canPick || !v.drawPoolMask[i];
-        btn.onclick = () => {
-          if (btn.disabled || btn.classList.contains('picked')) return;
-          grid.querySelectorAll('.card-back-btn').forEach(b => { b.disabled = true; });
-          btn.classList.add('picked');
-          sendAction('draw', { poolIdx: i });
-        };
+        btn.onfocus = () => { if (grid.classList.contains('settled')) applyDrawPreview(i, false); };
+        btn.onblur = () => { if (grid._previewIdx === i) applyDrawPreview(-1, false); };
         frag.appendChild(btn);
       }
       grid.appendChild(frag);
 
-      // Elegant white-gloved Casino Croupier Hand sweeping across the semicircle!
+      // Delicate floating golden casino dust sparkles blooming right behind the sweeping glove
+      const sparkFrag = document.createDocumentFragment();
+      for (let s = 0; s < 10; s++) {
+        const ts = (s / 9) * 2 - 1;
+        const sp = arcPoint(ts);
+        const dot = document.createElement('div');
+        dot.className = 'croupier-spark';
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.setProperty('--sp-x', `${sp.x}px`);
+        dot.style.setProperty('--sp-y', `${sp.y + 10}px`);
+        dot.style.setProperty('--sp-dx', `${Math.round((s % 2 === 0 ? 1 : -1) * 14)}px`);
+        dot.style.setProperty('--sp-delay', `${Math.round(340 + s * 135)}ms`);
+        sparkFrag.appendChild(dot);
+      }
+      grid.appendChild(sparkFrag);
+
+      // Aristocratic White-Gloved Casino Croupier Hand with tuxedo cuff & gold cufflink
       const hand = document.createElement('div');
       hand.className = 'croupier-hand';
       hand.setAttribute('aria-hidden', 'true');
-      hand.style.setProperty('--c0-x', `${p0.x}px`);
-      hand.style.setProperty('--c0-y', `${p0.y + 18}px`);
-      hand.style.setProperty('--c1-x', `${p1.x}px`);
-      hand.style.setProperty('--c1-y', `${p1.y + 12}px`);
-      hand.style.setProperty('--c2-x', `${p2.x}px`);
-      hand.style.setProperty('--c2-y', `${p2.y + 6}px`);
-      hand.style.setProperty('--c3-x', `${p3.x}px`);
-      hand.style.setProperty('--c3-y', `${p3.y + 12}px`);
-      hand.style.setProperty('--c4-x', `${p4.x}px`);
-      hand.style.setProperty('--c4-y', `${p4.y + 18}px`);
-      hand.innerHTML = `<svg viewBox="0 0 64 64" width="58" height="58" xmlns="http://www.w3.org/2000/svg"><g><path d="M19 42 C16 36 14 29 15 24 C16 21 20 21 21 24 L23 30 L24 14 C24 10.5 29 10.5 29 14 L29.5 27 L31.5 11.5 C32 8 37 8.5 36.8 12 L36 27.5 L39 14.5 C39.8 11.2 44.5 12.2 43.8 15.5 L41.5 30 L45 21 C46.2 18.2 50.2 19.8 49 23 L43.5 41 C41.5 47.5 36 51 29.5 51 C24.5 51 21 47.8 19 42 Z" fill="#fffdf8" stroke="#d4af37" stroke-width="2" stroke-linejoin="round"/><path d="M24 34 L24 41 M30.5 32 L30.5 40 M36.8 33 L36.2 40" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><rect x="21" y="48.5" width="20" height="8" rx="3" fill="#111827" stroke="#facc15" stroke-width="1.8"/><circle cx="36.5" cy="52.5" r="1.7" fill="#facc15"/></g></svg>`;
+      wp.forEach((p, k) => {
+        hand.style.setProperty(`--c${k}-x`, `${p.x}px`);
+        hand.style.setProperty(`--c${k}-y`, `${p.y + (k === 3 ? 4 : (k === 2 || k === 4 ? 8 : 14))}px`);
+      });
+      hand.innerHTML = `<svg viewBox="0 0 68 68" width="68" height="68" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gloveG" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f8f4e8"/><stop offset="100%" stop-color="#e2d9c5"/></linearGradient><linearGradient id="cuffG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs><g><path d="M19 43 C15.5 36.5 13.5 29 15 23.5 C16.2 20 20.5 20.2 21.8 23.8 L24 30 L24.6 13.5 C24.8 9.6 30 9.6 30.2 13.5 L30.8 27.2 L32.8 10.8 C33.4 7 38.8 7.6 38.4 11.4 L37.6 27.8 L41 14.2 C41.9 10.8 46.8 11.8 46 15.5 L43.4 30.5 L47.2 21.2 C48.5 18.2 52.8 20 51.4 23.4 L45.5 42.2 C43.4 49 37.5 52.6 30.6 52.6 C25.2 52.6 21.4 49.2 19 43 Z" fill="url(#gloveG)" stroke="#d4af37" stroke-width="2" stroke-linejoin="round"/><path d="M25.2 33.5 L25.2 42 M31.8 31.5 L31.8 41.2 M38.2 32.5 L37.6 41.2" stroke="#cbd5e1" stroke-width="1.35" stroke-linecap="round"/><rect x="21" y="50" width="22.5" height="9.5" rx="3.2" fill="url(#cuffG)" stroke="#facc15" stroke-width="1.8"/><line x1="23.5" y1="53" x2="41" y2="53" stroke="rgba(250,204,21,0.45)" stroke-width="1"/><circle cx="38" cy="55.5" r="2.1" fill="#fef08a" stroke="#b45309" stroke-width="0.8"/></g></svg>`;
       grid.appendChild(hand);
 
-      playSound('flip');
+      playSound('croupier');
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           grid.classList.add('spread');
@@ -12235,7 +12542,8 @@
         grid.classList.add('settled');
         if (hand.parentNode) hand.parentNode.removeChild(hand);
         if (gleam.parentNode) gleam.parentNode.removeChild(gleam);
-      }, 1220);
+        grid.querySelectorAll('.croupier-spark').forEach(el => { if (el.parentNode) el.parentNode.removeChild(el); });
+      }, 2350);
     } else {
       // Zero DOM rebuild when a bot picks a card or screen rotates: smoothly update arc & picked/disabled states in place!
       grid.querySelectorAll('.card-back-btn').forEach(btn => {
@@ -12246,7 +12554,11 @@
         btn.style.setProperty('--arc-x', `${pt.x}px`);
         btn.style.setProperty('--arc-y', `${pt.y}px`);
         btn.style.setProperty('--arc-rot', `${pt.rot}deg`);
+        btn.style.setProperty('--pop-x', `${pt.popX}px`);
+        btn.style.setProperty('--pop-y', `${pt.popY}px`);
+        btn.style.setProperty('--pop-rot', `${pt.popRot}deg`);
         btn.classList.toggle('picked', !avail);
+        if (!avail && grid._previewIdx === idx) applyDrawPreview(-1, false);
         btn.disabled = !canPick || !avail;
       });
     }
